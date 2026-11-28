@@ -62,7 +62,9 @@ class SeoContracts(unittest.TestCase):
         self.assertNotIn('noindex', bridge)
 
     def test_faq_schema_matches_public_questions_and_answers(self):
-        local_slugs = {'projeto-prevencao-incendio', 'regularizacao'}
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from seo_servicos import TITULOS_SEO
+        local_slugs = set(TITULOS_SEO)  # título local com Curitiba = área atendida local
         count = 0
         for path in (ROOT / 'servicos').glob('*/index.html'):
             source = path.read_text(encoding='utf-8')
