@@ -162,3 +162,24 @@ test('Simple Analytics relays only safe funnel parameters and respects DNT/GPC',
     }
   }
 });
+
+test('UTM digitada por gente é normalizada; origem de IA continua só exata', () => {
+  assert.deepEqual(readAcquisition('?utm_source=Instagram&utm_medium=Post&utm_campaign=Três_Demandas'),
+    { source: 'instagram', medium: 'post', campaign: 'tres-demandas' });
+  assert.deepEqual(readAcquisition('?utm_source=google-maps&utm_campaign=tres+demandas&utm_content=a%0A'),
+    { source: 'google-maps' });
+  assert.equal(readAcquisition('?utm_source=ChatGPT.com'), undefined);
+  assert.equal(readAcquisition(`?utm_campaign=${'a'.repeat(41)}`), undefined);
+  assert.equal(readAcquisition('?utm_term=reforma'), undefined);
+});
+
+test('UTM acompanha a navegação entre páginas do site até a estimativa, sem ir para arquivos nem para fora', () => {
+  const links = ['https://demelloeng.com.br/orcamento/?situacao=build', 'https://demelloeng.com.br/servicos/regularizacao/',
+    'https://demelloeng.com.br/empresa/trajetoria-do-fundador.html', 'https://demelloeng.com.br/assets/models/hidro-casa.glb',
+    'https://wa.me/5541985124056'].map((href) => ({ href }));
+  forwardAcquisition({ URL: 'https://demelloeng.com.br/construir-ou-ampliar/?utm_source=Google_Maps&utm_campaign=tres-demandas', querySelectorAll: () => links });
+  const [orc, reg, traj, glb, wa] = links.map((l) => new URL(l.href));
+  assert.equal(orc.searchParams.get('situacao'), 'build');
+  for (const u of [orc, reg, traj]) assert.equal(u.searchParams.get('utm_source'), 'google-maps');
+  for (const u of [glb, wa]) assert.equal(u.search.includes('utm_'), false);
+});

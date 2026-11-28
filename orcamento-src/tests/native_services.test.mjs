@@ -372,3 +372,13 @@ test('Terraplanagem: CTA principal de contato e calculadora no FAQ de preço', a
   assert.match(principal, /<a class="cta" href="\.\.\/\.\.\/contato\/">Conversar sobre meu projeto de terraplanagem/);
   assert.doesNotMatch(principal, /terraplenagem/i, 'a grafia correta é terraplanagem; a antiga só pode aparecer em endereços');
 });
+
+test('"O que você vai fazer?" tem saída para quem já construiu ou ampliou: regularização com a situação B marcada', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/GlobalApp.jsx', import.meta.url), 'utf8');
+  assert.match(src, /id==='CA1'&&<div className="route-shortcuts"><span>Já construiu ou ampliou e falta a documentação\?<\/span>/);
+  assert.match(src, /redirect\('regularize',\{REG_R1:'B'\}\)/);
+  const { nodes, routes } = await import('../src/journey.mjs');
+  assert.equal(nodes.REG_R1.options.find((o) => o.value === 'B').label, 'Construí ou ampliei e não regularizei');
+  assert.equal(routes.build, 'Construir, ampliar ou reformar');
+});

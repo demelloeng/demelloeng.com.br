@@ -43,13 +43,13 @@ CAMPOS_COM_LINK = {"EXPERIENCIA LINK", "ACAO SECUNDARIA"}
 
 # JSON-LD vigente da página (BreadcrumbList), preservado byte a byte.
 JSONLD = ('{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,'
-          '"name":"Início","item":"https://demelloeng.com.br/"},{"@type":"ListItem","position":2,"name":"Construir ou ampliar",'
+          '"name":"Início","item":"https://demelloeng.com.br/"},{"@type":"ListItem","position":2,"name":"Construir, ampliar ou reformar",'
           '"item":"https://demelloeng.com.br/construir-ou-ampliar/"}]}]}')
 
 # Menu V02 (mesmo das demais páginas V02); aqui o item atual é o botão "Construir ou ampliar".
 MENU = ('<a href="../">Início</a><a href="../servicos/">Serviços</a><a href="../experiencia-tecnica/">Portfólio</a>'
         '<a href="../metodologia/">Como trabalhamos</a><a href="../contato/">Contato</a>'
-        '<a class="nav-build" href="../construir-ou-ampliar/" aria-current="page">Construir ou ampliar</a>'
+        '<a class="nav-build" href="../construir-ou-ampliar/" aria-current="page">Construir ou reformar</a>'
         '<a class="nav-budget" href="../orcamento/">Calcular estimativa</a>'
         '<a class="nav-extra nav-whatsapp" href="https://wa.me/554498202552" target="_blank" rel="noopener">WhatsApp</a>')
 

@@ -64,7 +64,7 @@
     },
     {
       "title": "Regularização de imóvel",
-      "description": "O imóvel não bate com os documentos? Há uma exigência de prefeitura ou cartório? Primeiro se descobre o que está irregular. Depois, qual caminho o caso exige.",
+      "description": "Construiu ou ampliou sem aprovação? O imóvel não bate com os documentos? Há uma exigência de prefeitura ou cartório? Primeiro se descobre o que está irregular. Depois, qual caminho o caso exige.",
       "limit": "Não é um pacote universal: levantamento e projeto legal entram só quando necessários e contratados. Sem promessa de aprovação automática.",
       "url": "https://demelloeng.com.br/servicos/regularizacao/",
       "id": "regularizacao",
@@ -81,8 +81,8 @@
   ],
   "common": {
     "Introdução": "Escolha o serviço abaixo. Veja o que ele resolve, o que entra na contratação e qual é o próximo passo.",
-    "Construir ou ampliar": "Vai construir ou ampliar e ainda não sabe quais projetos precisa? Comece por Construir ou ampliar. A estimativa ajuda a organizar o próximo passo.",
-    "Grupo 1": "Projetos para construir ou ampliar",
+    "Construir ou ampliar": "Vai construir, ampliar ou reformar e ainda não sabe quais projetos precisa? Comece por Construir, ampliar ou reformar. A estimativa ajuda a organizar o próximo passo.",
+    "Grupo 1": "Projetos para construir, ampliar ou reformar",
     "Descrição do grupo 1": "Arquitetura, estrutura e instalações têm funções diferentes. Veja qual projeto atende à sua demanda.",
     "B2B copy": "Já tem a arquitetura e precisa dos projetos complementares? Veja as disciplinas acima. Se os projetos vieram de profissionais diferentes, conheça a compatibilização BIM.",
     "Descrição grupo 2": "O imóvel já existe. Ou o escopo da obra já está definido. Veja o que precisa ser organizado para seguir."
@@ -90,7 +90,7 @@
   "footer": "projetos possíveis, planos reais\nMarcos de Mello Silva Engenharia LTDA · CNPJ 65.613.230/0001-71\nCREA-PR PJ nº 92585 · Responsável técnico: CREA-PR 146906/D\nSede: R. Pedro Ivo, 730, Centro, Curitiba/PR · CEP 80010-020\nAtendimento em todo o Brasil.\nmarcos@demelloeng.com.br\n(41) 98512-4056\n(44) 99820-2552\nWhatsApp\nEmpresa\nPrivacidade",
   "routes": [
     {
-      "title": "Vai construir ou ampliar?",
+      "title": "Vai construir, ampliar ou reformar?",
       "url": "https://demelloeng.com.br/construir-ou-ampliar/",
       "description": "Responda só o que se aplica ao seu caso e veja uma estimativa inicial. Você não precisa escolher disciplinas antes."
     },

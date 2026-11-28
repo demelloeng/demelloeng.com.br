@@ -21,7 +21,7 @@ CTA_HREF = '../orcamento/?situacao=problem'
 BASE = runpy.run_path(str(REPO / 'scripts/gerar-construir-ou-ampliar-v02.py'))
 MENU = BASE['MENU'].replace(' aria-current="page"', '')
 RODAPE = BASE['RODAPE']
-JSONLD = BASE['JSONLD'].replace('Construir ou ampliar', 'Avaliar um problema').replace('/construir-ou-ampliar/', '/avaliar-um-problema/')
+JSONLD = BASE['JSONLD'].replace('Construir, ampliar ou reformar', 'Avaliar um problema').replace('/construir-ou-ampliar/', '/avaliar-um-problema/')
 
 # Conteúdo protegido da main de partida, não inferido nem revalidado pelo gerador.
 SEGURANCA = (

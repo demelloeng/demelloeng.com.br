@@ -13,7 +13,7 @@ test('F8A: inclui somente as chaves UTM válidas no nível superior do V2', () =
   assert.deepEqual(withAcquisition(payload, acquisition), { ...payload, acquisition });
   assert.equal(Object.hasOwn(payload, 'acquisition'), false);
   assert.deepEqual(readAcquisition('?utm_source=LinkedIn&utm_medium=two+words&utm_campaign=a%0A&utm_content=bio-s2&other=x'),
-    { content: 'bio-s2' });
+    { source: 'linkedin', content: 'bio-s2' });
   assert.deepEqual(readAcquisition(`?utm_campaign=${'x'.repeat(40)}&utm_content=${'x'.repeat(41)}`),
     { campaign: 'x'.repeat(40) });
 });
@@ -21,7 +21,7 @@ test('F8A: inclui somente as chaves UTM válidas no nível superior do V2', () =
 test('F8A / T-MET-05: URL sem UTM válido preserva os bytes serializados do V2', () => {
   const payload = packageForCRMv2(BUILD);
   const reference = JSON.stringify(payload);
-  for (const search of ['', '?servico=estrutural', '?utm_medium=&utm_content=a_b&utm_campaign=%C3%A1']) {
+  for (const search of ['', '?servico=estrutural', '?utm_medium=&utm_content=a+b&utm_campaign=%C3%A1%0A']) {
     const acquisition = readAcquisition(search);
     assert.equal(acquisition, undefined);
     assert.equal(JSON.stringify(withAcquisition(payload, acquisition)), reference);

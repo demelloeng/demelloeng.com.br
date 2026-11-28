@@ -15,7 +15,7 @@ const read = (p) => readFile(path.join(siteRoot, p), 'utf8');
 const exists = (p) => access(path.join(siteRoot, p)).then(() => true, () => false);
 const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 
-test('F8A: repassa UTM válidos aos links internos da calculadora sem armazenamento', async () => {
+test('F8A: repassa UTM válidos às páginas do site e à calculadora, sem armazenamento e sem tocar âncora da página', async () => {
   const base = 'https://site.example/empresa/trajetoria-do-fundador.html';
   const inputs = ['../orcamento/?situacao=known&servico=estrutural#inicio', '/orcamento/',
     'https://other.example/orcamento/', 'https://wa.me/', '/contato/', '#secao'];
@@ -25,10 +25,10 @@ test('F8A: repassa UTM válidos aos links internos da calculadora sem armazename
     URL: base + search,
     querySelectorAll: () => links,
   });
-  forwardAcquisition(documentAt('?utm_source=Inválida'));
+  forwardAcquisition(documentAt('?utm_source=in%3Cvalida%3E'));
   assert.deepEqual(links.map((link) => link.href), original);
 
-  forwardAcquisition(documentAt('?utm_source=instagram&utm_medium=social&utm_campaign=e1-teste&utm_content=INVÁLIDO'));
+  forwardAcquisition(documentAt('?utm_source=instagram&utm_medium=social&utm_campaign=e1-teste&utm_content=a%2Bb'));
   const target = new URL(links[0].href);
   assert.deepEqual([...target.searchParams], [
     ['situacao', 'known'], ['servico', 'estrutural'],
@@ -36,7 +36,9 @@ test('F8A: repassa UTM válidos aos links internos da calculadora sem armazename
   ]);
   assert.equal(target.hash, '#inicio');
   assert.equal(new URL(links[1].href).searchParams.get('utm_source'), 'instagram');
-  assert.deepEqual(links.slice(2).map((link) => link.href), original.slice(2));
+  assert.deepEqual(links.slice(2, 4).map((link) => link.href), original.slice(2, 4));
+  assert.equal(new URL(links[4].href).searchParams.get('utm_campaign'), 'e1-teste');
+  assert.equal(links[5].href, original[5]);
 
   for (const p of ['assets/js/acquisition.mjs', 'assets/js/site-analytics.mjs', 'orcamento-src/src/GlobalApp.jsx']) {
     assert.doesNotMatch(await read(p), /sessionStorage|localStorage|document\.cookie/, p);
