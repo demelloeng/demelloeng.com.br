@@ -434,7 +434,7 @@ def gerar(slug, check=False):
 {jsonld}
 </head>
 <body class="{classe_body}"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="site-header"><div class="wrap header-inner"><a class="logo" href="../../"><img src="../../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="760" height="220"></a><button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="nav" id="site-nav" aria-label="Principal">{nav}<a class="nav-build" href="../../construir-ou-ampliar/">Construir ou ampliar</a><a class="nav-budget" href="../../orcamento/">Calcular estimativa</a><a class="nav-extra nav-whatsapp" href="https://wa.me/554498202552" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>
+<header class="site-header"><div class="wrap header-inner"><a class="logo" href="../../"><img src="../../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="760" height="220"></a><button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="nav" id="site-nav" aria-label="Principal">{nav}<a class="nav-build" href="../../construir-ou-ampliar/">Construir ou reformar</a><a class="nav-budget" href="../../orcamento/">Calcular estimativa</a><a class="nav-extra nav-whatsapp" href="https://wa.me/554498202552" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>
 <main id="conteudo">
 {principal}
 <section class="final-cta experience-section"><div class="wrap" data-servico-vidro><h2>{prox['titulo']}</h2>{prox_texto}<a class="cta gvl-neon" href="{cta['href']}"><span class="gvl-neon-t">{cta['rotulo']}</span><span class="gvl-neon-s">{cta['micro']}</span></a></div></section>

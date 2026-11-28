@@ -76,7 +76,7 @@ ICONES = {
 # Menu V02 (mesmo de Serviços e das páginas de projeto); aqui o item atual é "Contato".
 MENU = ('<a href="../">Início</a><a href="../servicos/">Serviços</a><a href="../experiencia-tecnica/">Portfólio</a>'
         '<a href="../metodologia/">Como trabalhamos</a><a href="../contato/" aria-current="page">Contato</a>'
-        '<a class="nav-build" href="../construir-ou-ampliar/">Construir ou ampliar</a>'
+        '<a class="nav-build" href="../construir-ou-ampliar/">Construir ou reformar</a>'
         '<a class="nav-budget" href="../orcamento/">Calcular estimativa</a>'
         '<a class="nav-extra nav-whatsapp" href="https://wa.me/554498202552" target="_blank" rel="noopener">WhatsApp</a>')
 

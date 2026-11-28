@@ -1,8 +1,8 @@
-TITULO SEO: Construir ou ampliar: projetos e estimativa | DEMELLO
+TITULO SEO: Projetos para construir, ampliar ou reformar | DEMELLO
 DESCRICAO SEO: Vai construir, ampliar ou reformar? Entenda o caminho sem escolher disciplinas técnicas antes e calcule uma estimativa inicial. Contato só no final.
 
-IDENTIFICACAO DA PAGINA: Construir ou ampliar
-H1: Vai construir ou ampliar? Comece pelo que você quer fazer.
+IDENTIFICACAO DA PAGINA: Construir, ampliar ou reformar
+H1: Vai construir, ampliar ou reformar? Comece pelo que você quer fazer.
 TEXTO DE ABERTURA 1: Você tem um terreno, uma ideia ou uma construção que precisa crescer. Talvez já tenha a arquitetura pronta. Talvez ainda não saiba quais projetos serão necessários.
 TEXTO DE ABERTURA 2: Você não precisa saber o nome dos projetos. Conte o que vai fazer, responda só ao que se aplica e veja uma estimativa inicial antes de falar com alguém.
 ACAO PRINCIPAL: Calcular minha estimativa
@@ -14,7 +14,7 @@ CONSTRUIR TEXTO: Só o terreno? Arquitetura em desenvolvimento? Planta pronta e 
 AMPLIAR H3: Vou ampliar ou reformar
 AMPLIAR TEXTO 1: Quem amplia informa primeiro quanto existe hoje e depois quanto vai acrescentar. O novo precisa conversar com o que já está de pé: estrutura, instalações e arquitetura.
 AMPLIAR TEXTO 2: Reforma sem aumentar a área? Há uma opção própria: a calculadora pergunta só a área do imóvel. Ainda não decidiu? Existe a opção "Ainda estou definindo".
-AMPLIAR TEXTO 3: Quer saber se uma alteração é possível, como tirar uma parede? O caminho é [Avaliar um problema → /avaliar-um-problema/].
+AMPLIAR TEXTO 3: Quer saber se uma alteração é possível, como tirar uma parede? O caminho é [Avaliar um problema → /avaliar-um-problema/]. Já construiu ou ampliou e falta a documentação? O caminho é a [regularização → /servicos/regularizacao/].
 
 H2 CONVERSAM: Projetos que conversam entre si
 CONVERSAM TEXTO 1: Da arquitetura à estrutura, das fundações às instalações, os projetos precisam conversar entre si. A DEMELLO desenvolve e compatibiliza as disciplinas necessárias a cada empreendimento em BIM, para identificar interferências antes da obra.
@@ -52,7 +52,7 @@ P6: Preciso informar meu contato para ver o resultado?
 R6: Não. O resultado aparece antes. O contato só é pedido no final.
 
 H2 CTA FINAL: Primeiro a estimativa. Depois o seu contato.
-TEXTO CTA FINAL: Conte o que pretende construir ou ampliar. Veja uma estimativa inicial quando os dados permitirem e decida o próximo passo.
+TEXTO CTA FINAL: Conte o que pretende construir, ampliar ou reformar. Veja uma estimativa inicial quando os dados permitirem e decida o próximo passo.
 ACAO PRINCIPAL FINAL: Calcular minha estimativa
 MICROTEXTO FINAL: Sem compromisso · contato somente no final
 ACAO SECUNDARIA: Prefere conversar? Fale com a DEMELLO → /contato/

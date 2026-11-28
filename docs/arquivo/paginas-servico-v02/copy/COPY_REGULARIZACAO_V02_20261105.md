@@ -36,7 +36,7 @@ Cada município tem o seu procedimento. Os nomes e a ordem mudam. A DEMELLO segu
 O QUE A DEMELLO FAZ:
 Você recebe o levantamento do imóvel, os projetos que o caso exige, como o projeto legal, e a documentação técnica organizada para a prefeitura. A DEMELLO protocola o processo, atende as exigências da análise e acompanha o caso até a decisão do órgão municipal.
 Cada caso pede um conjunto diferente. Você contrata o que o seu caso exige.
-Se o imóvel pede um projeto completo, veja [Projeto de arquitetura](../projeto-arquitetura/). Se a obra ainda vai acontecer, veja [Construir ou ampliar](../../construir-ou-ampliar/). Se o assunto é rachadura ou risco, veja [Avaliar um problema](../../avaliar-um-problema/).
+Se o imóvel pede um projeto completo, veja [Projeto de arquitetura](../projeto-arquitetura/). Se a obra ainda vai acontecer, veja [Construir, ampliar ou reformar](../../construir-ou-ampliar/). Se o assunto é rachadura ou risco, veja [Avaliar um problema](../../avaliar-um-problema/).
 
 EXPERIENCIA APLICADA:
 Experiência aplicada: Colégio Djalma Marinho

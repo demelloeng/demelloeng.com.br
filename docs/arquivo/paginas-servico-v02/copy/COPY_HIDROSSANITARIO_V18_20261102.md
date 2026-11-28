@@ -49,6 +49,6 @@ EXPERIENCIA APLICADA: Experiência aplicada — Colégio Luiz Carlos
 No Colégio Luiz Carlos, em Curitiba/PR, Marcos de Mello Silva respondeu pelo projeto hidrossanitário: água fria, esgoto, águas pluviais e dreno, em pranchas para a Fundepar.
 Escola é prédio de uso coletivo, com vários blocos e várias caixas d'água na cobertura. As redes se desenham juntas, em BIM.
 
-PROXIMO PASSO: Conte o que você vai construir ou ampliar. Já tem a planta? Mande como está. A estimativa sai aqui mesmo, antes do seu contato.
+PROXIMO PASSO: Conte o que você vai construir, ampliar ou reformar. Já tem a planta? Mande como está. A estimativa sai aqui mesmo, antes do seu contato.
 CTA (rotulo): Ver a estimativa do meu projeto hidrossanitário
 CTA (micro, mantido): Sem compromisso · contato somente no final
