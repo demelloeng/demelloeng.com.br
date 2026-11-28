@@ -128,7 +128,7 @@ def texto_visivel(fragmento):
 
 def schema_servico(jsonld, principal, slug):
     graph = json.loads(re.search(r'<script[^>]*>(.*?)</script>', jsonld, re.S).group(1))
-    if slug in ('projeto-prevencao-incendio', 'regularizacao'):
+    if slug in TITULOS_SEO:  # serviço com busca local: título com Curitiba e área atendida
         service = next(node for node in graph['@graph'] if node.get('@type') == 'Service')
         service['areaServed'] = AREAS_LOCAIS
     perguntas = [

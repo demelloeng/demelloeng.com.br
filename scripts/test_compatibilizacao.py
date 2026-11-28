@@ -98,7 +98,10 @@ class Compatibilizacao(unittest.TestCase):
         def presente(f):
             # títulos curtos de cartão e de etapa aparecem sem o ponto final (só estrutura, como na Orçamento e cronograma)
             return f in texto or f in cabeca or (len(f.split()) <= 6 and f.endswith('.') and f'>{f[:-1]}<' in bruto)
-        faltam = [f for f in frases if not presente(f)]
+        # O título SEO local (seo_servicos.TITULOS_SEO) substitui o título da copy de propósito.
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from seo_servicos import TITULOS_SEO
+        faltam = [f for f in frases if not presente(f) and not (SLUG in TITULOS_SEO and f.startswith('Compatibilização BIM de projetos |'))]
         self.assertEqual(faltam, [], 'toda frase da Copy V02 está na página (corpo ou metadados)')
 
     def test_nove_secoes_ajustes_e_limites(self):
