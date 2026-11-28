@@ -189,7 +189,7 @@ test('metadados: title, description, canonical, Open Graph e idioma em todas as 
 test('/orcamento/: título, descrição e canonical da experiência (código-fonte e página publicada)', async () => {
   for (const p of ['orcamento/index.html', 'orcamento-src/index.html']) {
     const html = await read(p);
-    assert.match(html, /<title>Calcular estimativa \| DEMELLO Engenharia<\/title>/, p);
+    assert.match(html, /<title>Estimativa de projeto, reforma e regularização \| DEMELLO<\/title>/, p);
     assert.match(html, /<link rel="canonical" href="https:\/\/demelloeng\.com\.br\/orcamento\/" \/>/, p);
     assert.match(html, /name="robots" content="index, follow"/, p);
     assert.doesNotMatch(html, /Faça seu orçamento|previsão inicial/i, p);
@@ -261,7 +261,7 @@ test('menu V02: mesmos itens, ordem e destinos em todas as páginas V02; "Constr
     return nav.replace(/href="([^"]+)"/g, (m, v) => (/^(?:[a-z]+:|#)/i.test(v) ? m : `href="${path.posix.join(dir, v)}"`));
   };
   const referencia = normaliza(PAGINAS_V02[0], HTML[PAGINAS_V02[0]]);
-  assert.match(referencia, /<a class="nav-build" href="\/construir-ou-ampliar\/">Construir ou ampliar<\/a><a class="nav-budget" href="\/orcamento\/">Calcular estimativa<\/a>/);
+  assert.match(referencia, /<a class="nav-build" href="\/construir-ou-ampliar\/">Construir ou reformar<\/a><a class="nav-budget" href="\/orcamento\/">Calcular estimativa<\/a>/);
   for (const file of PAGINAS_V02) assert.equal(normaliza(file, HTML[file]), referencia, `${file}: menu diferente do das demais páginas V02`);
 });
 
@@ -279,7 +279,7 @@ test('rodapé V02: Facebook oficial entre Instagram e LinkedIn, no mesmo padrão
 test('navegação: item atual marcado com aria-current na página correspondente', () => {
   const current = (file) => [...(HTML[file].match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? '').matchAll(/<a[^>]*aria-current="page"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
   assert.deepEqual(current('index.html'), ['Início']);
-  assert.deepEqual(current('construir-ou-ampliar/index.html'), ['Construir ou ampliar']);
+  assert.deepEqual(current('construir-ou-ampliar/index.html'), ['Construir ou reformar']);
   // Páginas V02 (Serviços e as quatro de projeto com copy nova): o item atual do menu é "Serviços". As demais seguem com "Outros serviços".
   const V02_SERVICES = new Set(['projeto-arquitetura', 'projeto-estrutural', 'projeto-hidrossanitario', 'projeto-terraplanagem', 'projeto-prevencao-incendio', 'projeto-gas-glp', 'regularizacao', 'orcamento-tecnico', 'compatibilizacao-bim']);
   assert.deepEqual(current('servicos/index.html'), ['Serviços']);

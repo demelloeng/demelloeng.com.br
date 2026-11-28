@@ -10,7 +10,7 @@ export {ufs,area};
 const ZERO_VALID_AREA_NODES=new Set(['REG_A2']);
 export const areaZeroValid=nodeId=>ZERO_VALID_AREA_NODES.has(nodeId);
 export const areaFor=(nodeId,answer)=>area(answer,{allowZero:areaZeroValid(nodeId)});
-export const routes={build:'Construir ou ampliar',regularize:'Regularizar meu imóvel',problem:'Avaliar um problema',known:'Já sei o serviço',support:'Preciso de orientação ou apoio técnico'};
+export const routes={build:'Construir, ampliar ou reformar',regularize:'Regularizar meu imóvel',problem:'Avaliar um problema',known:'Já sei o serviço',support:'Preciso de orientação ou apoio técnico'};
 export const starts={build:'CA1',regularize:'REG_R1',problem:'P1',known:'S1',support:'SUP1'};
 const opts=list=>list.map(x=>typeof x==='string'?{value:x,label:x}:x);
 const n=(title,type,choices=[],extra={})=>({title,type,options:opts(choices),...extra});

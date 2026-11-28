@@ -39,7 +39,7 @@ const svc = (payload, code) => payload.pricing_preview.services.find((s) => s.se
 test('HOME: a quinta entrada aparece e as quatro originais permanecem, em ordem', () => {
   const opts = nodes.HOME.options.map((o) => [o.value, o.label]);
   assert.deepEqual(opts, [
-    ['build', 'Construir ou ampliar'],
+    ['build', 'Construir, ampliar ou reformar'],
     ['regularize', 'Regularizar meu imóvel'],
     ['problem', 'Avaliar um problema'],
     ['known', 'Já sei o serviço'],
