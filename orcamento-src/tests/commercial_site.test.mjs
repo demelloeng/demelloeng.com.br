@@ -558,14 +558,16 @@ test('/orcamento/: texto estático e indexável no HTML (decisão 89), nas duas 
   }
 });
 
-test('JSON-LD das nove páginas de serviço: atendimento em todo o Brasil (não só PR e SP)', () => {
+test('JSON-LD das nove páginas de serviço: Brasil em todas; Curitiba e Paraná nas de título local', () => {
   for (const slug of SERVICE_SLUGS) {
     const html = HTML[`servicos/${slug}/index.html`];
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const servico = ld['@graph'].find((n) => n['@type'] === 'Service');
     const brasil = { '@type': 'Country', name: 'Brasil' };
     const local = [{ '@type': 'City', name: 'Curitiba' }, { '@type': 'State', name: 'Paraná' }, brasil];
-    const expected = ['projeto-prevencao-incendio', 'regularizacao'].includes(slug) ? local : brasil;
+    // Serviços com título local (scripts/seo_servicos.py, TITULOS_SEO) declaram Curitiba, Paraná e Brasil.
+    const locais = ['projeto-prevencao-incendio', 'regularizacao', 'projeto-estrutural', 'projeto-hidrossanitario', 'compatibilizacao-bim', 'projeto-terraplanagem'];
+    const expected = locais.includes(slug) ? local : brasil;
     assert.deepEqual(servico.areaServed, expected, `${slug}: areaServed`);
     assert.doesNotMatch(html, /"name":"Paraná"\},\{"@type":"AdministrativeArea"/, `${slug}: cobertura restrita a PR e SP`);
   }
