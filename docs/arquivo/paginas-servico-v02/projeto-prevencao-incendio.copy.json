@@ -1,7 +1,7 @@
 {
   "slug": "projeto-prevencao-incendio",
   "nome_servico": "Projeto de incêndio e gás/GLP",
-  "fonte_copy": "COPY_PSCIP_GLP_V03_20261105.md",
+  "fonte_copy": "COPY_PSCIP_GLP_V04_20261129.md",
   "layout": "rico",
   "perfil": "pscip-glp",
   "titulo_pagina": "AVCB, PPCI e PSCIP: projeto de incêndio e gás/GLP | DEMELLO",
@@ -102,7 +102,7 @@
         },
         {
           "tipo": "paragrafo",
-          "texto": "No incêndio: reservatório, bomba, recalque (entrada por onde o bombeiro abastece a rede) e hidrantes."
+          "texto": "No incêndio: extintores, hidrantes, reservatório, bomba, recalque (entrada por onde o bombeiro abastece a rede), iluminação e sinalização de emergência, alarme, chuveiros automáticos (sprinklers) e controle de fumaça."
         },
         {
           "tipo": "paragrafo",

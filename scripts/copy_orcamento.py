@@ -1,6 +1,6 @@
 """Contrato editorial da página Orçamento e cronograma V02 (issue #15); não muda os perfis anteriores.
 
-Lê a copy aprovada (COPY_ORCAMENTO_CRONOGRAMA_V*_*.md; vigente: V02), estrutura os blocos e recusa fonte incompleta.
+Lê a copy aprovada (COPY_ORCAMENTO_CRONOGRAMA_V*_*.md; vigente: V03, com a pergunta do CUB), estrutura os blocos e recusa fonte incompleta.
 Só estrutura: nenhuma palavra do texto é reescrita. Tira apenas o ponto final dos títulos de cartão
 e de etapa, que a página mostra como título. A URL histórica /servicos/orcamento-tecnico/ e o
 identificador da calculadora (servico=orcamento-tecnico) não mudam.
@@ -114,8 +114,8 @@ def parse_copy(text, slug, filename, name):
             if not perguntas:
                 raise ValueError('Resposta sem pergunta')
             perguntas[-1]['paragrafos'].append(linha)
-    if len(perguntas) != 4 or any(not q['paragrafos'] for q in perguntas):
-        raise ValueError('As perguntas exigem quatro itens com resposta')
+    if len(perguntas) != 5 or any(not q['paragrafos'] for q in perguntas):
+        raise ValueError('As perguntas exigem cinco itens com resposta')
     for q in perguntas:
         q['resposta'] = '</p><p>'.join(q['paragrafos'])
 

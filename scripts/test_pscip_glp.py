@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'docs/arquivo/paginas-servico-v02'
 SLUG = 'projeto-prevencao-incendio'
-COPY = 'COPY_PSCIP_GLP_V03_20261105.md'
+COPY = 'COPY_PSCIP_GLP_V04_20261129.md'
 
 class Frente(unittest.TestCase):
     def test_copy_completa_e_notas_condicionais(self):

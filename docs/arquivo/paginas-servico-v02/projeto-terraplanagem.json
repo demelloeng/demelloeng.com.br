@@ -44,6 +44,10 @@
           "tipo": "lista",
           "itens": [
             "pranchas;",
+            "platôs e greides;",
+            "volumes de corte e aterro, com empolamento e compactação;",
+            "perfis e seções transversais, com taludes e caimentos;",
+            "notas de serviço para a locação em campo;",
             "arquivos DWG;",
             "modelos BIM;",
             "arquivos IFC;",

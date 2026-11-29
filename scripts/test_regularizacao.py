@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'docs/arquivo/paginas-servico-v02'
 SLUG = 'regularizacao'
-COPY = 'COPY_REGULARIZACAO_V02_20261105.md'
+COPY = 'COPY_REGULARIZACAO_V03_20261129.md'
 NOME = 'Regularização de imóvel'
 
 

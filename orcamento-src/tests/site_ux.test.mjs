@@ -256,7 +256,7 @@ test('nove páginas individuais: H1 único, canonical, hero com CTA específico 
       for (const h3 of ['Entregáveis', 'Como funciona', 'Como o escopo é definido', 'Escopo e limites']) assert.ok(html.includes(`<h3>${h3}</h3>`), `${slug}: detalhe "${h3}"`);
       assert.equal([...html.matchAll(/<ul class="rico-opcoes orc-situacoes">[\s\S]*?<\/ul>/g)].map((m) => (m[0].match(/<li>/g) ?? []).length)[0], 4, `${slug}: quatro situações`);
       assert.equal([...html.matchAll(/<ol class="rico-etapas orc-etapas"[\s\S]*?<\/ol>/g)].map((m) => (m[0].match(/<li>/g) ?? []).length)[0], 5, `${slug}: cinco etapas`);
-      assert.equal([...html.matchAll(/<details class="rico-pergunta"/g)].length, 4, `${slug}: quatro perguntas`);
+      assert.equal([...html.matchAll(/<details class="rico-pergunta"/g)].length, 5, `${slug}: cinco perguntas`);
       const nodes = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap((m) => JSON.parse(m[1])['@graph'] ?? []);
       const services = nodes.filter((n) => n['@type'] === 'Service');
       assert.equal(services.length, 1, `${slug}: somente o próprio Service`);

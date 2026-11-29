@@ -1,7 +1,7 @@
 {
   "slug": "compatibilizacao-bim",
   "nome_servico": "Compatibilização BIM",
-  "fonte_copy": "COPY_COMPATIBILIZACAO_BIM_V02_20261106.md",
+  "fonte_copy": "COPY_COMPATIBILIZACAO_BIM_V03_20261129.md",
   "layout": "rico",
   "perfil": "compatibilizacao",
   "titulo_pagina": "Compatibilização BIM de projetos | DEMELLO Engenharia",
@@ -64,14 +64,14 @@
       "conteudo": [
         {
           "tipo": "paragrafo",
-          "texto": "A DEMELLO coordena as disciplinas como um conjunto. Na prática:"
+          "texto": "A DEMELLO coordena as disciplinas como um conjunto: arquitetura, estrutura, hidrossanitário, elétrica, climatização e incêndio, num modelo federado em IFC ou RVT. Na prática:"
         },
         {
           "tipo": "lista",
           "itens": [
             "analisa onde os projetos se encontram;",
-            "identifica interferências e incompatibilidades;",
-            "coordena as decisões técnicas para resolver cada conflito;",
+            "identifica interferências e incompatibilidades, com relatório visual de cada conflito;",
+            "coordena as decisões técnicas para resolver cada conflito, em reuniões com os projetistas;",
             "encaminha a cada responsável técnico as alterações da disciplina dele;",
             "verifica se as soluções se integram, dentro do escopo contratado."
           ]

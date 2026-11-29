@@ -6,6 +6,16 @@ commit: 3e6d5b0
 branch: feat/home-v02-maquetes-clientes
 ---
 
+> **Atualização de 29/11/2026 — escopo do Perfil Google nas páginas de serviço (PR #94).** Os entregáveis do Perfil da Empresa no Google entram nas nove páginas de serviço, só como acréscimo. Onde eles ficam:
+> - nas listas "Entregáveis" de `docs/arquivo/paginas-servico-v02/<slug>.json` (arquitetura, estrutural, hidrossanitário, terraplanagem e gás);
+> - nas copies novas: Estrutural V08, Hidrossanitário V19, Orçamento V03, Regularização V03, Compatibilização V03 e PSCIP/GLP V04.
+>
+> Perguntas e links:
+> - três perguntas novas, e o contrato de `copy_orcamento.py` passa a 5 perguntas, com `test_orcamento.py` e `site_ux.test.mjs` acompanhando;
+> - dois links contextuais novos, via `LINKS` em `importar-copy-servico-v02.py`: estrutural → compatibilização e hidrossanitário → estrutural.
+>
+> URLs, canonical, JSON-LD (só as perguntas novas no FAQPage) e identificadores da calculadora não mudam. Nota dirigida; o Cartographer não foi executado.
+
 > **Atualização de 23/11/2026 — retirada da identidade OAuth da Audiência.** `oauth/audiencia-client.json` sai do repositório e da allowlist: o Simple Analytics recusou documentos de cliente fora da sua lista (`invalid_client`), e o coletor passou a usar a Tools API com token aprovado no painel. Artefato esperado: 201 arquivos. Nota dirigida; o Cartographer não foi executado.
 
 > **Atualização de 26/11/2026 — Serviços V03.** O catálogo em `servicos/index.html` usa o grafite, o vidro e a luz da Home V2. `assets/css/servicos-vitrine.css` e `assets/js/servicos-vitrine.mjs` sustentam o carrossel nativo com snap, seleção por chips e botões e profundidade guiada por rolagem. A marcação dos cartazes reúne as cinco disciplinas e seus destinos. Cada maquete abre na página do serviço em `#caixa`. Os dois eventos da vitrine usam apenas `discipline`. O gerador `scripts/gerar-servicos-v02.py` entrega o HTML integral da V03 de forma determinística, lendo o catálogo em `docs/arquivo/servicos-v01-20261028/conteudo.json` e aplicando as três ocorrências da copy aprovada de Serviços. Os dois arquivos novos entram na allowlist. Nota dirigida.

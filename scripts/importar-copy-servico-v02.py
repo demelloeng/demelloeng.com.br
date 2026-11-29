@@ -51,8 +51,10 @@ DOCS = REPO / 'docs/arquivo/paginas-servico-v02'
 # palavra exata no texto -> destino (relativo à página /servicos/<slug>/); aplicado na 1ª ocorrência de cada bloco indicado
 LINKS = {
     'projeto-arquitetura': [('pode ser necessária regularização', 'regularização', '../regularizacao/')],
-    'projeto-estrutural': [('serviço de Orçamento e cronograma', 'Orçamento e cronograma', '../orcamento-tecnico/')],
-    'projeto-hidrossanitario': [('serviço de Orçamento e cronograma', 'Orçamento e cronograma', '../orcamento-tecnico/')],
+    'projeto-estrutural': [('serviço de Orçamento e cronograma', 'Orçamento e cronograma', '../orcamento-tecnico/'),
+                           ('a compatibilização acerta', 'compatibilização', '../compatibilizacao-bim/')],
+    'projeto-hidrossanitario': [('serviço de Orçamento e cronograma', 'Orçamento e cronograma', '../orcamento-tecnico/'),
+                                ('junto com o projeto estrutural', 'projeto estrutural', '../projeto-estrutural/')],
     'projeto-terraplanagem': [('serviço de Orçamento e cronograma', 'Orçamento e cronograma', '../orcamento-tecnico/')],
 }
 
