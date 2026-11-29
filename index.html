@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="./assets/css/v02-proposta.css">
 <link rel="stylesheet" href="./assets/css/rodape-v02.css?v=1">
 <link rel="stylesheet" href="./assets/css/home-grafite-vidro-luz.css">
-<link rel="preload" as="image" href="./assets/images/home-opcao3-hero.webp" type="image/webp">
+<link rel="preload" as="image" href="./assets/images/hero-maquetes.webp" type="image/webp" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://demelloeng.com.br/#organization","name":"DEMELLO Engenharia","legalName":"Marcos de Mello Silva Engenharia LTDA","taxID":"65.613.230/0001-71","url":"https://demelloeng.com.br/","logo":"https://demelloeng.com.br/assets/images/logo-oficial.png","image":"https://demelloeng.com.br/assets/images/logo.png","email":"marcos@demelloeng.com.br","telephone":"+55-41-98512-4056","address":{"@type":"PostalAddress","addressLocality":"Curitiba","addressRegion":"PR","addressCountry":"BR","streetAddress":"R. Pedro Ivo, 730, Centro","postalCode":"80010-020"},"areaServed":[{"@type":"City","name":"Curitiba"},{"@type":"State","name":"Paraná"},{"@type":"Country","name":"Brasil"}],"sameAs":["https://www.instagram.com/demelloeng/","https://www.linkedin.com/company/demello-engenharia/"],"contactPoint":[{"@type":"ContactPoint","telephone":"+55-44-99820-2552","contactType":"Atendimento"}],"founder":{"@id":"https://demelloeng.com.br/#marcos-de-mello-silva"}},{"@type":"WebSite","@id":"https://demelloeng.com.br/#website","url":"https://demelloeng.com.br/","name":"DEMELLO Engenharia","inLanguage":"pt-BR","publisher":{"@id":"https://demelloeng.com.br/#organization"}}]}</script>
 </head>
 <body class="home-opcao3 gvl">
@@ -47,7 +47,19 @@
 <p>Atendimento em todo o Brasil.</p>
 <div class="actions"><a class="btn-cta" href="./orcamento/?situacao=build">Calcular estimativa</a><a class="wa-link" data-contact-placement="cta_band" href="https://wa.me/5541985124056" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
 <a class="hero-maquetes" href="#projetos-e-servicos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg><span class="hm-txt"><span class="hm-t">Explorar nossas maquetes 3D</span><span class="hm-s">Veja cinco projetos em 3D.</span></span><svg class="hm-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
-</div><figure class="hero-model"><img src="./assets/images/home-opcao3-hero.webp" alt="Estrutura de concreto armado com pilares, vigas e lajes. As armaduras de aço aparecem separadas do concreto, com parte delas destacada em azul." width="1513" height="1039" fetchpriority="high"><span class="gvl-beam" aria-hidden="true"></span><button type="button" class="gvl-motion" hidden><span class="gvl-motion-icon" aria-hidden="true"></span><span class="gvl-motion-label">Pausar luz</span></button><figcaption class="gvl-selo-ia">Imagem gerada por IA</figcaption></figure></div></section>
+</div><figure class="hero-model" data-hero-maquetes data-mode="poster">
+  <div class="hero-maquetes-stage">
+    <img src="./assets/images/hero-maquetes.webp" alt="Sobrado com varanda coberta e piscina, uma das duas maquetes geradas pela calculadora." width="1513" height="1039" fetchpriority="high">
+    <video muted playsinline loop preload="none" width="720" height="494" aria-hidden="true" hidden>
+      <source data-src="./assets/images/hero-maquetes.webm" type="video/webm">
+      <source data-src="./assets/images/hero-maquetes.mp4" type="video/mp4">
+    </video>
+    <div class="hero-maquetes-bands" aria-hidden="true" hidden></div>
+  </div>
+  <button type="button" class="gvl-motion" hidden><span class="gvl-motion-icon" aria-hidden="true"></span><span class="gvl-motion-label">Mostrar montagem</span></button>
+  <figcaption><strong class="hero-maquetes-title">Casa · sobrado · padrão alto</strong><span>Maquete gerada pela calculadora DEMELLO</span></figcaption>
+  <a class="hero-maquetes-cta" href="./orcamento/?situacao=build">Gerar a maquete da minha obra</a>
+</figure></div></section>
 <section class="section entry-section" data-block="reassurance" id="secao-3">
 <div class="wrap">
 <div class="entries">
@@ -176,5 +188,6 @@
 <script src="./assets/js/contato-flutuante.js" defer></script>
 <script src="./assets/js/meta-pixel.js" defer></script>
 <script type="module" src="./assets/js/site-analytics.mjs"></script>
+<script type="module" src="./assets/js/hero-maquetes.mjs"></script>
 </body>
 </html>

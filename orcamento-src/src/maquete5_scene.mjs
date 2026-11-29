@@ -30,7 +30,7 @@ export const LAYER_COLOR = {
 // Materiais foscos de caixa que só diferem na cor: viram UM grupo por camada, com a cor por peça (instanceColor).
 // Menos grupos = menos chamadas de desenho em todas as passadas (cena, sombra e oclusão).
 const MERGED = new Set(['parede', 'concreto', 'fundacao', 'porta', 'neutro', 'pedra', 'madeira', 'deck', 'escada', 'piso', 'fundo']);   // R2: esquadria fora, para manter o contorno forte
-const MAT = {
+export const MAT = {
   fosco: { color: 0xffffff, roughness: 0.9 },
   laje: { color: 0xe6e3dd, roughness: 0.9, skipY: true },
   parede: { color: 0xf3f1ec, roughness: 0.92 },
@@ -75,7 +75,7 @@ const clamp01 = (t) => Math.max(0, Math.min(1, t));
 const deg = (a) => (a * Math.PI) / 180;
 
 // Arestas desenhadas no próprio material das caixas: linha de largura constante em pixels na borda de cada face.
-function withEdges(material, strength = 0.55, skipY = false) {
+export function withEdges(material, strength = 0.55, skipY = false) {
   material.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 fax;\nvarying vec2 vUvE;\nvarying vec2 vSzE;\nvarying float vSkE;')
@@ -101,45 +101,45 @@ function withEdges(material, strength = 0.55, skipY = false) {
   return material;
 }
 
-function boxGeometry() {
-  const g = new THREE.BoxGeometry(1, 1, 1);
+export function boxGeometry(three = THREE) {
+  const g = new three.BoxGeometry(1, 1, 1);
   // eixos (u,v) de cada face, na ordem do BoxGeometry: +x,-x (u=z,v=y) · +y,-y (u=x,v=z) · +z,-z (u=x,v=y)
   const axes = [[2, 1], [2, 1], [0, 2], [0, 2], [0, 1], [0, 1]];
   const fax = new Float32Array(24 * 2);
   for (let f = 0; f < 6; f += 1) for (let v = 0; v < 4; v += 1) fax.set(axes[f], (f * 4 + v) * 2);
-  g.setAttribute('fax', new THREE.BufferAttribute(fax, 2));
+  g.setAttribute('fax', new three.BufferAttribute(fax, 2));
   return g;
 }
 
 // Prisma de duas águas: x e z em [-0.5,0.5]; y de 0 (beiral) a 1 (cumeeira, ao longo de x). Sólido fechado.
-function gableGeometry() {
+export function gableGeometry(three = THREE) {
   const A = [-0.5, 0, 0.5], B = [0.5, 0, 0.5], C = [0.5, 0, -0.5], D = [-0.5, 0, -0.5], E = [-0.5, 1, 0], F = [0.5, 1, 0];
   const tris = [A, B, F, A, F, E, C, D, E, C, E, F, D, A, E, B, C, F, A, D, C, A, C, B];
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tris.flat()), 3));
+  const g = new three.BufferGeometry();
+  g.setAttribute('position', new three.BufferAttribute(new Float32Array(tris.flat()), 3));
   g.computeVertexNormals();
   return g;
 }
 
 // R2 (B3): árvore = tronco + copa numa só geometria, com cor por vértice; centrada em y (de -0,5 a 0,5) como a caixa.
-function treeGeometry() {
-  const trunk = new THREE.CylinderGeometry(0.06, 0.08, 0.42, 6).toNonIndexed();
+export function treeGeometry(three = THREE) {
+  const trunk = new three.CylinderGeometry(0.06, 0.08, 0.42, 6).toNonIndexed();
   trunk.translate(0, -0.29, 0);
-  const crown = new THREE.IcosahedronGeometry(0.5, 1);
+  const crown = new three.IcosahedronGeometry(0.5, 1);
   crown.scale(1, 0.72, 1);
   crown.translate(0, 0.14, 0);
   const pos = []; const nor = []; const col = [];
   for (const [g, hex] of [[trunk, 0x6b5240], [crown, 0x5b8a62]]) {
     g.computeVertexNormals();
-    const c = new THREE.Color(hex);
+    const c = new three.Color(hex);
     pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
     for (let i = 0; i < g.attributes.position.count; i += 1) col.push(c.r, c.g, c.b);
     g.dispose();
   }
-  const t = new THREE.BufferGeometry();
-  t.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  t.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  t.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const t = new three.BufferGeometry();
+  t.setAttribute('position', new three.Float32BufferAttribute(pos, 3));
+  t.setAttribute('normal', new three.Float32BufferAttribute(nor, 3));
+  t.setAttribute('color', new three.Float32BufferAttribute(col, 3));
   return t;
 }
 

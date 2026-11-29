@@ -160,7 +160,13 @@ assets/images/djalma-render-entardecer-800.jpg
 assets/images/estrutura-armadura-1-1600.jpg
 assets/images/estrutura-armadura-2-1600.jpg
 assets/images/estrutura-armadura-2-800.jpg
-assets/images/home-opcao3-hero.webp
+assets/images/hero-maquetes.webp
+assets/images/hero-maquetes.webm
+assets/images/hero-maquetes.mp4
+assets/js/hero-maquetes.mjs
+assets/js/hero-maquetes-config.mjs
+assets/js/hero-maquetes-cena.bundle.mjs
+assets/js/vendor/craftbot/LICENSE
 assets/images/home-opcao3-hidro.webp
 assets/images/home-opcao3-incendio.webp
 assets/images/home-opcao3-integracao.webp
