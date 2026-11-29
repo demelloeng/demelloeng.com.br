@@ -61,6 +61,7 @@ const EXTERNAL_ALLOWED = [
   /^https:\/\/www\.facebook\.com\/demelloeng\/$/,   // Contato V02 (IT039): Facebook oficial, URL personalizada confirmada pelo proprietário
   // P04: badge oficial do Simple Analytics (plano gratuito). O link é o do gerador oficial; a imagem é cópia local inalterada.
   /^https:\/\/www\.simpleanalytics\.com\?utm_source=demelloeng\.com\.br&utm_content=badge$/,
+  /^https:\/\/www\.google\.com\/maps\/place\/\?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30$/,
   /^https:\/\/www\.educacao\.pr\.gov\.br\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com(\/|$)/, /^https:\/\/unpkg\.com\/three@/,
   // Arquitetura V11: matérias de imprensa citadas na página (scripts/importar-copy-servico-v02.py, IMPRENSA). URLs exatas, não domínios.
   /^https:\/\/www\.instagram\.com\/reel\/DZpkXZBOcjA\/$/,
@@ -434,7 +435,9 @@ test('nenhum número técnico, case ou credencial novo: todo numeral visível ex
   // A política de privacidade traz só referências legais (Lei 13.709/2018, art. 7º, V) e "3D"; ela é conferida em privacy_and_sink.test.mjs.
   for (const file of ALL.filter((f) => f !== 'verificar/index.html' && f !== 'privacidade/index.html')) {
     // "3D" é notação de dimensão, não quantidade
-    let text = visibleText(HTML[file]).replace(/\b3D\b/g, ' ');
+    // A lista aprovada no rodapé tem exclusivamente os identificadores das normas.
+    const html = HTML[file].replace(/(<footer\b[\s\S]*?<p class="rodape-normas">[^<]*<br>)NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650(?=<\/p>)/, '$1');
+    let text = visibleText(html).replace(/\b3D\b/g, ' ');
     if (SERVICE_SLUGS.some((slug) => file === 'servicos/' + slug + '/index.html')) {
       // O teste Python de SEO recalcula e confere este preço no HTML e no FAQPage.
       text = text.replace(/A partir de R\$ \d+,\d{2} por m²/, '');

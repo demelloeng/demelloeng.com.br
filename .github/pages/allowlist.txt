@@ -242,6 +242,7 @@ assets/images/experiencia-terraplanagem-djalma.png
 # Home V2 · Grafite, vidro e luz (25–26/11/2026): camada visual, fontes OFL e render do Djalma.
 assets/css/home-grafite-vidro-luz.css
 assets/js/home-grafite-vidro-luz.js
+assets/js/avaliacoes-google.mjs
 assets/fonts/host-grotesk-var-latin.woff2
 assets/fonts/host-grotesk-OFL.txt
 assets/fonts/barlow-400-latin.woff2

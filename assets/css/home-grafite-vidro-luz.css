@@ -241,6 +241,45 @@ body.gvl .case-copy .note{color:#8fa3b8}
 /* ---------- Clientes ---------------------------------------------------- */
 body.gvl .clients-section{padding-block:20px 90px}
 body.gvl .clients-section h2{font-size:28px}
+body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
+.avaliacoes-painel{
+  min-height:12rem;
+  padding:clamp(20px,4vw,40px);
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--wash);
+  overflow-wrap:anywhere;
+}
+.avaliacoes-painel h2{margin:0 0 16px;font-size:28px}
+.avaliacoes-painel a{color:var(--g-light);text-decoration:underline;text-underline-offset:.15em}
+.avaliacoes-painel:has(noscript > a) [data-avaliacoes]{display:none}
+.avaliacoes-resumo{margin:0 0 20px;font-weight:600}
+.avaliacoes-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:16px}
+.avaliacao-card{
+  display:grid;
+  align-content:start;
+  gap:12px;
+  min-height:12rem;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--g-graphite);
+}
+.avaliacao-autor,.avaliacao-detalhes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avaliacao-autor img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.avaliacao-autor a,.avaliacao-autor span{font-weight:600}
+.avaliacao-detalhes{color:var(--g-muted);font-size:.875rem}
+.avaliacao-estrelas{color:var(--g-light);letter-spacing:.08em}
+.avaliacao-card .avaliacao-texto{margin:0;white-space:pre-wrap}
+.avaliacao-card > a{justify-self:start}
+.avaliacoes-painel .avaliacoes-ordem{margin:18px 0 4px;font-size:.875rem}
+.avaliacoes-painel .avaliacoes-atribuicao{
+  margin:0 0 12px;
+  color:var(--g-ice);
+  font:400 14px/1.4 Arial,sans-serif;
+  white-space:nowrap;
+}
+@media(max-width:600px){.avaliacoes-grade{grid-template-columns:minmax(0,1fr)}}
 body.gvl .clients li,body.gvl .clients li span{color:var(--g-muted)}
 /* logos escuros ganham placa de gelo; o logo branco (fundo grafite inline) é preservado */
 body.gvl .clients li>div:not([style*="background"]){background:#eef2f6;border-radius:16px!important;box-shadow:0 20px 40px -24px #000}
