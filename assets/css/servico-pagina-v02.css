@@ -92,3 +92,5 @@
 .servico-pagina-v02 .rodape-barra p{margin:0;font-size:14px;color:#9db6cf}
 @media(max-width:900px){.servico-pagina-v02 .rodape-grade{grid-template-columns:1fr 1fr;gap:36px}}
 @media(max-width:560px){.servico-pagina-v02 .rodape-grade{grid-template-columns:1fr}}
+
+.servico-pagina-v02 .rodape-barra .rodape-normas{margin:0 0 12px;font-size:13px;line-height:1.5}
