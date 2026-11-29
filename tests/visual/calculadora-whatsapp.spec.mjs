@@ -73,7 +73,7 @@ test('F8A: CTA preserva deep link e pedido simulado recebe apenas origem válida
   const target = new URL(await cta.getAttribute('href'));
   expect([...target.searchParams]).toEqual([
     ['situacao', 'known'], ['servico', 'hidrossanitario'],
-    ['utm_source', 'linkedin'], ['utm_medium', 'social'], ['utm_campaign', 'e1-teste'],
+    ['utm_source', 'linkedin'], ['utm_medium', 'social'], ['utm_campaign', 'e1-teste'], ['utm_content', 'p01'],
   ]);
   await cta.focus();
   await expect(cta).toBeFocused();
@@ -84,7 +84,7 @@ test('F8A: CTA preserva deep link e pedido simulado recebe apenas origem válida
   target.searchParams.delete('servico');
   await evaluationContact(page, target.href);
   await fillContact(page, 'Enviar meu caso');
-  expect(attempts.acquisitions).toEqual([{source: 'linkedin', medium: 'social', campaign: 'e1-teste'}]);
+  expect(attempts.acquisitions).toEqual([{source: 'linkedin', medium: 'social', campaign: 'e1-teste', content: 'p01'}]);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
 });
 
