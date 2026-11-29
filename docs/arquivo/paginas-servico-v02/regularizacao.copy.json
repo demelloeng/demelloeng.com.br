@@ -1,7 +1,7 @@
 {
   "slug": "regularizacao",
   "nome_servico": "Regularização de imóvel",
-  "fonte_copy": "COPY_REGULARIZACAO_V02_20261105.md",
+  "fonte_copy": "COPY_REGULARIZACAO_V03_20261129.md",
   "layout": "rico",
   "perfil": "regularizacao",
   "titulo_pagina": "Regularização de imóvel e Habite-se | DEMELLO Engenharia",
@@ -228,7 +228,7 @@
       "conteudo": [
         {
           "tipo": "paragrafo",
-          "texto": "Levantamento e documentação técnica. Projetos necessários à regularização. Protocolo e acompanhamento do processo municipal. Atendimento às exigências técnicas da prefeitura."
+          "texto": "Levantamento as-built (o imóvel medido como foi construído) e documentação técnica. Projetos necessários à regularização. Protocolo e acompanhamento do processo municipal até o CVCO (Habite-se). Atendimento às exigências técnicas da prefeitura. Documentação para a averbação no cartório: ART, CND de obra e plantas aprovadas."
         }
       ]
     },

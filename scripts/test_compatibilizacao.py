@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'docs/arquivo/paginas-servico-v02'
 SLUG = 'compatibilizacao-bim'
-COPY = 'COPY_COMPATIBILIZACAO_BIM_V02_20261106.md'
+COPY = 'COPY_COMPATIBILIZACAO_BIM_V03_20261129.md'
 NOME = 'Compatibilização BIM'
 PAGINA = ROOT / f'servicos/{SLUG}/index.html'
 

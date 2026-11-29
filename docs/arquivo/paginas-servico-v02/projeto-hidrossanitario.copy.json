@@ -1,7 +1,7 @@
 {
   "slug": "projeto-hidrossanitario",
   "nome_servico": "Projeto hidrossanitário",
-  "fonte_copy": "COPY_HIDROSSANITARIO_V18_20261102.md",
+  "fonte_copy": "COPY_HIDROSSANITARIO_V19_20261129.md",
   "titulo_pagina": "Hidrossanitário em BIM: água, esgoto e drenagem | DEMELLO",
   "descricao": "Projeto hidrossanitário para casa, sobrado, ampliação ou escola. Água, esgoto e drenagem na mesma disciplina, em BIM. Veja a estimativa antes do contato.",
   "h1": "Projeto hidrossanitário: água, esgoto e drenagem",
@@ -141,6 +141,10 @@
             {
               "pergunta": "Minha obra já está construída. Dá para projetar?",
               "resposta": "Dá. O projeto parte do que está instalado hoje e propõe a solução em cima disso."
+            },
+            {
+              "pergunta": "Que problemas o projeto hidrossanitário evita?",
+              "resposta": "Chuveiro sem pressão, ralo com mau cheiro e esgoto que entope. No projeto, cada um é ajuste. Na casa pronta, é parede quebrada e piso refeito. Por isso as redes são lançadas junto com o <a href=\"../projeto-estrutural/\">projeto estrutural</a>."
             }
           ]
         }

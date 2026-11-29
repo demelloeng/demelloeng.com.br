@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'docs/arquivo/paginas-servico-v02'
 SLUG = 'orcamento-tecnico'
-COPY = 'COPY_ORCAMENTO_CRONOGRAMA_V02_20261105.md'
+COPY = 'COPY_ORCAMENTO_CRONOGRAMA_V03_20261129.md'
 NOME = 'Orçamento e cronograma'
 
 
@@ -33,7 +33,7 @@ class Orcamento(unittest.TestCase):
         self.assertEqual(len(nv['situacoes']['conteudo'][1]['itens']), 4)
         self.assertEqual(len(nv['recebe']['conteudo'][0]['itens']), 3)
         self.assertEqual(len(nv['etapas']['conteudo'][0]['itens']), 5)
-        self.assertEqual(len(nv['perguntas']['conteudo'][0]['itens']), 4)
+        self.assertEqual(len(nv['perguntas']['conteudo'][0]['itens']), 5)
         self.assertEqual(d['ordem'][0]['detalhes']['blocos'], ['entregaveis', 'como_funciona', 'como_definido', 'escopo_limites'])
         self.assertIn('<a href="../compatibilizacao-bim/">Compatibilização BIM</a>', d['proximo_passo']['paragrafos'][2])
         self.assertLessEqual(len(d['titulo_pagina']), 60)

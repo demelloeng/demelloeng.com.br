@@ -1,7 +1,7 @@
 {
   "slug": "projeto-estrutural",
   "nome_servico": "Projeto estrutural",
-  "fonte_copy": "COPY_ESTRUTURAL_V07_20261116.md",
+  "fonte_copy": "COPY_ESTRUTURAL_V08_20261129.md",
   "titulo_pagina": "Projeto estrutural residencial em BIM | DEMELLO",
   "descricao": "Projeto estrutural para casa, sobrado e ampliação, em BIM, em nível básico ou executivo. Veja a estimativa antes do contato.",
   "h1": "Projeto estrutural pensado junto com a arquitetura e as instalações",
@@ -198,6 +198,10 @@
             {
               "pergunta": "Já tenho a arquitetura pronta. Serve?",
               "resposta": "Serve. Mande como está: PDF, DWG, DXF ou IFC. A DEMELLO leva para o Revit e segue daí."
+            },
+            {
+              "pergunta": "O projeto estrutural economiza na obra?",
+              "resposta": "Economiza no que não se refaz. Sem cálculo, a obra põe aço e concreto a mais, por precaução, ou descobre o problema com a laje pronta. Com o projeto, cada peça tem a medida que a carga pede, e a <a href=\"../compatibilizacao-bim/\">compatibilização</a> acerta a estrutura com as instalações antes da obra. Quanto se economiza depende de cada obra."
             }
           ]
         }

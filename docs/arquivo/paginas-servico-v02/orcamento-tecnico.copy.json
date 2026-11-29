@@ -1,7 +1,7 @@
 {
   "slug": "orcamento-tecnico",
   "nome_servico": "Orçamento e cronograma",
-  "fonte_copy": "COPY_ORCAMENTO_CRONOGRAMA_V02_20261105.md",
+  "fonte_copy": "COPY_ORCAMENTO_CRONOGRAMA_V03_20261129.md",
   "layout": "rico",
   "perfil": "orcamento",
   "titulo_pagina": "Orçamento e cronograma de obra | DEMELLO Engenharia",
@@ -181,6 +181,13 @@
               "resposta": "Ele mostra o custo previsto com base no projeto, nas premissas e nas referências de custo adotadas. Mudança de projeto, de material ou de mercado muda o custo."
             },
             {
+              "pergunta": "Qual a diferença entre o CUB e o orçamento da minha obra?",
+              "paragrafos": [
+                "O CUB é o custo médio do metro quadrado na região, publicado todo mês pelo sindicato da construção. Serve para ter uma ideia. O orçamento parte do seu projeto: o que a sua obra leva e quanto custa cada item. Duas casas com a mesma área podem custar bem diferente."
+              ],
+              "resposta": "O CUB é o custo médio do metro quadrado na região, publicado todo mês pelo sindicato da construção. Serve para ter uma ideia. O orçamento parte do seu projeto: o que a sua obra leva e quanto custa cada item. Duas casas com a mesma área podem custar bem diferente."
+            },
+            {
               "pergunta": "O orçamento vem com cronograma?",
               "paragrafos": [
                 "Vem quando você contrata. A proposta diz se o cronograma entra e com que detalhe."
@@ -203,7 +210,7 @@
       "conteudo": [
         {
           "tipo": "paragrafo",
-          "texto": "Planilha orçamentária. Cronograma, quando contratado. Produtos correlatos previstos na proposta."
+          "texto": "Levantamento quantitativo por etapa da obra. Planilha orçamentária analítica e sintética, com encargos e BDI. Curva ABC de insumos e serviços. Cronograma físico-financeiro, quando contratado. Produtos correlatos previstos na proposta."
         }
       ]
     },
