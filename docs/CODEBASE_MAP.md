@@ -453,6 +453,38 @@ Carregados no fim do `<body>` de toda página: `nav.js`, `analytics-sink.js` (Si
 - **Lacuna de cobertura:** `SMOKE_POSITIVE` e `SMOKE_POSITIVE_URLS` não listam as quatro páginas de projeto V02 nem os CSS, JS e modelos V02, e `validate` não confere referência HTML→arquivo. Um asset esquecido na allowlist passa por G2-G5 e pelo smoke (foi o caso de `estrutura-aco.*`, seção 4, já corrigido). O rastreador manual (todas as páginas servidas e cada `href`/`src`) continua necessário antes de publicar.
 - O tamanho de 34 MB do artefato, citado antes, não foi conferido nesta leitura.
 
+### 9.1 HTTPS do alias `www.demelloeng.com.br`
+
+O endereço oficial é `https://demelloeng.com.br`, servido pelo GitHub Pages. Desde 02/12/2026, somente `www.demelloeng.com.br` aponta por CNAME para `demello-www-redirect-preview-97febb19.pages.dev.`, com TTL autoritativo de 3.600 s no Registro.br. Esse é o endereço estável do projeto dedicado no Cloudflare Pages.
+
+**Regra publicada.** A Pages Function `functions/_middleware.js` devolve `308` para GET e HEAD, com origem fixa `https://demelloeng.com.br` e o caminho e a query recebidos. Os demais métodos nas rotas da função recebem `405` com `Allow: GET, HEAD`, sem encaminhamento. O `_routes.json` exclui `/.well-known/acme-challenge` e seus subcaminhos. Para o HTTP legado, o caminho observado é `301` para HTTPS no próprio `www`, depois `308` para o domínio oficial. Uma entrada que já usa HTTPS no `www` chega ao oficial em um salto.
+
+**Referência.** Deploy de produção do projeto dedicado `b5dd3dfe-1d6a-48a1-89f0-da79a03d5a0d`, com os mesmos bytes do preview homologado `7e0909d7-574d-484c-87d1-d7aa976666f8`. ZIP revisado, SHA-256 `97febb190ba3bd755414ff663e2e67ee29d992253a9929bab7e550e203ae665a`. Hashes SHA-256 enviados ao Pages:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `_worker.bundle` | `ae8ee845e30cdacc4f49ebed79261f5a37b419f6435d3d24ca8aff5a51fb2d0c` |
+| `_routes.json` | `36c5c5c3b3581ab5f298672c0606676ce7b36a90b69101460870e53d6709ed0a` |
+| `functions-filepath-routing-config.json` | `8fc2129c34aea459d5e000d7d13f814ab83a6e7f551fa7a3f24288315a310b78` |
+
+**Como validar.** Consulte o CNAME em `b.sec.dns.br` e `c.sec.dns.br` e em dois resolvedores públicos. Com a validação TLS ativa e sem seguir redirecionamentos, execute:
+
+```powershell
+curl.exe -q -sS -I --no-location 'https://www.demelloeng.com.br/'
+curl.exe -q -sS -I --no-location 'https://www.demelloeng.com.br/servicos/compatibilizacao-bim/'
+curl.exe -q -sS -I --no-location 'https://www.demelloeng.com.br/orcamento/?situacao=known&servico=compatibilizacao&utm_source=diagnostico'
+curl.exe -q -sS -I --no-location 'https://demelloeng.com.br/'
+Resolve-DnsName demelloeng.com.br -Type MX -Server b.sec.dns.br
+```
+
+Espere `308` nas três URLs com `www`, com `Location` no HTTPS oficial e caminho e query intactos. O oficial deve responder `200`, e o MX esperado é `1 smtp.google.com.`. Em 02/12/2026, às 16:32 BRT, esses resultados e o TLS em IPv4 foram reconfirmados. O certificado apresentado era da Let's Encrypt (YE1), com SAN `www.demelloeng.com.br`. O relatório público de 02/12/2026 às 14:52 BRT registrou nota A nos dois endpoints IPv4 e nos dois IPv6. A rede da checagem local não abriu conexão IPv6. [Prova pública do certificado no SSL Labs](https://www.ssllabs.com/ssltest/analyze.html?d=www.demelloeng.com.br)
+
+**Como reverter, somente após autorização.** Registre o DNS vigente e confirme acesso ao Registro.br. Em **Configurar zona DNS**, remova somente o CNAME atual do `www` e salve. Confirme a remoção no painel e, em uma segunda gravação, restaure imediatamente `www CNAME demelloeng.github.io.` com TTL de 3.600 s. Confirme o painel, os dois autoritativos, os dois resolvedores, o site oficial e o MX. Se a segunda gravação falhar, recarregue a zona e confirme o estado salvo antes de outra ação. A reversão retorna ao destino anterior e pode trazer de volta o aviso de certificado do GitHub para o `www`. O cache DNS pode prolongar a transição.
+
+#### Retomada do Claude Code
+
+O `www` já foi trocado e validado em produção. Este registro reúne o destino, o deploy e o procedimento de conferência. Abra a sessão interrompida do Claude Code, leia o checkpoint dessa frente e compare-o com o Git e os arquivos locais. Identifique o primeiro passo ainda pendente antes de editar. A posição da sessão interrompida precisa ser confirmada nela. Para retomar o roadmap, pule a troca do CNAME, a publicação do redirecionador e a homologação já registradas aqui. [Roadmap](https://docs.google.com/document/d/1ZyH-3qT6KNHmiM_XInG0Ppk2tRewme4NfUY2xSSYdLI/edit)
+
 ## 10. Convenções
 
 - Português do Brasil em tudo que o cliente lê. Frase curta. Voz vigente: `VOZ_DEMELLO_V07.md` (fora do repositório).
