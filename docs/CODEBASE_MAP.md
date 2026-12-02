@@ -483,7 +483,7 @@ Espere `308` nas três URLs com `www`, com `Location` no HTTPS oficial e caminho
 
 #### Retomada do Claude Code
 
-O `www` já foi trocado e validado em produção. Este registro reúne o destino, o deploy e o procedimento de conferência. Abra a sessão interrompida do Claude Code, leia o checkpoint dessa frente e compare-o com o Git e os arquivos locais. Identifique o primeiro passo ainda pendente antes de editar. A posição da sessão interrompida precisa ser confirmada nela. Para retomar o roadmap, pule a troca do CNAME, a publicação do redirecionador e a homologação já registradas aqui. [Roadmap](https://docs.google.com/document/d/1ZyH-3qT6KNHmiM_XInG0Ppk2tRewme4NfUY2xSSYdLI/edit)
+O `www` já foi trocado e validado em produção. Este registro reúne o destino, o deploy e o procedimento de conferência. Abra a sessão interrompida do Claude Code, leia o checkpoint dessa frente e compare-o com o Git e os arquivos locais. Identifique o primeiro passo ainda pendente antes de editar. A posição da sessão interrompida precisa ser confirmada nela. Para retomar o roadmap, pule a troca do CNAME, a publicação do redirecionador e a homologação já registradas aqui. [PR #95](https://github.com/demelloeng/demelloeng.com.br/pull/95) · [Roadmap](https://docs.google.com/document/d/1ZyH-3qT6KNHmiM_XInG0Ppk2tRewme4NfUY2xSSYdLI/edit)
 
 ## 10. Convenções
 
