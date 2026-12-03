@@ -2,7 +2,9 @@
 export const avaliacoesEditoriais = {
   disponivel: true,
   origem: 'editorial',
-  ordem: 'Depoimentos autorizados · conferidos em 03/12/2026',
+  nota: 5,
+  total: 7,
+  ordem: 'Dados do perfil e depoimentos autorizados conferidos em 03/12/2026',
   avaliacoes: [
     {
       autor: 'André Casarin',

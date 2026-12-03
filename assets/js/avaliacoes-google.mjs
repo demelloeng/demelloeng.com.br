@@ -23,16 +23,23 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
   const perfil = urlHttps(dados?.perfil) ?? perfilReserva;
   const editorial = dados?.origem === 'editorial';
   if (dados?.disponivel !== true || !Array.isArray(dados.avaliacoes) ||
-      (!editorial && (!Number.isFinite(dados.nota) || !Number.isInteger(dados.total)))) {
+      !Number.isFinite(dados.nota) || !Number.isInteger(dados.total)) {
     destino.replaceChildren(criar('a', 'Ver as avaliações no Google', { href: perfil }));
     return;
   }
 
   const substantivo = dados.total === 1 ? 'avaliação' : 'avaliações';
-  const resumo = editorial ? [] : [
-    criar('p', `${decimal.format(dados.nota)} ★ · ${inteiro.format(dados.total)} ${substantivo} no Google`,
-      { class: 'avaliacoes-resumo' }),
-  ];
+  const total = `${inteiro.format(dados.total)} ${substantivo} no Google`;
+  const resumo = criar('p', null, { class: 'avaliacoes-resumo' });
+  if (editorial) {
+    resumo.append(
+      criar('span', `${decimal.format(dados.nota)} de 5`),
+      criar('span', '★★★★★', { class: 'avaliacao-estrelas', 'aria-hidden': 'true' }),
+      criar('span', ` · ${total}`),
+    );
+  } else {
+    resumo.textContent = `${decimal.format(dados.nota)} ★ · ${total}`;
+  }
   const grade = criar('div', null, { class: 'avaliacoes-grade', id: 'avaliacoes-google-cartoes' });
   for (const item of dados.avaliacoes) {
     const card = criar('article', null, { class: 'avaliacao-card' });
@@ -51,15 +58,18 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
     cabecalho.append(autor ? criar('a', item.autor, { href: autor }) : criar('span', item.autor));
     const detalhes = criar('div', null, { class: 'avaliacao-detalhes' });
     const nota = Math.max(0, Math.min(5, Math.round(item.nota) || 0));
-    detalhes.append(criar('span', '★'.repeat(nota) + '☆'.repeat(5 - nota),
-      { class: 'avaliacao-estrelas', role: 'img', 'aria-label': `${nota} de 5 estrelas` }));
+    detalhes.append(criar('span', '★'.repeat(nota) + '☆'.repeat(5 - nota), {
+      class: 'avaliacao-estrelas',
+      ...(editorial ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': `${nota} de 5 estrelas` }),
+    }));
+    if (editorial) detalhes.append(criar('span', `${nota} ${nota === 1 ? 'estrela' : 'estrelas'}`));
     if (item.quando) detalhes.append(criar('span', item.quando));
     card.append(cabecalho, detalhes, criar('p', item.texto, { class: 'avaliacao-texto' }));
     const link = urlHttps(item.link) ?? (editorial ? perfil : null);
     if (link) card.append(criar('a', 'Ver no Google', { href: link }));
     grade.append(card);
   }
-  destino.replaceChildren(...resumo, grade,
+  destino.replaceChildren(resumo, grade,
     criar('p', dados.ordem, { class: 'avaliacoes-ordem' }),
     criar('p', 'Google Maps', { class: 'avaliacoes-atribuicao', translate: 'no' }),
     criar('a', 'Ver todas as avaliações no Google', { href: perfil }));
@@ -81,6 +91,7 @@ export async function carregarAvaliacoes(destino, perfilReserva, fonte, consulta
 
 function iniciarCarrossel(bloco, faixa) {
   const controles = bloco.querySelector('.avaliacoes-controles');
+  faixa.before(controles);
   const anterior = controles.querySelector('[data-avaliacoes-anterior]');
   const proximo = controles.querySelector('[data-avaliacoes-proximo]');
   const rotacao = controles.querySelector('[data-avaliacoes-rotacao]');
@@ -103,7 +114,10 @@ function iniciarCarrossel(bloco, faixa) {
   function atualizarRotacao() {
     clearTimeout(temporizador);
     rotacao.hidden = reduzido.matches;
-    rotacao.textContent = rotacaoAtiva ? 'Pausar rotação' : 'Retomar rotação';
+    const rotulo = rotacaoAtiva ? 'Pausar rotação' : 'Retomar rotação';
+    rotacao.dataset.enabled = String(rotacaoAtiva);
+    rotacao.setAttribute('aria-label', rotulo);
+    rotacao.title = rotulo;
     if (!rotacaoAtiva || reduzido.matches || ponteiroSobre || !emVista || document.hidden) return;
     temporizador = setTimeout(() => {
       navegar(1);

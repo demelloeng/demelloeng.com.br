@@ -83,9 +83,15 @@ test('carrega os cinco depoimentos editoriais sem consultar o Worker', async () 
   for (const card of cards) {
     const [avatar] = elementos(card, 'header')[0].children;
     assert.equal(avatar.attributes['aria-hidden'], 'true');
-    assert.ok(elementos(card, 'span').some((span) => span.attributes['aria-label'] === '5 de 5 estrelas'));
+    assert.ok(elementos(card, 'span').some((span) => span.textContent === '5 estrelas'));
+    assert.ok(elementos(card, 'span').some((span) =>
+      span.textContent === '★★★★★' && span.attributes['aria-hidden'] === 'true'));
     assert.equal(elementos(card, 'a')[0].attributes.href, perfilGoogle);
   }
+  const resumo = elementos(destino, 'p')[0];
+  assert.equal(resumo.children[0].textContent, '5,0 de 5');
+  assert.equal(resumo.children[1].textContent, '★★★★★');
+  assert.equal(resumo.children[2].textContent, ' · 7 avaliações no Google');
   assert.match(elementos(destino, 'p').at(-2).textContent, /03\/12\/2026/);
   assert.equal(elementos(destino, 'a').at(-1).textContent, 'Ver todas as avaliações no Google');
 });
