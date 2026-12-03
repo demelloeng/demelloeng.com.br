@@ -35,7 +35,7 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
     resumo.append(
       criar('span', `${decimal.format(dados.nota)} de 5`),
       criar('span', '★★★★★', { class: 'avaliacao-estrelas', 'aria-hidden': 'true' }),
-      criar('span', ` · ${total}`),
+      criar('span', total, { class: 'avaliacoes-total' }),
     );
   } else {
     resumo.textContent = `${decimal.format(dados.nota)} ★ · ${total}`;

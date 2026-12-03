@@ -91,7 +91,7 @@ test('carrega os cinco depoimentos editoriais sem consultar o Worker', async () 
   const resumo = elementos(destino, 'p')[0];
   assert.equal(resumo.children[0].textContent, '5,0 de 5');
   assert.equal(resumo.children[1].textContent, '★★★★★');
-  assert.equal(resumo.children[2].textContent, ' · 7 avaliações no Google');
+  assert.equal(resumo.children[2].textContent, '7 avaliações no Google');
   assert.match(elementos(destino, 'p').at(-2).textContent, /03\/12\/2026/);
   assert.equal(elementos(destino, 'a').at(-1).textContent, 'Ver todas as avaliações no Google');
 });
