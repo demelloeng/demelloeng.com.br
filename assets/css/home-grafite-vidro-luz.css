@@ -379,7 +379,10 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
   white-space:nowrap;
 }
 @media(max-width:1050px){.avaliacoes-grade{grid-auto-columns:calc((100% - 16px)/2)}}
-@media(max-width:680px){.avaliacoes-grade{grid-auto-columns:100%}}
+@media(max-width:680px){
+  .avaliacoes-grade{grid-auto-columns:100%}
+  .avaliacoes-controles button{padding-inline:10px;font-size:.875rem}
+}
 
 /* ---------- Serviços em placas editoriais alternadas -------------------- */
 body.gvl .featured-services{padding:110px 0 100px;counter-reset:gvl-svc}
