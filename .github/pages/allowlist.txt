@@ -254,6 +254,7 @@ assets/images/experiencia-terraplanagem-djalma.png
 assets/css/home-grafite-vidro-luz.css
 assets/js/home-grafite-vidro-luz.js
 assets/js/avaliacoes-google.mjs
+assets/js/avaliacoes-google-editoriais.mjs
 assets/fonts/host-grotesk-var-latin.woff2
 assets/fonts/host-grotesk-OFL.txt
 assets/fonts/barlow-400-latin.woff2

@@ -1,3 +1,5 @@
+import { avaliacoesEditoriais } from './avaliacoes-google-editoriais.mjs';
+
 const WORKER = 'https://demello-avaliacoes-google.ma-demello.workers.dev';
 const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const inteiro = new Intl.NumberFormat('pt-BR');
@@ -19,16 +21,19 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
     return elemento;
   };
   const perfil = urlHttps(dados?.perfil) ?? perfilReserva;
+  const editorial = dados?.origem === 'editorial';
   if (dados?.disponivel !== true || !Array.isArray(dados.avaliacoes) ||
-      !Number.isFinite(dados.nota) || !Number.isInteger(dados.total)) {
+      (!editorial && (!Number.isFinite(dados.nota) || !Number.isInteger(dados.total)))) {
     destino.replaceChildren(criar('a', 'Ver as avaliações no Google', { href: perfil }));
     return;
   }
 
   const substantivo = dados.total === 1 ? 'avaliação' : 'avaliações';
-  const resumo = criar('p', `${decimal.format(dados.nota)} ★ · ${inteiro.format(dados.total)} ${substantivo} no Google`,
-    { class: 'avaliacoes-resumo' });
-  const grade = criar('div', null, { class: 'avaliacoes-grade' });
+  const resumo = editorial ? [] : [
+    criar('p', `${decimal.format(dados.nota)} ★ · ${inteiro.format(dados.total)} ${substantivo} no Google`,
+      { class: 'avaliacoes-resumo' }),
+  ];
+  const grade = criar('div', null, { class: 'avaliacoes-grade', id: 'avaliacoes-google-cartoes' });
   for (const item of dados.avaliacoes) {
     const card = criar('article', null, { class: 'avaliacao-card' });
     const cabecalho = criar('header', null, { class: 'avaliacao-autor' });
@@ -36,37 +41,129 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
     if (foto) cabecalho.append(criar('img', null, {
       src: foto, width: '40', height: '40', alt: item.autor, loading: 'lazy', referrerpolicy: 'no-referrer',
     }));
+    if (editorial && !foto) {
+      const nomes = item.autor.trim().split(/\s+/u);
+      const iniciais = (nomes.length === 1 ? nomes : [nomes[0], nomes.at(-1)])
+        .map((nome) => Array.from(nome)[0]).join('').toLocaleUpperCase('pt-BR');
+      cabecalho.append(criar('span', iniciais, { class: 'avaliacao-avatar', 'aria-hidden': 'true' }));
+    }
     const autor = urlHttps(item.autorPerfil);
     cabecalho.append(autor ? criar('a', item.autor, { href: autor }) : criar('span', item.autor));
     const detalhes = criar('div', null, { class: 'avaliacao-detalhes' });
     const nota = Math.max(0, Math.min(5, Math.round(item.nota) || 0));
     detalhes.append(criar('span', '★'.repeat(nota) + '☆'.repeat(5 - nota),
       { class: 'avaliacao-estrelas', role: 'img', 'aria-label': `${nota} de 5 estrelas` }));
-    detalhes.append(criar('span', item.quando));
+    if (item.quando) detalhes.append(criar('span', item.quando));
     card.append(cabecalho, detalhes, criar('p', item.texto, { class: 'avaliacao-texto' }));
-    const link = urlHttps(item.link);
+    const link = urlHttps(item.link) ?? (editorial ? perfil : null);
     if (link) card.append(criar('a', 'Ver no Google', { href: link }));
     grade.append(card);
   }
-  destino.replaceChildren(resumo, grade,
+  destino.replaceChildren(...resumo, grade,
     criar('p', dados.ordem, { class: 'avaliacoes-ordem' }),
     criar('p', 'Google Maps', { class: 'avaliacoes-atribuicao', translate: 'no' }),
     criar('a', 'Ver todas as avaliações no Google', { href: perfil }));
 }
 
-const bloco = globalThis.document?.querySelector('#avaliacoes-google');
-if (bloco && 'IntersectionObserver' in globalThis) {
-  const destino = bloco.querySelector('[data-avaliacoes]');
-  const perfilReserva = destino.querySelector('a').href;
-  const observador = new IntersectionObserver(async (entradas) => {
-    if (!entradas.some((entrada) => entrada.isIntersecting)) return;
-    observador.disconnect();
+export async function carregarAvaliacoes(destino, perfilReserva, fonte, consultar = globalThis.fetch) {
+  if (fonte === 'editorial') {
+    renderizarAvaliacoes(destino, avaliacoesEditoriais, perfilReserva);
+  }
+  if (fonte === 'places') {
     try {
-      const resposta = await fetch(WORKER, { cache: 'no-store', credentials: 'omit' });
+      const resposta = await consultar(WORKER, { cache: 'no-store', credentials: 'omit' });
       if (resposta.ok) renderizarAvaliacoes(destino, await resposta.json(), perfilReserva);
     } catch {
-      // O link estático já oferece acesso ao perfil se a consulta falhar.
+      // O link estático continua disponível quando a consulta falha.
     }
-  }, { rootMargin: '300px' });
-  observador.observe(bloco);
+  }
+}
+
+function iniciarCarrossel(bloco, faixa) {
+  const controles = bloco.querySelector('.avaliacoes-controles');
+  const anterior = controles.querySelector('[data-avaliacoes-anterior]');
+  const proximo = controles.querySelector('[data-avaliacoes-proximo]');
+  const rotacao = controles.querySelector('[data-avaliacoes-rotacao]');
+  const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let emVista = false;
+  let ponteiroSobre = false;
+  let rotacaoAtiva = !reduzido.matches;
+  let temporizador;
+
+  function navegar(direcao) {
+    const limite = faixa.scrollWidth - faixa.clientWidth;
+    const atual = faixa.scrollLeft;
+    const posicoes = [...faixa.children].map((card) => Math.min(limite, card.offsetLeft));
+    const alvo = direcao > 0
+      ? posicoes.find((posicao) => posicao > atual + 2) ?? 0
+      : posicoes.findLast((posicao) => posicao < atual - 2) ?? limite;
+    faixa.scrollTo({ left: alvo });
+  }
+
+  function atualizarRotacao() {
+    clearTimeout(temporizador);
+    rotacao.hidden = reduzido.matches;
+    rotacao.textContent = rotacaoAtiva ? 'Pausar rotação' : 'Retomar rotação';
+    if (!rotacaoAtiva || reduzido.matches || ponteiroSobre || !emVista || document.hidden) return;
+    temporizador = setTimeout(() => {
+      navegar(1);
+      atualizarRotacao();
+    }, 10000);
+  }
+
+  function pausar() {
+    rotacaoAtiva = false;
+    atualizarRotacao();
+  }
+
+  anterior.addEventListener('click', () => { pausar(); navegar(-1); });
+  proximo.addEventListener('click', () => { pausar(); navegar(1); });
+  rotacao.addEventListener('click', () => {
+    rotacaoAtiva = !rotacaoAtiva;
+    atualizarRotacao();
+  });
+  bloco.addEventListener('focusin', (evento) => {
+    if (evento.target !== rotacao) pausar();
+  });
+  faixa.addEventListener('pointerdown', pausar);
+  bloco.addEventListener('pointerenter', (evento) => {
+    ponteiroSobre = evento.pointerType !== 'touch';
+    atualizarRotacao();
+  });
+  bloco.addEventListener('pointerleave', () => {
+    ponteiroSobre = false;
+    atualizarRotacao();
+  });
+  reduzido.addEventListener('change', pausar);
+  document.addEventListener('visibilitychange', atualizarRotacao);
+  if ('IntersectionObserver' in globalThis) {
+    new IntersectionObserver(([entrada]) => {
+      emVista = entrada.isIntersecting;
+      atualizarRotacao();
+    }, { threshold: 0.2 }).observe(faixa);
+  }
+  controles.hidden = false;
+  atualizarRotacao();
+}
+
+const bloco = globalThis.document?.querySelector('#avaliacoes-google');
+if (bloco) {
+  const destino = bloco.querySelector('[data-avaliacoes]');
+  const perfilReserva = destino.querySelector('a').href;
+  const fonte = bloco.dataset.avaliacoesFonte;
+  const carregar = async () => {
+    await carregarAvaliacoes(destino, perfilReserva, fonte);
+    const faixa = destino.querySelector('.avaliacoes-grade');
+    if (faixa?.children.length > 1) iniciarCarrossel(bloco, faixa);
+  };
+  if (fonte === 'editorial') {
+    carregar();
+  } else if (fonte === 'places' && 'IntersectionObserver' in globalThis) {
+    const observador = new IntersectionObserver((entradas) => {
+      if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+      observador.disconnect();
+      carregar();
+    }, { rootMargin: '300px' });
+    observador.observe(bloco);
+  }
 }
