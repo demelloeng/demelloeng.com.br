@@ -180,6 +180,23 @@ Uma futura integração de Ads só precisa se inscrever no barramento (`window.D
 | `estimate_contact_reached` | Exibição do formulário X4, uma vez por conjunto de parâmetros por carga. | `route`, `service`, `service_count`, `request_intent`, `step` |
 | `estimate_submission_failed` | Falha final exibida após as tentativas do transporte, uma vez por acionamento do envio. | Os parâmetros da X4 e `failure_kind` (`network`, `server`, `rejected`, `unexpected`). |
 | `estimate_preview_download_clicked` | Cada clique em Baixar prévia com o PNG disponível. Mede a intenção de baixar. | `route`, `service`, `service_count`, `step` |
-| `estimate_link_clicked` | Cada ativação de link interno para a página da calculadora, incluindo os CTAs Calcular estimativa. Pode ocorrer sem que a página de destino carregue. | `page` |
+| `estimate_link_clicked` | Cada ativação de link interno para a página da calculadora, incluindo os CTAs Calcular estimativa. Pode ocorrer sem que a página de destino carregue. | `page`, `placement` |
 
 Esses eventos seguem a proteção DNT/GPC do barramento e do Simple Analytics. O Pixel mantém seu conjunto de eventos. As contagens de cliques não equivalem a pessoas únicas.
+
+### Mensuração do site V01 · 03/12/2026
+
+A vigência em produção começa com a publicação do commit da V01. Os quatro eventos novos abaixo têm como destino externo apenas o Simple Analytics e seguem os controles de DNT e GPC. As chaves de deduplicação vivem em memória no documento. Os eventos e o clique de estimativa seguem pelo carregador vigente, via `window.sa_event`, com os metadados filtrados pelo adaptador.
+
+| Evento | Disparo | Parâmetros |
+|---|---|---|
+| `estimate_step_viewed` | Primeira exibição de cada nó de `journey.mjs` por rota no documento. A abertura sem deep link registra `HOME` (`manual`, `unselected`). Com deep link, o primeiro nó da rota é o primeiro evento. | `entry` (`manual`, `deeplink`, `redirect`), `step`, `route` |
+| `model_opened` | A caixa V03 muda para aberta. A ativação do cartão inclui mouse e teclado. | Contexto da maquete e `trigger` (`card`, `shortcut`) |
+| `model_closed` | A caixa V03 muda para fechada. Escape pode limpar uma seleção e manter a caixa aberta. | Contexto da maquete, `trigger` (`button`, `escape`), `active_time_band`, `engaged` |
+| `model_load_result` | Término da carga, degradação opcional ou perda do contexto WebGL. A tentativa de carregar o mezanino também é medida. | Contexto da maquete, `outcome` (`success`, `fallback`, `degraded`), `render_mode` (`webgl`, `static`), `load_time_band`, `reason` quando aplicável |
+
+- Contexto da maquete: `surface=service_page`, `viewer=v03`, `discipline` e `model_id` de catálogo (`concreto`, `aco`, `casa_arquitetura`, `casa_hidrossanitaria`, `hidrantes`, `terreno`).
+- Tempo ativo: `<10s`, `10-30s`, `30-60s`, `1-3min`, `>3min`. O relógio pausa com a aba oculta. `engaged=true` requer pelo menos 10 segundos visíveis e uma ação humana no conteúdo da caixa, excluídos os acionamentos de saída.
+- Tempo de carga: `<1s`, `1-3s`, `3-8s`, `>8s`. Motivos permitidos: `no_webgl`, `renderer_init`, `import`, `asset`, `context_lost`, `optional_layer`.
+- `estimate_link_clicked` inclui `placement`. A posição vem de `data-estimate-placement` quando o valor é permitido, ou da posição conhecida do link. Valores: `topbar`, `menu`, `cta_band`, `contact_page`, `footer`, `floating`, `body`.
+- O contrato de `architecture_estimated_by_program` mantém `program_size_band` na ponte e nos dois validadores.

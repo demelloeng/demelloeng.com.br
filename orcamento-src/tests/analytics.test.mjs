@@ -10,6 +10,12 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { createTracker, EVENTS, PARAMS, SCHEMA, normalizePath, originOf, trackPageView, subscribe as subscribeSite } from '../../assets/js/analytics.mjs';
+import { initialState, deeplinkInfo } from '../src/deeplink.mjs';
+import { advance, nodes, valid } from '../src/journey.mjs';
+import { canSend } from '../src/funnel.mjs';
+import { packageForCRMv2 } from '../src/payload_v2.mjs';
+import { submitToCRM } from '../src/submit.mjs';
+import * as Three from '../../assets/vendor/three/build/three.module.js';
 import { createTracking, serviceParams, fingerprint } from '../src/tracking.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -325,7 +331,7 @@ test('a interface só usa a ponte controlada (nenhuma chamada direta ao adaptado
   assert.doesNotMatch(app, /analytics\.mjs/, 'a UI não importa o adaptador diretamente');
   assert.doesNotMatch(app, /\btrack\(/, 'nenhuma chamada track(...) com parâmetros montados na UI');
   const calls = [...app.matchAll(/tracking\.(\w+)\(/g)].map((m) => m[1]).sort();
-  assert.deepEqual(calls, ['contactReached', 'pageView', 'previewDownload', 'result', 'situation', 'submissionAccepted', 'submissionFailed']);
+  assert.deepEqual(calls, ['contactReached', 'pageView', 'previewDownload', 'result', 'situation', 'stepViewed', 'submissionAccepted', 'submissionFailed']);
 });
 
 // Adaptadores externos: fornecedor e DOM isolados; nenhuma rede real.
@@ -336,11 +342,14 @@ async function adapter(file, {navigator = {}, brokenDOM = false} = {}) {
  const window = {navigator, sa_event:(...a)=>sent.push(a), fbq:(...a)=>sent.push(a), addEventListener:(name,fn)=>listeners[name]=fn};
  const source = await readFile(new URL(`../../assets/js/${file}`,import.meta.url),'utf8');
  if(brokenDOM)delete window.fbq;
- vm.runInNewContext(source,{window,document});
+ const exposed = file === 'analytics-sink.js'
+   ? source.replace('window.sa_event = window.sa_event ||', 'window.contract = { EVENTS, PARAMS }; window.sa_event = window.sa_event ||')
+   : source;
+ vm.runInNewContext(exposed,{window,document});
  sent.length=0;
  return {sent,scripts,window,emit(detail){listeners['demello:analytics']?.({detail});}};
 }
-const values = {discipline:'estrutural',page:'/contato/',origin:'direct',origin_page:'/',route:'build',entry:'manual',service:'estrutural',service_count:1,step:'X3A',result_status:'calculated',request_intent:'proposal',rule:'R1',area_source:'USER_DECLARED',area_band:'60_100',lot_area_band:'200_360',program_size_band:'80_140',estimation_version:'ARQ_EST_V1',placement:'footer',failure_kind:'server'};
+const values = {surface:'service_page',viewer:'v03',model_id:'concreto',active_time_band:'<10s',engaged:false,outcome:'degraded',reason:'optional_layer',render_mode:'webgl',load_time_band:'1-3s',discipline:'estrutural',page:'/contato/',origin:'direct',origin_page:'/',route:'build',entry:'manual',service:'estrutural',service_count:1,step:'X3A',result_status:'calculated',request_intent:'proposal',rule:'R1',area_source:'USER_DECLARED',area_band:'60_100',lot_area_band:'200_360',program_size_band:'80_140',estimation_version:'ARQ_EST_V1',placement:'footer',failure_kind:'server'};
 
 test('Simple Analytics rejects unknown and back-office events from the public bus',async()=>{
  const a=await adapter('analytics-sink.js');
@@ -358,8 +367,9 @@ test('Simple Analytics preserves every site event and its valid producer params 
   if(name==='page_view'||!def.emitters.includes('site'))continue;
   const tracker=createTracker();
   tracker.subscribe(ev=>a.emit(ev));
-  const params=Object.fromEntries(def.params.map(k=>[k,values[k]]));
-  for(const [k,v]of Object.entries(params))assert.equal(PARAMS[k](v),true,k);
+  const trigger = name === 'model_opened' ? 'card' : 'escape';
+  const params=Object.fromEntries(def.params.map(k=>[k,k==='trigger'?trigger:values[k]]));
+  for(const [k,v]of Object.entries(params))assert.equal(PARAMS[k](v,name),true,k);
   tracker.track(name,params,{dedupeKey:'first'});
   tracker.track(name,params,{dedupeKey:'second-result'});
   const last=a.sent.slice(-2);
@@ -446,4 +456,359 @@ test('vitrine de Serviços: eventos de interação têm apenas as cinco discipli
     }
     assert.equal(createTracker({ emitter: 'crm' }).track(name, { discipline: disciplinas[0] }).ok, false);
   }
+});
+
+test('paridade de contrato: tabelas, etapas da jornada e parâmetros montados pelos emissores', async () => {
+ const sink = await adapter('analytics-sink.js');
+ const contract = sink.window.contract;
+ assert.deepEqual(JSON.parse(JSON.stringify(contract.EVENTS)), EVENTS);
+ assert.deepEqual(Object.keys(contract.PARAMS), Object.keys(PARAMS));
+ for (const step of [...Object.keys(nodes), 'FAKE_STEP', 'REG_C-R3', 'CRM']) {
+  const expected = Object.hasOwn(nodes, step);
+  assert.equal(PARAMS.step(step, 'estimate_step_viewed'), expected, step);
+  assert.equal(contract.PARAMS.step(step, 'estimate_step_viewed'), expected, step);
+ }
+ const emitted = [];
+ const { tracker } = fresh();
+ const tracking = createTracking({track(name, params, options) {
+  emitted.push(name);
+  assert.ok(EVENTS[name], name);
+  for (const key of Object.keys(params)) assert.ok(EVENTS[name].params.includes(key), name + '.' + key);
+  return tracker.track(name, params, options);
+ }});
+ const arq = {
+  route:'known', services:['Arquitetura'], S2:'Casa/sobrado', S3:{unknown:true}, location:LOC,
+  arq_programa:{quartos:'3', suites:'1', banheiros:'2', garagem:'2', pavimentos:'1',
+   padrao:'confortavel', sala:true, cozinha:true, lavanderia:true},
+ };
+ tracker.subscribe(event => sink.emit(event));
+ tracking.result(arq, 'X3A');
+ tracking.result({...arq, S3:{value:'120'}}, 'X3A');
+ tracking.result({...arq, arq_programa:undefined, area_terreno:{value:'350'}}, 'X3A');
+ tracking.result({...arq, area_terreno:{value:'100'}}, 'X3A');
+ tracking.result({...arq, arq_programa:undefined}, 'X3B');
+ tracking.situation({route:'build', entry:'manual', service:'estrutural', step:'CA1'});
+ tracking.stepViewed('HOME', undefined, 'manual');
+ tracking.contactReached({...calculable(), request_intent:'proposal'}, {id:'X4',submitted:false});
+ tracking.submissionFailed({...calculable(), request_intent:'proposal'}, {ok:false,status:500}, 1);
+ tracking.previewDownload(calculable());
+ tracking.submissionAccepted({answers:{...calculable(),request_intent:'proposal'},sendResult:{ok:true,submission_id:'private-id'},contactValid:true});
+ for (const name of Object.keys(EVENTS).filter(name => name.startsWith('architecture_'))) {
+  assert.ok(emitted.includes(name), name);
+ }
+ const program = sink.sent.find(([name]) => name === 'architecture_estimated_by_program');
+ assert.ok(PARAMS.program_size_band(program[1].program_size_band));
+});
+
+test('X4: a jornada local entrega chegada ao Simple Analytics antes do aceite HTTP 202', async () => {
+ const sa = await adapter('analytics-sink.js');
+ const { tracker, seen } = fresh();
+ tracker.subscribe(event => sa.emit(event));
+ const tracking = createTracking({track: tracker.track});
+ const result = advance('X1', calculable(), 'preview');
+ assert.equal(result.id, 'X3A');
+ const contact = advance(result.id, {...result.answers, request_intent:'proposal'}, 'preview');
+ assert.equal(contact.id, 'X4');
+ const answers = {...contact.answers, contact:{name:'Maria da Silva',email:'maria.silva@example.com'}};
+ assert.equal(valid(contact.id, answers), true);
+ assert.equal(canSend(answers, 'preview'), true);
+ tracking.contactReached(answers, {id:result.id,submitted:false});
+ tracking.contactReached(answers, {id:contact.id,submitted:false});
+ tracking.contactReached(answers, {id:contact.id,submitted:false});
+ tracking.contactReached(answers, {id:contact.id,submitted:true});
+ const payload = packageForCRMv2(answers);
+ const sendResult = await submitToCRM(payload, '', {
+  endpoint:'https://worker.example.invalid', meta:{},
+  fetchImpl:async () => {
+   assert.deepEqual(sa.sent.map(([name]) => name), ['estimate_contact_reached']);
+   return new Response(JSON.stringify({accepted:true,submission_id:'local-only'}), {status:202});
+  },
+ });
+ assert.equal(sendResult.status, 202);
+ tracking.submissionAccepted({answers:payload.answers,sendResult,contactValid:valid(contact.id, {contact:payload.contact})});
+ assert.deepEqual(seen.map(e => e.name), ['estimate_contact_reached', 'proposal_requested', 'qualified_lead']);
+ assert.deepEqual(sa.sent.map(([name]) => name), seen.map(e => e.name));
+ assert.deepEqual(seen[0].params, {route:'build',service:'estrutural',service_count:1,request_intent:'proposal',step:'X4'});
+ assert.doesNotMatch(JSON.stringify(sa.sent), /Maria|example\.com|local-only/);
+});
+
+test('estimate_step_viewed: primeira exibição por etapa e rota, incluindo HOME e primeiro nó do deep link', () => {
+ const {tracking, seen} = bridge();
+ const manual = initialState('');
+ const deepSearch = '?situacao=known&servico=estrutural';
+ const deep = initialState(deepSearch);
+ assert.equal(deeplinkInfo(deepSearch).route, 'known');
+ tracking.stepViewed(manual.id, manual.answers.route, 'manual');
+ tracking.stepViewed('HOME', 'build', 'manual');
+ tracking.stepViewed(deep.id, deep.answers.route, 'deeplink');
+ tracking.stepViewed(deep.id, deep.answers.route, 'manual');
+ tracking.stepViewed('X1', 'known', 'manual');
+ tracking.stepViewed('X1', 'build', 'redirect');
+ tracking.stepViewed('X1', 'build', 'manual');
+ tracking.stepViewed('FAKE_STEP', 'build', 'manual');
+ assert.deepEqual(seen.map(e => e.params), [
+  {entry:'manual',step:'HOME',route:'unselected'}, {entry:'deeplink',step:'S1',route:'known'},
+  {entry:'deeplink',step:'X1',route:'known'}, {entry:'redirect',step:'X1',route:'build'},
+ ]);
+ const direct = bridge();
+ direct.tracking.stepViewed(deep.id, deep.answers.route, 'deeplink');
+ assert.deepEqual(direct.seen.map(e => e.params.step), ['S1']);
+});
+
+test('Simple Analytics recebe os cinco eventos via sa_event com metadados filtrados', async () => {
+ const sa = await adapter('analytics-sink.js');
+ const meta = await adapter('meta-pixel.js');
+ const { tracker } = fresh();
+ tracker.subscribe(e => { sa.emit(e); meta.emit(e); });
+ const privateData = {city:'Curitiba',contact:'example@example.com',name:'PII',url:'https://example.com/private',preview_code:'ABC',
+  glb_part:'Segredo',dedupeKey:'local-only',text:'Texto digitado',identifier:'private-id'};
+ const model = {surface:'service_page',viewer:'v03',discipline:'estrutural',model_id:'concreto'};
+ const cases = [
+  ['estimate_step_viewed',{entry:'manual',step:'HOME',route:'unselected'}],
+  ['model_opened',{...model,trigger:'card'}],
+  ['model_closed',{...model,trigger:'escape',active_time_band:'10-30s',engaged:true}],
+  ['model_load_result',{...model,outcome:'degraded',reason:'optional_layer',render_mode:'webgl',load_time_band:'1-3s'}],
+  ['estimate_link_clicked',{page:'/servicos/',placement:'menu'}],
+ ];
+ for (const [name, params] of cases) {
+  tracker.track(name, {...privateData,...params});
+  sa.emit({name,params:{...privateData,...params}});
+  sa.emit({name,params:{...privateData,surface:'unknown',model_id:'Segredo',reason:'Segredo',step:'PRIVATE_STEP',placement:'unknown'}});
+ }
+ assert.deepEqual(JSON.parse(JSON.stringify(sa.sent)), cases.flatMap(([name,params])=>[[name,params],[name,params],[name,{}]]));
+ assert.equal(meta.sent.length, 0);
+ for (const navigator of [{doNotTrack:'1'},{globalPrivacyControl:true}]) {
+  const blocked = await adapter('analytics-sink.js', {navigator});
+  for (const [name,params] of cases) blocked.emit({name,params});
+  assert.deepEqual(blocked.sent, []);
+ }
+});
+
+
+class Element {
+ constructor() {
+  this.attrs = {};
+  this.dataset = {};
+  this.style = {};
+  this.children = [];
+  this.handlers = {};
+  this.rect = {top:0,left:0,width:640,height:400};
+  const classes = new Set();
+  this.classList = {add:(...items)=>items.forEach(i=>classes.add(i)), remove:(...items)=>items.forEach(i=>classes.delete(i)), contains:i=>classes.has(i)};
+ }
+ setAttribute(key,value) { this.attrs[key]=value; }
+ removeAttribute(key) { delete this.attrs[key]; }
+ getAttribute(key) { return this.attrs[key] ?? null; }
+ addEventListener(type,handler) { (this.handlers[type]??=[]).push(handler); }
+ removeEventListener(type,handler) { this.handlers[type]=(this.handlers[type]??[]).filter(fn=>fn!==handler); }
+ dispatch(type,fields={}) {
+  for (const fn of this.handlers[type]??[]) fn({type,target:this,currentTarget:this,stopPropagation(){},preventDefault(){},...fields});
+ }
+ appendChild(el) { this.children.push(el); }
+ after() {}
+ focus() { this.focused=true; }
+ replaceWith() {}
+ replaceChildren() { this.children=[]; }
+ querySelector() { return new Element(); }
+ querySelectorAll() { return []; }
+ getBoundingClientRect() { return this.rect; }
+ getAnimations() { return []; }
+ contains(el) { return el === this; }
+}
+
+function installDOM(t, globals) {
+ const original = new Map(Object.keys(globals).map(key => [key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ for (const [key,value] of Object.entries(globals)) {
+  Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
+ }
+ t.after(() => {
+  for (const [key,descriptor] of original) {
+   if (descriptor) Object.defineProperty(globalThis,key,descriptor);
+   else delete globalThis[key];
+  }
+ });
+}
+
+test('estimate_link_clicked: posição conhecida e atributo fechado, inclusive clique auxiliar', async (t) => {
+ const doc = new Element();
+ doc.baseURI = 'https://demelloeng.com.br/';
+ doc.referrer = '';
+ doc.URL = 'https://demelloeng.com.br/servicos/';
+ doc.location = new URL('https://demelloeng.com.br/servicos/');
+ installDOM(t,{document:doc,window:{location:doc.location},location:doc.location});
+ const seen=[];
+ t.after(subscribeSite(e=>{if(e.name==='estimate_link_clicked')seen.push(e.params);}));
+ await import('../../assets/js/site-analytics.mjs');
+ function click(type, placement, menu, button) {
+  const a=new Element();
+  a.href='https://demelloeng.com.br/orcamento/?situacao=known&secret=private';
+  a.setAttribute('href',a.href);
+  a.setAttribute('data-estimate-placement',placement);
+  a.closest=selector=>selector==='a[href]'||selector==='.nav'&&menu?a:null;
+  doc.dispatch(type,{target:a,button});
+ }
+ click('click',null,true,0);
+ click('auxclick','cta_band',false,1);
+ click('click','Private_Data',false,0);
+ click('auxclick','footer',false,2);
+ assert.deepEqual(seen,[
+  {page:'/servicos/',placement:'menu'}, {page:'/servicos/',placement:'cta_band'},
+  {page:'/servicos/',placement:'body'},
+ ]);
+});
+
+test('motor V03: carregamento, botão, Escape, atalho degradado e fallback emitem multiplicidades exatas', async (t) => {
+ const doc = new Element();
+ doc.body = new Element();
+ doc.body.tagName='BODY';
+ const wrapper = new Element();
+ wrapper.querySelector=()=>null;
+ wrapper.parentElement=doc.body;
+ doc.body.children=[wrapper];
+ const items = new Map();
+ doc.getElementById=id=>{
+  if (id==='sobre') return null;
+  if (!items.has(id)) items.set(id,new Element());
+  return items.get(id);
+ };
+ const box=doc.getElementById('caixa');
+ box.parentElement=wrapper;
+ wrapper.children=[box];
+ const shortcut=new Element();
+ shortcut.dataset.abrirMaquete='aco';
+ doc.querySelectorAll=selector=>selector==='[data-abrir-maquete]'?[shortcut]:[];
+ let webgl = true, now = 0;
+ let failSteel = true;
+ doc.hidden=false;
+ doc.createElement=()=>{
+  const el=new Element();
+  el.getContext=()=>webgl?{}:null;
+  return el;
+ };
+ const keys = new Element();
+ const virtualWindow={};
+ const location=new URL('https://demelloeng.com.br/servicos/projeto-estrutural/');
+ class Observer {
+  constructor(fn) { this.fn=fn; }
+  observe() { this.fn([{isIntersecting:true}]); }
+  disconnect() {}
+ }
+ const seen=[];
+ t.after(subscribeSite(e=>{if(e.name.startsWith('model_'))seen.push(e);}));
+ installDOM(t,{
+  document:doc, window:virtualWindow, location, performance:{now:()=>now}, matchMedia:()=>({matches:true}),
+  addEventListener:keys.addEventListener.bind(keys), innerWidth:640, devicePixelRatio:1,
+  ResizeObserver:class {observe(){}}, IntersectionObserver:Observer, HTMLInputElement:class {},
+  requestAnimationFrame:()=>1,
+  fetch:async url=>({
+   ok:!(failSteel && url.includes('estrutura-aco')), status:404,
+   arrayBuffer:async()=>new ArrayBuffer(8), json:async()=>({grupos:{}}),
+  }),
+ });
+ const {maquete} = await import('../../assets/js/maquetes/motor.mjs');
+ const cfg={
+  principal:'concreto', camadas:[], oclusao:false, rotuloDialogo:'Maquete',
+  modelos:{
+   concreto:{glb:'/assets/models/estrutura-concreto.glb?v=private',meta:'concreto.json'},
+   aco:{glb:'/assets/models/estrutura-aco.glb?v=private',meta:'aco.json'},
+  },
+ };
+ class Renderer {
+  constructor() { this.domElement=new Element(); this.shadowMap={}; this.info={}; }
+  setPixelRatio() {}
+  setSize() {}
+  async compileAsync() {}
+ }
+ class OrbitControls {
+  target=new Three.Vector3();
+  addEventListener() {}
+  update() {}
+ }
+ class GLTFLoader {
+  parse(_data,_path,ok) {
+   const scene=new Three.Group();
+   scene.add(new Three.Mesh(new Three.BoxGeometry(2,1,3)));
+   ok({scene});
+  }
+ }
+ const imports=async () => ({THREE:{...Three,WebGLRenderer:Renderer},OrbitControls,GLTFLoader});
+ const nextTurn=()=>new Promise(resolve=>setImmediate(resolve));
+ await maquete(cfg,imports);
+ assert.deepEqual(seen.map(e=>e.name),['model_load_result']);
+ assert.equal(seen[0].params.outcome,'success');
+ assert.equal(seen[0].params.load_time_band,'<1s');
+
+ shortcut.dispatch('click');
+ await nextTurn();
+ assert.equal(seen.at(-1).params.reason,'optional_layer');
+ assert.equal(seen.at(-1).params.model_id,'aco');
+ assert.equal(box.dataset.pronto,'true');
+
+ box.dispatch('click');
+ await nextTurn();
+ assert.equal(box.classList.contains('aberta'),true);
+ box.dispatch('wheel',{isTrusted:true});
+ now=5000;
+ doc.hidden=true;
+ doc.dispatch('visibilitychange');
+ now=55000;
+ doc.hidden=false;
+ doc.dispatch('visibilitychange');
+ now=60000;
+ const close=doc.getElementById('fechar');
+ close.dispatch('click');
+ close.dispatch('click');
+ keys.dispatch('keydown',{key:'Escape'});
+ await nextTurn();
+ assert.equal(box.classList.contains('aberta'),false);
+ assert.equal(box.focused,true);
+ assert.deepEqual(seen.at(-1).params,{surface:'service_page',viewer:'v03',discipline:'estrutural',model_id:'concreto',
+  trigger:'button',active_time_band:'10-30s',engaged:true});
+
+ box.dispatch('keydown',{key:'Enter'});
+ await nextTurn();
+ now=90000;
+ box.dispatch('pointerdown',{isTrusted:false});
+ keys.dispatch('keydown',{key:'Escape'});
+ keys.dispatch('keydown',{key:'Escape'});
+ await nextTurn();
+ assert.equal(seen.at(-1).params.trigger,'escape');
+ assert.equal(seen.at(-1).params.engaged,false);
+ assert.equal(seen.at(-1).params.active_time_band,'30-60s');
+ assert.deepEqual(seen.map(e=>e.name),[
+  'model_load_result','model_load_result','model_opened','model_closed','model_opened','model_closed',
+ ]);
+ assert.doesNotMatch(JSON.stringify(seen),/private|\.glb|dedupe/);
+
+ failSteel=false;
+ shortcut.dispatch('click');
+ await nextTurn();
+ assert.equal(seen.at(-1).name,'model_opened');
+ assert.equal(seen.at(-1).params.trigger,'shortcut');
+ assert.equal(seen.at(-1).params.model_id,'aco');
+ keys.dispatch('keydown',{key:'Escape'});
+ await nextTurn();
+ assert.deepEqual(seen.slice(-4).map(e=>[e.name,e.params.model_id]),[
+  ['model_load_result','aco'],['model_opened','aco'],['model_closed','aco'],['model_load_result','concreto'],
+ ]);
+
+ const canvas=doc.getElementById('palco').children[0];
+ const beforeLoss=seen.length;
+ canvas.dispatch('webglcontextlost');
+ canvas.dispatch('webglcontextlost');
+ assert.deepEqual(seen.slice(beforeLoss).map(e=>[e.name,e.params.reason,e.params.render_mode]),[
+  ['model_load_result','context_lost','static'],
+ ]);
+ canvas.dispatch('webglcontextrestored');
+
+ const from=seen.length;
+ webgl=false;
+ await maquete(cfg,()=>assert.fail('não carrega Three sem WebGL'));
+ webgl=true;
+ await maquete(cfg,async () => ({THREE:{WebGLRenderer:class {constructor(){throw new Error('context limit');}}}}));
+ assert.deepEqual(seen.slice(from).map(e=>[e.name,e.params.outcome,e.params.reason,e.params.render_mode]),[
+  ['model_load_result','fallback','no_webgl','static'],
+  ['model_load_result','fallback','renderer_init','static'],
+ ]);
+ assert.equal(box.classList.contains('sem-3d'),true);
 });

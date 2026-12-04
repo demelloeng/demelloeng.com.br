@@ -1,10 +1,16 @@
 ---
-last_mapped: 2026-11-27T06:04:52Z
+last_mapped: 2026-12-04T01:59:56Z
 total_files: 570
 total_tokens: 568758
-commit: 3e6d5b0
-branch: feat/home-v02-maquetes-clientes
+commit: 5f5757b
+branch: codex/mensuracao-fatia-curta-v01
 ---
+
+> **Atualização dirigida do Cartographer em 03/12/2026 · mensuração do site V01.** A âncora registra o código desta atualização, comparado à base `5254ea5`. O inventário e as contagens do mapa completo continuam sendo os da leitura ancorada em `3e6d5b0`.
+>
+> `orcamento-src/src/GlobalApp.jsx` observa a primeira exibição de cada etapa por rota em `tracking.mjs`, que usa os nós de `journey.mjs`. A entrada inclui HOME ou o primeiro nó do deep link. `assets/js/site-analytics.mjs` registra a posição do link de estimativa reaproveitando o classificador de `contact-clicks.mjs`. O motor comum `assets/js/maquetes/motor.mjs` emite abertura, fechamento e carga das cinco V03. O catálogo tem chaves fechadas, e a troca de um GLB exige conferir o catálogo e os validadores. A recuperação mantém a capa se a inicialização falhar e conserva a maquete principal se o GLB do mezanino falhar.
+>
+> `assets/js/analytics.mjs` e `assets/js/analytics-sink.js` filtram os contratos. O destino desta fatia é a API de eventos do Simple Analytics, com os metadados filtrados e sem query, identificador de coleta ou referenciador. O Vite regenera `orcamento/index.html` e os chunks de `orcamento/assets/**`. `.github/pages/build_artifact.py` confere o bundle principal `index-8xn6trqC.js` no artefato Pages.
 
 > **Atualização de 29/11/2026 — escopo do Perfil Google nas páginas de serviço (PR #94).** Os entregáveis do Perfil da Empresa no Google entram nas nove páginas de serviço, só como acréscimo. Onde eles ficam:
 > - nas listas "Entregáveis" de `docs/arquivo/paginas-servico-v02/<slug>.json` (arquitetura, estrutural, hidrossanitário, terraplanagem e gás);

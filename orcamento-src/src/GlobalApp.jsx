@@ -181,6 +181,7 @@ export function App(){
  const [deeplink]=useState(()=>deeplinkInfo(typeof window!=='undefined'?window.location.search:''));
  const [acquisition]=useState(()=>readAcquisition(typeof window!=='undefined'?window.location.search:''));
  const entries=useRef({first:true,byRoute:{}});
+ const estimateRedirect=useRef(null);
  // Histórico do navegador (P01): cada pergunta nova vira uma entrada; Voltar/Avançar trocam só a pergunta, sem apagar respostas.
  const nav=useRef({last:null,popping:false,replace:false,key:'',session:newSession()});
  const [id,setId]=useState(init.id),[answers,setAnswers]=useState(init.answers),[history,setHistory]=useState(init.history),[modal,setModal]=useState(null),[expanded,setExpanded]=useState(false),[aux,setAux]=useState(false),[submitted,setSubmitted]=useState(false),[error,setError]=useState(''),[copied,setCopied]=useState(false);
@@ -238,8 +239,13 @@ export function App(){
  // Mensuração (adaptador neutro; só parâmetros controlados; deduplicada — ver src/tracking.mjs e docs/MENSURACAO_FUNIL.md).
  useEffect(()=>{tracking.pageView();},[]);
  useEffect(()=>{const route=answers.route;if(!route||id!==starts[route])return;let rec=entries.current.byRoute[route];if(!rec){const first=entries.current.first;entries.current.first=false;const entry=first&&deeplink&&deeplink.route===route?'deeplink':answers.redirectedFrom?'redirect':'manual';rec={entry,service:entry==='deeplink'?deeplink.analyticsService:null};entries.current.byRoute[route]=rec;}tracking.situation({route,entry:rec.entry,service:rec.service??undefined,step:id});},[id,answers.route]);
+ useEffect(()=>{
+  const route=answers.route;
+  const entry=estimateRedirect.current===route||answers.redirectedFrom?'redirect':deeplink?.route===route?'deeplink':'manual';
+  tracking.stepViewed(id,route,entry);
+ },[id,answers.route,answers.redirectedFrom,deeplink]);
  useEffect(()=>{if(id==='X3A'||id==='X3B')tracking.result(answers,id,mode);},[id]);
- useEffect(()=>{if(id==='X4'&&!submitted)tracking.contactReached(answers);},[id,submitted,answers.route,answers.request_intent]);
+ useEffect(()=>{tracking.contactReached(answers,{id,submitted});},[id,submitted,answers.route,answers.request_intent]);
  const release=photos=>(photos??[]).forEach(p=>URL.revokeObjectURL(p.url));
  function change(value){if(id==='HOME'&&value!==answers.route)release(answers.photos);setAnswers(a=>updateAnswer(a,id,value));if(id!=='X4')setHistory(h=>h.filter(x=>!x.startsWith('X')));setSubmitted(false);setSendState('idle');setError('');}
  function patch(values){setAnswers(a=>({...a,...values}));setSubmitted(false);setSendState('idle');setError('');}
@@ -254,7 +260,7 @@ export function App(){
  }
  function edit(target){const path=routeNodes(answers),index=path.indexOf(target);setHistory(target==='HOME'?[]:['HOME',...path.slice(0,Math.max(0,index))]);setId(target);setSubmitted(false);setExpanded(false);}
  function reset(){release(answers.photos);setAnswers({});setId('HOME');setHistory([]);setSubmitted(false);setSendState('idle');setSendResult(null);setHp('');sentPayload.current=null;setCupom(COUPON_EMPTY);emitted.current=null;setExpanded(false);setAux(false);setModal(null);}
- function redirect(route,preset={}){release(answers.photos);setAnswers(a=>({...switchRoute(a,route,{redirect:id==='S1'}),...preset}));setHistory(['HOME']);setId(starts[route]);setAux(false);setSubmitted(false);}
+ function redirect(route,preset={}){estimateRedirect.current=route;release(answers.photos);setAnswers(a=>({...switchRoute(a,route,{redirect:id==='S1'}),...preset}));setHistory(['HOME']);setId(starts[route]);setAux(false);setSubmitted(false);}
  async function addPhotos(e){
    const files=Array.from(e.target.files??[]);e.target.value='';const next=[...(answers.photos??[])];let issue='';
    for(const file of files){if(!['image/jpeg','image/png','image/webp'].includes(file.type)){issue='Use fotos JPG, PNG ou WebP.';continue;}if(file.size>8*1024*1024){issue='Cada foto pode ter até 8 MB.';continue;}if(next.length>=6){issue='Você pode adicionar até 6 fotos nesta demonstração.';break;}next.push({name:file.name,size:file.size,type:file.type,url:URL.createObjectURL(file)});}

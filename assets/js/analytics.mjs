@@ -20,6 +20,7 @@ import { AI_SOURCES, aiSourceOf } from './acquisition.mjs';
 export const SCHEMA = 'demello-analytics/1';
 
 const ROUTES = ['build', 'regularize', 'problem', 'known', 'support'];
+const JOURNEY_STEPS = 'HOME CA1 CA_REFORMA CA_AREA CA_EXISTING CA_NEW CA2 CA3 CA4 CA5 CA6 CA7 CA8 P1 P2 P3 P4 P5 S1 S2 S3 S4 S5 S6 X1 X3A X3B X4 Q_GAS Q_COMPAT Q_ORC Q_TERR Q_TERR_ARQ ARQ_PROG Q_FUND SUP1 HRS_Q HRS_V HRS_CTX REG_R1 REG_C1 REG_C2 REG_C3 REG_C4 REG_A1 REG_A2 REG_A3 REG_B1 REG_B2 REG_B3 REG_C-R1 REG_C-R2 REG_D1 REG_D2 REG_D3 REG_E1 REG_E2 REG_E3 REG_F1 REG_F2 REG_F3 REG_G1'.split(' ');
 const SERVICES = [
   'estrutural', 'hidrossanitario', 'incendio', 'gas_glp', 'arquitetura', 'regularizacao',
   'orcamento', 'terraplenagem', 'compatibilizacao', 'consultoria_tecnica', 'mentoria_tecnica', 'eletrica',
@@ -34,12 +35,24 @@ export const PARAMS = Object.freeze({
   ai_source: (v) => AI_SOURCES.includes(v),
   failure_kind: (v) => ['network', 'rejected', 'server', 'unexpected'].includes(v),
   origin_page: (v) => typeof v === 'string' && v.length <= 100 && PAGE_RE.test(v),
-  route: (v) => ROUTES.includes(v),
+  route: (v, event) => ROUTES.includes(v) || (event === 'estimate_step_viewed' && v === 'unselected'),
   entry: (v) => ['deeplink', 'manual', 'redirect'].includes(v),
   discipline: (v) => ['arquitetura', 'estrutural', 'hidrossanitario', 'incendio', 'terraplanagem'].includes(v),
   service: (v) => SERVICES.includes(v),
   service_count: (v) => Number.isInteger(v) && v >= 0 && v <= 12,
-  step: (v) => typeof v === 'string' && /^[A-Z][A-Z0-9_-]{0,15}$/.test(v),
+  step: (v, event) => event === 'estimate_step_viewed'
+    ? JOURNEY_STEPS.includes(v)
+    : typeof v === 'string' && /^[A-Z][A-Z0-9_-]{0,15}$/.test(v),
+  surface: (v) => v === 'service_page',
+  viewer: (v) => v === 'v03',
+  model_id: (v) => ['concreto', 'aco', 'casa_arquitetura', 'casa_hidrossanitaria', 'hidrantes', 'terreno'].includes(v),
+  trigger: (v, event) => (event === 'model_opened' ? ['card', 'shortcut'] : ['button', 'escape']).includes(v),
+  active_time_band: (v) => ['<10s', '10-30s', '30-60s', '1-3min', '>3min'].includes(v),
+  engaged: (v) => typeof v === 'boolean',
+  outcome: (v) => ['success', 'fallback', 'degraded'].includes(v),
+  reason: (v) => ['no_webgl', 'renderer_init', 'import', 'asset', 'context_lost', 'optional_layer'].includes(v),
+  render_mode: (v) => ['webgl', 'static'].includes(v),
+  load_time_band: (v) => ['<1s', '1-3s', '3-8s', '>8s'].includes(v),
   result_status: (v) => ['calculated', 'needs_review', 'safety_hold'].includes(v),
   request_intent: (v) => ['proposal', 'scope_question', 'evaluation_only'].includes(v),
   rule: (v) => v === 'R1',
@@ -59,7 +72,11 @@ export const EVENTS = Object.freeze({
   service_showcase_selected: { emitters: ['site'], params: ['discipline'], stage: 'servicos' },
   service_showcase_model_opened: { emitters: ['site'], params: ['discipline'], stage: 'servicos' },
   page_view: { emitters: ['site'], params: ['page', 'origin', 'origin_page', 'ai_source'], stage: 'visita' },
-  estimate_link_clicked: { emitters: ['site'], params: ['page'], stage: 'estimativa' },
+  estimate_link_clicked: { emitters: ['site'], params: ['page', 'placement'], stage: 'estimativa' },
+  estimate_step_viewed: { emitters: ['site'], params: ['entry', 'step', 'route'], stage: 'estimativa' },
+  model_opened: { emitters: ['site'], params: ['surface', 'viewer', 'discipline', 'model_id', 'trigger'], stage: 'servicos' },
+  model_closed: { emitters: ['site'], params: ['surface', 'viewer', 'discipline', 'model_id', 'trigger', 'active_time_band', 'engaged'], stage: 'servicos' },
+  model_load_result: { emitters: ['site'], params: ['surface', 'viewer', 'discipline', 'model_id', 'outcome', 'reason', 'render_mode', 'load_time_band'], stage: 'servicos' },
   estimate_contact_reached: { emitters: ['site'], params: ['route', 'service', 'service_count', 'request_intent', 'step'], stage: 'pedido' },
   estimate_submission_failed: { emitters: ['site'], params: ['route', 'service', 'service_count', 'request_intent', 'step', 'failure_kind'], stage: 'pedido' },
   estimate_preview_download_clicked: { emitters: ['site'], params: ['route', 'service', 'service_count', 'step'], stage: 'estimativa' },
@@ -117,7 +134,7 @@ export function createTracker({ emitter = 'site', enabled = true } = {}) {
     const dropped = [];
     const input = params && typeof params === 'object' ? params : {};
     for (const key of Object.keys(input)) {
-      if (!def.params.includes(key) || !Object.hasOwn(PARAMS, key) || !PARAMS[key](input[key])) dropped.push(key);
+      if (!def.params.includes(key) || !Object.hasOwn(PARAMS, key) || !PARAMS[key](input[key], name)) dropped.push(key);
       else clean[key] = input[key];
     }
     const ordered = Object.fromEntries(Object.keys(clean).sort().map((k) => [k, clean[k]]));
