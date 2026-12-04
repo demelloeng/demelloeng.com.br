@@ -290,7 +290,7 @@ test('o módulo não usa cookie, armazenamento, rede nem nome de fornecedor; é 
   const src = await read('assets/js/contact-clicks.mjs');
   assert.doesNotMatch(src, /document\.cookie|localStorage|sessionStorage|indexedDB|fetch\(|sendBeacon|XMLHttpRequest|simpleanalytics|gtag|dataLayer|fbq/i);
   assert.doesNotMatch(src, /\.href\b[^;]*\bparams|getAttribute\('href'\)[^;]*params/, 'o href não entra no evento');
-  assert.match(await read('assets/js/site-analytics.mjs'), /import \{ installContactClicks \} from '\.\/contact-clicks\.mjs';[\s\S]*installContactClicks\(\);/);
+  assert.match(await read('assets/js/site-analytics.mjs'), /import \{ installContactClicks, placementOf \} from '\.\/contact-clicks\.mjs';[\s\S]*installContactClicks\(\);/);
   const allow = (await read('.github/pages/allowlist.txt')).split(/\r?\n/).map((l) => l.split('#')[0].trim()).filter(Boolean);
   assert.ok(allow.includes('assets/js/contact-clicks.mjs'));
   assert.ok(await exists('assets/js/contact-clicks.mjs'));

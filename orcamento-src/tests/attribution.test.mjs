@@ -133,7 +133,7 @@ test('static estimate CTA measures activation and ignores sibling routes and non
     click('click', 0, '/orcamento/assets/');
     click('click', 0, 'https://external.invalid/orcamento/');
     assert.deepEqual(events.filter(event => event.name === 'estimate_link_clicked').map(event => event.params), [
-      { page: '/servicos/' }, { page: '/servicos/' },
+      { page: '/servicos/', placement: 'body' }, { page: '/servicos/', placement: 'body' },
     ]);
   } finally {
     stop();

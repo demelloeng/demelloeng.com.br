@@ -17,6 +17,60 @@
 import { fitBox, scaleBar } from './enquadrar.mjs?v=1';
 import { caixasDosElementos, uniao, niveisPorTopo, alturasHorizontais, nomePavimento, aplicarRotulos, bordasReais, juntarCasca, verticesQueCruzam, isolarFundo, focoDeVolta, giroFechado, semMaqueteAtalhos } from './dados.mjs?v=4';
 
+import { track } from '../analytics.mjs';
+
+const CATALOGO = {
+  'estrutura-concreto.glb': ['estrutural', 'concreto'],
+  'estrutura-aco.glb': ['estrutural', 'aco'],
+  'casa-exemplo.glb': ['arquitetura', 'casa_arquitetura'],
+  'hidro-casa.glb': ['hidrossanitario', 'casa_hidrossanitaria'],
+  'hidrantes-luiz-carlos-v02.glb': ['incendio', 'hidrantes'],
+  'terraplanagem-djalma.glb': ['terraplanagem', 'terreno'],
+};
+
+let sequenciaMedicao = 0;
+
+function medirMaquete(modelos) {
+  let sessao = null;
+
+  function enviar(nome, chave, params) {
+    const arquivo = modelos[chave]?.glb?.split(/[?#]/, 1)[0].split('/').at(-1);
+    if (!Object.hasOwn(CATALOGO, arquivo)) return;
+    const [discipline, model_id] = CATALOGO[arquivo];
+    track(nome, { surface: 'service_page', viewer: 'v03', discipline, model_id, ...params }, { dedupeKey: ++sequenciaMedicao });
+  }
+
+  return {
+    abriu(chave, trigger) {
+      if (sessao) return;
+      sessao = { chave, desde: document.hidden ? null : performance.now(), visivel: 0, acao: false };
+      enviar('model_opened', chave, { trigger });
+    },
+    visibilidade() {
+      if (!sessao) return;
+      if (document.hidden) {
+        if (sessao.desde !== null) sessao.visivel += performance.now() - sessao.desde;
+        sessao.desde = null;
+      } else if (sessao.desde === null) sessao.desde = performance.now();
+    },
+    acao(evento) {
+      if (sessao && evento.isTrusted && !document.hidden) sessao.acao = true;
+    },
+    fechou(trigger) {
+      if (!sessao) return;
+      const { chave, desde, visivel, acao } = sessao;
+      sessao = null;
+      const ms = visivel + (desde === null ? 0 : performance.now() - desde);
+      const active_time_band = ms < 10000 ? '<10s' : ms < 30000 ? '10-30s' : ms < 60000 ? '30-60s' : ms <= 180000 ? '1-3min' : '>3min';
+      enviar('model_closed', chave, { trigger, active_time_band, engaged: ms >= 10000 && acao });
+    },
+    carga(chave, ms, outcome, render_mode, reason) {
+      const load_time_band = ms < 1000 ? '<1s' : ms < 3000 ? '1-3s' : ms <= 8000 ? '3-8s' : '>8s';
+      enviar('model_load_result', chave, { outcome, render_mode, load_time_band, ...(reason ? { reason } : {}) });
+    },
+  };
+}
+
 const $ = (id) => document.getElementById(id);
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const movel = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
@@ -40,7 +94,14 @@ const quandoPerto = (el) => new Promise((ok) => {
   io.observe(el);
 });
 
-export async function maquete(cfg) {
+const importarThree = async () => ({
+  THREE: await import('three'),
+  OrbitControls: (await import('three/addons/controls/OrbitControls.js')).OrbitControls,
+  GLTFLoader: (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader,
+});
+
+export async function maquete(cfg, importar = importarThree) {
+  const medicao = medirMaquete(cfg.modelos);
   const caixa = $('caixa'); const palco = $('palco'); const carregando = $('carregando');
   const tip = $('elemento'); const ficha = $('ficha');
   // botões que abrem outra maquete (o cartão do mezanino): um clique dado antes de a maquete estar pronta fica guardado
@@ -54,16 +115,30 @@ export async function maquete(cfg) {
     caixa.classList.add('sem-3d'); for (const a of ['role', 'tabindex', 'aria-label']) caixa.removeAttribute(a);
   };
   await quandoPerto(caixa.parentElement);
-  if (!temWebgl()) { semMaquete(); carregando.textContent = 'Este navegador não abre a maquete 3D. O texto da página continua disponível.'; return; }
-  let THREE; let OrbitControls; let GLTFLoader;
-  try {
-    THREE = await import('three');
-    ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
-    ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
-  } catch (e) { semMaquete(); carregando.textContent = 'Não foi possível carregar a maquete 3D. Atualize a página.'; throw e; }
+  const inicio = performance.now();
+  const falhaInicial = (reason, texto) => {
+    semMaquete();
+    carregando.hidden = false;
+    carregando.textContent = texto;
+    medicao.carga(cfg.principal, performance.now() - inicio, 'fallback', 'static', reason);
+  };
+  if (!temWebgl()) {
+    falhaInicial('no_webgl', 'Este navegador não abre a maquete 3D. O texto da página continua disponível.');
+    return;
+  }
 
   // ---- renderizador, cena e luz (valores da R4) ----
-  const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: movel ? 'low-power' : 'high-performance' });
+  let THREE; let OrbitControls; let GLTFLoader; let renderer;
+  let falha = 'import';
+  try {
+    ({ THREE, OrbitControls, GLTFLoader } = await importar());
+    falha = 'renderer_init';
+    renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: movel ? 'low-power' : 'high-performance' });
+  } catch (e) {
+    falhaInicial(falha, 'Não foi possível carregar a maquete 3D. Atualize a página.');
+    console.warn('maquete: inicialização indisponível', e);
+    return;
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, movel ? 1.5 : 2));
   renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
@@ -74,6 +149,17 @@ export async function maquete(cfg) {
   renderer.info.autoReset = false;
   const canvas = renderer.domElement; canvas.setAttribute('aria-hidden', 'true');
   palco.appendChild(canvas);
+  let modeloAtual = cfg.principal;
+  let contextoPerdido = false;
+  let inicioCarga = inicio;
+  let fimCarga = null;
+  canvas.addEventListener('webglcontextlost', () => {
+    if (contextoPerdido) return;
+    contextoPerdido = true;
+    const tempoCorrido = (fimCarga ?? performance.now()) - inicioCarga;
+    medicao.carga(modeloAtual, tempoCorrido, 'degraded', 'static', 'context_lost');
+  });
+  canvas.addEventListener('webglcontextrestored', () => { contextoPerdido = false; });
   const scene = new THREE.Scene(); scene.background = new THREE.Color(FUNDO);
   const camera = new THREE.PerspectiveCamera(30, 1.6, 0.3, 4000);
   let temAmbiente = false;
@@ -147,7 +233,7 @@ export async function maquete(cfg) {
 
   // ---- estado ----
   const G = {}; let CAM = []; let meta = null; let raiz = null; let base = null; let casca = null;
-  let modeloAtual = cfg.principal; let pronto = false; let aberta = false; let p = 0; let raioX = false; let girar = !reduz; let ocioso = 0;
+  let pronto = false; let aberta = false; let fechando = false; let trocando = false; let p = 0; let raioX = false; let girar = !reduz; let ocioso = 0;
   let vista = '3d'; let cortando = false; let fracCorte = typeof cfg.corteInicial === 'number' ? cfg.corteInicial : 0.5; let verTudo = false;
   let caixaTudo = null; let caixaFoco = null; let niveis = []; let tween = null; let tweenCam = null;
   let sombraSuja = true; let quadro = 0; let realce = null; let escolhido = null; let pendente = null;
@@ -200,20 +286,28 @@ export async function maquete(cfg) {
     return b;
   }
 
-  async function carregar(chave) {
-    const M = cfg.modelos[chave]; modeloAtual = chave; pronto = false; tween = null; tweenCam = null;
+  let dadosPrincipal = null;
+  async function carregar(chave, t0 = performance.now()) {
+    const M = cfg.modelos[chave];
+    if (!pronto) {
+      carregando.hidden = false;
+      carregando.textContent = cfg.textoCarregando;
+    }
+    const [buf, m] = (chave === cfg.principal ? dadosPrincipal : null) ?? await Promise.all([
+      fetch(M.glb).then((r) => { if (!r.ok) throw new Error(`GLB ${r.status}`); return r.arrayBuffer(); }),
+      fetch(M.meta).then((r) => { if (!r.ok) throw new Error(`Meta ${r.status}`); return r.json(); }),
+    ]);
+    const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+    const camadas = aplicarRotulos(M.camadas ?? cfg.camadas, m.rotulos);
+    if (chave === cfg.principal && atalhos.length) dadosPrincipal = [buf, m];
+    // A cena atual só é descartada depois de obter e interpretar o GLB do destino.
+    modeloAtual = chave; inicioCarga = t0; fimCarga = null; pronto = false; tween = null; tweenCam = null;
     carregando.hidden = false; carregando.textContent = cfg.textoCarregando;
-    const t0 = performance.now();
     limpar();
     $('rotulo').querySelector('span').textContent = M.sub;
     $('ui').querySelector('.topo p').textContent = M.dica;
     const sb = $('sobre'); if (sb) sb.hidden = chave !== 'aco';
-    const [buf, m] = await Promise.all([
-      fetch(M.glb).then((r) => { if (!r.ok) throw new Error(`GLB ${r.status}`); return r.arrayBuffer(); }),
-      fetch(M.meta).then((r) => r.json()),
-    ]);
-    const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
-    meta = m; CAM = aplicarRotulos(M.camadas ?? cfg.camadas, meta.rotulos);
+    meta = m; CAM = camadas;
     raiz = gltf.scene; scene.add(raiz);
     raiz.rotation.y = THREE.MathUtils.degToRad(cfg.giroCena || 0); raiz.scale.y = cfg.exagero || 1; raiz.updateMatrixWorld(true);
     cfg.extensao?.antesDeMontar?.({ THREE, raiz, meta });   // ex.: a terraplanagem troca a malha do terreno pelo bloco fechado
@@ -316,7 +410,11 @@ export async function maquete(cfg) {
       fracCorte = melhor; $('corte').value = Math.round((1 - fracCorte) * 100);
     }
     if (cfg.guias && G[cfg.guias.camada] && meta.eixos_tubos) montarGuia(G[cfg.guias.camada]);
-    if (cfg.casca) { try { await montarCasca(cfg.casca); } catch (e) { console.warn('maquete: sem a casca', e); } }
+    let semCasca = false;
+    if (cfg.casca) {
+      try { await montarCasca(cfg.casca); }
+      catch (e) { semCasca = true; console.warn('maquete: sem a casca', e); }
+    }
     if (casca && cfg.casca.enquadrar) { caixaTudo.expandByObject(casca); }   // o quadro mostra o prédio inteiro, não só os tubos
     niveis = calcularNiveis(M);
     montarBase(); montarCamadas(); montarLegenda(); montarComponentes();
@@ -328,6 +426,8 @@ export async function maquete(cfg) {
     caixa.dataset.pronto = 'true'; medidas.carga = Math.round(performance.now() - t0);
     if (visivel || aberta) tocar();   // senão, a montagem começa quando a caixa aparecer na tela
     pedir();
+    fimCarga = performance.now();
+    if (!contextoPerdido) medicao.carga(chave, fimCarga - t0, semCasca ? 'degraded' : 'success', 'webgl', semCasca ? 'optional_layer' : undefined);
   }
 
   // ---- casca: a arquitetura do MESMO projeto, numa malha só, com opacidade por peça (sem ficha, sombra nem oclusão) ----
@@ -695,15 +795,21 @@ export async function maquete(cfg) {
   };
   const cheia = { top: '0px', left: '0px', width: '100vw', height: '100dvh' };
   let origemEl = null;
+  let aberturaAtual = null;
   async function abrir(origem) {
-    if (aberta || !pronto) return; aberta = true; origemEl = origem || null;
+    if (aberta || fechando || trocando || !pronto || contextoPerdido) return;
+    const abertura = {};
+    aberturaAtual = abertura;
+    aberta = true; origemEl = origem || null;
     const r = (origem || caixa).getBoundingClientRect(); const de = { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` };
     Object.assign(caixa.style, de); caixa.classList.add('aberta'); document.body.classList.add('travado', 'mq3-aberta');   // mq3-aberta: o botão do WhatsApp sai
     caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true'); caixa.setAttribute('aria-label', cfg.rotuloDialogo);
     controleFechado.hidden = true;
     desfazerIsolamento = isolarFundo(caixa);   // Tab e Shift+Tab ficam dentro da maquete aberta
     $('rotulo').hidden = true; $('explorar').hidden = true; $('ui').hidden = false;
+    medicao.abriu(modeloAtual, origem ? 'shortcut' : 'card');
     await animar(de, cheia, 480);
+    if (aberturaAtual !== abertura) return;
     caixa.getAnimations().forEach((a) => a.cancel()); Object.assign(caixa.style, cheia);
     controles.enabled = true; controles.autoRotate = girar; ajustar(); prepararOclusao();
     posicionar(vista, 900, true); $('fechar').focus();
@@ -712,19 +818,24 @@ export async function maquete(cfg) {
     jaAbriu = true;
     const sb = $('sobre'); if (sb && !sb.hidden) sb.open = innerWidth > 640;
   }
-  async function fechar() {
-    if (!aberta) return; controles.enabled = false; clearTimeout(ocioso); destacar(null); escolhido = null; tip.hidden = true; ficha.hidden = true;
+  async function fechar(trigger) {
+    if (!aberta || fechando) return;
+    fechando = true;
+    aberturaAtual = null;
+    controles.enabled = false; clearTimeout(ocioso); destacar(null); escolhido = null; tip.hidden = true; ficha.hidden = true;
     const v = (origemEl && document.contains(origemEl) ? origemEl : caixa.parentElement).getBoundingClientRect();
     const para = { top: `${v.top}px`, left: `${v.left}px`, width: `${v.width}px`, height: `${v.height}px` };
     $('ui').hidden = true; await animar(cheia, para, 420);
     caixa.getAnimations().forEach((a) => a.cancel()); caixa.classList.remove('aberta'); caixa.removeAttribute('style'); document.body.classList.remove('travado', 'mq3-aberta');
     caixa.setAttribute('role', 'button'); caixa.removeAttribute('aria-modal'); caixa.removeAttribute('aria-label');   // fechada, o nome vem do texto visível (título, legenda e "Montar e explorar")
     $('rotulo').hidden = false; $('explorar').hidden = false; aberta = false;
+    medicao.fechou(trigger);
     escolherVista('3d', false); verTudo = false; $('ver-tudo')?.setAttribute('aria-pressed', 'false');
     if (desfazerIsolamento) { desfazerIsolamento(); desfazerIsolamento = null; }
     controleFechado.hidden = false;
     controles.autoRotate = false; ajustar(); posicionar('3d', 0); focoDeVolta(origemEl, caixa).focus();
-    if (modeloAtual !== cfg.principal) carregar(cfg.principal);   // a maquete principal volta a ser a do topo
+    if (modeloAtual !== cfg.principal) await trocarModelo(cfg.principal);
+    fechando = false;
   }
   caixa.addEventListener('click', () => { if (!aberta) abrir(); });
   caixa.addEventListener('keydown', (e) => { if (!aberta && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(); } });
@@ -732,7 +843,7 @@ export async function maquete(cfg) {
     if (!aberta) return;
     const campo = e.target instanceof HTMLInputElement;
     if (e.key === 'Escape') {   // primeiro limpa a peça escolhida; na ficha completa, se o foco estava nela (que some), vai para a lista
-      if (escolhido) { const naFicha = cfg.fichaCompleta && ficha.contains(document.activeElement); escolher(null); if (naFicha) ($('componente') || $('fechar')).focus(); } else fechar();
+      if (escolhido) { const naFicha = cfg.fichaCompleta && ficha.contains(document.activeElement); escolher(null); if (naFicha) ($('componente') || $('fechar')).focus(); } else fechar('escape');
       return;
     }
     if (campo) return;
@@ -741,13 +852,40 @@ export async function maquete(cfg) {
     if (e.key === '+' || e.key === '=') { aproximar(0.88); e.preventDefault(); }
     if (e.key === '-') { aproximar(1.14); e.preventDefault(); }
   });
+  async function trocarModelo(chave) {
+    const anterior = modeloAtual;
+    const t0 = performance.now();
+    trocando = true;
+    try {
+      await carregar(chave, t0);
+      return true;
+    } catch (e) {
+      medicao.carga(chave, performance.now() - t0, 'degraded', 'webgl', 'optional_layer');
+      console.warn('maquete: modelo adicional indisponível', e);
+      if (!pronto && modeloAtual !== anterior) {
+        try { await carregar(anterior); }
+        catch (erro) { falhaInicial('asset', 'Não foi possível carregar a maquete.'); console.error(erro); }
+      }
+      return false;
+    } finally {
+      trocando = false;
+    }
+  }
   async function abrirAtalho(b) {
     b.removeAttribute('aria-busy');
-    if (aberta) return; const chave = b.dataset.abrirMaquete;
-    if (chave !== modeloAtual) await carregar(chave);
-    abrir(b);
+    const chave = b.dataset.abrirMaquete;
+    if (aberta || fechando || trocando || !Object.hasOwn(cfg.modelos, chave)) return;
+    if (chave === modeloAtual || await trocarModelo(chave)) abrir(b);
   }
-  $('fechar').addEventListener('click', (e) => { e.stopPropagation(); fechar(); });
+  const fecharBotao = $('fechar');
+  fecharBotao.addEventListener('click', (e) => { e.stopPropagation(); fechar('button'); });
+  function contarAcao(evento) {
+    if (!aberta || fechando || evento.key === 'Escape' || fecharBotao.contains(evento.target)) return;
+    medicao.acao(evento);
+  }
+  for (const tipo of ['pointerdown', 'click', 'wheel', 'keydown']) {
+    caixa.addEventListener(tipo, contarAcao, { capture: true, passive: true });
+  }
   $('ui').addEventListener('click', (e) => e.stopPropagation());
 
   // ---- controles ----
@@ -792,7 +930,10 @@ export async function maquete(cfg) {
   }
   new ResizeObserver(() => { ajustar(); if (pronto) posicionar(vista, 0); }).observe(palco);
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel && pronto && !jaTocou) tocar(); if (visivel) pedir(); }).observe(caixa.parentElement);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
+  document.addEventListener('visibilitychange', () => {
+    medicao.visibilidade();
+    if (!document.hidden) pedir();
+  });
 
   const escalaEl = $('escala'); const niveisEl = $('niveis'); const vp = new THREE.Vector3();
   // escala e rótulos de nível: a cada quadro em movimento. Só escreve no DOM o que mudou e não lê layout
@@ -865,7 +1006,8 @@ export async function maquete(cfg) {
     extensao: () => cfg.extensao?.medir?.() ?? null,
   };
 
-  try { await carregar(modeloAtual); } catch (e) { carregando.hidden = false; carregando.textContent = 'Não foi possível carregar a maquete.'; console.error(e); semMaquete(); return; }
+  try { await carregar(modeloAtual, inicio); }
+  catch (e) { falhaInicial('asset', 'Não foi possível carregar a maquete.'); console.error(e); return; }
   // daqui em diante o atalho abre direto; o clique guardado (se houve) é atendido agora
   atalhos.forEach((b) => { b.removeEventListener('click', guardar); b.addEventListener('click', () => abrirAtalho(b)); });
   if (pedido) { const b = pedido; pedido = null; abrirAtalho(b); }

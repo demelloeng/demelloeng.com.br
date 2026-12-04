@@ -8,6 +8,7 @@ import {track as defaultTrack,trackPageView as defaultPageView} from '../../asse
 import {derivePricingInputs} from './payload_v2.mjs';
 import {resultKind,evaluateQualifiedLead,LEAD_STAGE} from './funnel.mjs';
 import {architectureAnalytics} from './architecture.mjs';
+import {nodes,routes} from './journey.mjs';
 
 // Hash local (FNV-1a 32 bits) só para decidir "é o mesmo resultado?"; o valor NUNCA é enviado a ninguém.
 export function fingerprint(value){
@@ -27,10 +28,19 @@ const statusOf=kind=>kind==='calculated'?'calculated':kind==='held'?'safety_hold
 
 export function createTracking({track=defaultTrack,pageView=defaultPageView}={}){
  let previewClicks=0;
+ const routeEntries=new Map();
  const contactParams=answers=>({route:answers.route,...serviceParams(answers),request_intent:answers.request_intent,step:'X4'});
  return {
   pageView:()=>pageView(),
-  contactReached(answers){
+  stepViewed(id,route,entry){
+   if(!Object.hasOwn(nodes,id))return;
+   if(id==='HOME')return track('estimate_step_viewed',{entry:'manual',step:id,route:'unselected'},{dedupeKey:id});
+   if(!Object.hasOwn(routes,route))return;
+   if(!routeEntries.has(route))routeEntries.set(route,entry);
+   return track('estimate_step_viewed',{entry:routeEntries.get(route),step:id,route},{dedupeKey:route+'|'+id});
+  },
+  contactReached(answers,{id='X4',submitted=false}={}){
+   if(id!=='X4'||submitted)return;
    return track('estimate_contact_reached',contactParams(answers));
   },
   submissionFailed(answers,response,attempt){
