@@ -7,8 +7,6 @@
 (function () {
   'use strict';
   var SA_SRC = 'https://scripts.simpleanalyticscdn.com/latest.js';
-  const SA_EVENTS = 'https://queue.simpleanalyticscdn.com/events';
-  const PRIVACY_EVENTS = new Set(['estimate_link_clicked', 'estimate_step_viewed', 'model_opened', 'model_closed', 'model_load_result']);
   function trackingAllowed() {
     try {
       var nav = window.navigator || {};
@@ -114,21 +112,6 @@
       def.params.forEach(function (k) {
         if (Object.hasOwn(params, k) && PARAMS[k](params[k], ev.name)) meta[k] = params[k];
       });
-      if (PRIVACY_EVENTS.has(ev.name)) {
-        // O script de pageviews acrescenta query e IDs ao sa_event. Para esta fatia,
-        // a API de eventos recebe só o nome e os metadados já filtrados.
-        const hostname = window.location?.hostname;
-        if (hostname !== 'demelloeng.com.br' && hostname !== 'www.demelloeng.com.br') return;
-        window.fetch(SA_EVENTS, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-          keepalive: true,
-          body: JSON.stringify({ type: 'event', hostname: 'demelloeng.com.br', event: ev.name, metadata: meta }),
-        }).catch(() => {});
-        return;
-      }
       window.sa_event(ev.name, meta);
     } catch (err) { /* medição nunca derruba a página */ }
   });

@@ -186,7 +186,7 @@ Esses eventos seguem a proteção DNT/GPC do barramento e do Simple Analytics. O
 
 ### Mensuração do site V01 · 03/12/2026
 
-A vigência em produção começa com a publicação do commit da V01. Os quatro eventos novos abaixo têm como destino externo apenas o Simple Analytics e seguem os controles de DNT e GPC. As chaves de deduplicação vivem em memória no documento. Estes eventos e o clique de estimativa usam a API de eventos do Simple Analytics com metadados fechados, sem query da página, identificador de coleta, credenciais ou cabeçalho Referer enviados pela integração. A coleta existente de pageviews e dos demais eventos continua no carregador vigente.
+A vigência em produção começa com a publicação do commit da V01. Os quatro eventos novos abaixo têm como destino externo apenas o Simple Analytics e seguem os controles de DNT e GPC. As chaves de deduplicação vivem em memória no documento. Os eventos e o clique de estimativa seguem pelo carregador vigente, via `window.sa_event`, com os metadados filtrados pelo adaptador.
 
 | Evento | Disparo | Parâmetros |
 |---|---|---|

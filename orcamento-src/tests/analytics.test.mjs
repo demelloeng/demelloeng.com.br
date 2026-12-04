@@ -336,16 +336,10 @@ test('a interface só usa a ponte controlada (nenhuma chamada direta ao adaptado
 
 // Adaptadores externos: fornecedor e DOM isolados; nenhuma rede real.
 
-async function adapter(file, {navigator = {}, brokenDOM = false, hostname = 'demelloeng.com.br'} = {}) {
- const sent = [], scripts = [], listeners = {}, requests = [];
+async function adapter(file, {navigator = {}, brokenDOM = false} = {}) {
+ const sent = [], scripts = [], listeners = {};
  const document = {createElement(){if(brokenDOM)throw Error('DOM unavailable');return {};}, head:{appendChild(s){scripts.push(s);}},getElementsByTagName(){return [{parentNode:{insertBefore(s){scripts.push(s);}}}];}};
  const window = {navigator, sa_event:(...a)=>sent.push(a), fbq:(...a)=>sent.push(a), addEventListener:(name,fn)=>listeners[name]=fn};
- window.location = {hostname, search:'?contact=private', href:'https://demelloeng.com.br/?contact=private'};
- window.fetch = async (url, options) => {
-  requests.push({url, options});
-  const data = JSON.parse(options.body);
-  sent.push([data.event, data.metadata]);
- };
  const source = await readFile(new URL(`../../assets/js/${file}`,import.meta.url),'utf8');
  if(brokenDOM)delete window.fbq;
  const exposed = file === 'analytics-sink.js'
@@ -353,7 +347,7 @@ async function adapter(file, {navigator = {}, brokenDOM = false, hostname = 'dem
    : source;
  vm.runInNewContext(exposed,{window,document});
  sent.length=0;
- return {sent,scripts,window,requests,emit(detail){listeners['demello:analytics']?.({detail});}};
+ return {sent,scripts,window,emit(detail){listeners['demello:analytics']?.({detail});}};
 }
 const values = {surface:'service_page',viewer:'v03',model_id:'concreto',active_time_band:'<10s',engaged:false,outcome:'degraded',reason:'optional_layer',render_mode:'webgl',load_time_band:'1-3s',discipline:'estrutural',page:'/contato/',origin:'direct',origin_page:'/',route:'build',entry:'manual',service:'estrutural',service_count:1,step:'X3A',result_status:'calculated',request_intent:'proposal',rule:'R1',area_source:'USER_DECLARED',area_band:'60_100',lot_area_band:'200_360',program_size_band:'80_140',estimation_version:'ARQ_EST_V1',placement:'footer',failure_kind:'server'};
 
@@ -561,34 +555,33 @@ test('estimate_step_viewed: primeira exibição por etapa e rota, incluindo HOME
  assert.deepEqual(direct.seen.map(e => e.params.step), ['S1']);
 });
 
-test('Simple Analytics recebe novos eventos com enums; Meta não recebe nenhum deles', async () => {
+test('Simple Analytics recebe os cinco eventos via sa_event com metadados filtrados', async () => {
  const sa = await adapter('analytics-sink.js');
  const meta = await adapter('meta-pixel.js');
  const { tracker } = fresh();
  tracker.subscribe(e => { sa.emit(e); meta.emit(e); });
  const privateData = {city:'Curitiba',contact:'example@example.com',name:'PII',url:'https://example.com/private',preview_code:'ABC',
   glb_part:'Segredo',dedupeKey:'local-only',text:'Texto digitado',identifier:'private-id'};
- for (const name of ['estimate_step_viewed','model_opened','model_closed','model_load_result']) {
-  const results = tracker.track(name, {...privateData,surface:'unknown',model_id:'Segredo',step:'PRIVATE_STEP',route:'unknown'});
-  assert.deepEqual(results.event.params, {});
-  sa.emit({name,params:{...privateData,model_id:'Segredo',reason:'Segredo',step:'PRIVATE_STEP'}});
+ const model = {surface:'service_page',viewer:'v03',discipline:'estrutural',model_id:'concreto'};
+ const cases = [
+  ['estimate_step_viewed',{entry:'manual',step:'HOME',route:'unselected'}],
+  ['model_opened',{...model,trigger:'card'}],
+  ['model_closed',{...model,trigger:'escape',active_time_band:'10-30s',engaged:true}],
+  ['model_load_result',{...model,outcome:'degraded',reason:'optional_layer',render_mode:'webgl',load_time_band:'1-3s'}],
+  ['estimate_link_clicked',{page:'/servicos/',placement:'menu'}],
+ ];
+ for (const [name, params] of cases) {
+  tracker.track(name, {...privateData,...params});
+  sa.emit({name,params:{...privateData,...params}});
+  sa.emit({name,params:{...privateData,surface:'unknown',model_id:'Segredo',reason:'Segredo',step:'PRIVATE_STEP',placement:'unknown'}});
  }
+ assert.deepEqual(JSON.parse(JSON.stringify(sa.sent)), cases.flatMap(([name,params])=>[[name,params],[name,params],[name,{}]]));
  assert.equal(meta.sent.length, 0);
- assert.equal(sa.sent.length, 8);
- assert.equal(sa.requests.length, 8);
- for (const {url,options} of sa.requests) {
-  assert.equal(url, 'https://queue.simpleanalyticscdn.com/events');
-  assert.equal(options.referrerPolicy, 'no-referrer');
-  assert.equal(options.credentials, 'omit');
-  assert.deepEqual(Object.keys(JSON.parse(options.body)), ['type','hostname','event','metadata']);
-  assert.doesNotMatch(options.body, /https?:|contact|Curitiba|private|identifier|dedupe|session/);
+ for (const navigator of [{doNotTrack:'1'},{globalPrivacyControl:true}]) {
+  const blocked = await adapter('analytics-sink.js', {navigator});
+  for (const [name,params] of cases) blocked.emit({name,params});
+  assert.deepEqual(blocked.sent, []);
  }
- for (const opts of [{navigator:{doNotTrack:'1'}},{navigator:{globalPrivacyControl:true}},{hostname:'localhost'}]) {
-  const blocked = await adapter('analytics-sink.js', opts);
-  blocked.emit({name:'model_opened',params:{trigger:'card'}});
-  assert.equal(blocked.requests.length, 0);
- }
- for (const [,params] of sa.sent) assert.equal(Object.keys(params).length, 0);
 });
 
 
