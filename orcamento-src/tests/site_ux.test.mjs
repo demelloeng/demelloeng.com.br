@@ -125,23 +125,33 @@ test('HOME V02: vitrine com imagens das cinco maquetes V03, cada uma levando à 
   assert.doesNotMatch(html, /three|\.glb|assets\/js\/maquete|<canvas/i, 'a Home não carrega motor 3D nem modelo');
 });
 
-test('HOME V02: clientes com os quatro logotipos coloridos, nome visível e nome acessível sem duplicidade', async () => {
+test('HOME V02: clientes do responsável técnico em ordem, com nove logos acessíveis', async () => {
   const html = await read('index.html');
-  const lista = html.match(/<ul class="clients">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+  const section = html.match(/<section class="section clients-section"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  assert.match(section, /<p class="section-label">Clientes do responsável técnico<\/p>\s*<h2[^>]*>Quem já trouxe a demanda, pro Marcos\.<\/h2>\s*<ul/);
+  assert.doesNotMatch(section, /\bstyle=/);
+  const lista = section.match(/<ul class="client-logos" role="list">([\s\S]*?)<\/ul>/)?.[1] ?? '';
   const itens = [...lista.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
   const nomes = itens.map((li) => li.match(/<span>([^<]+)<\/span>/)?.[1]);
-  assert.deepEqual(nomes, ['Consórcio Educa Paraná', 'JHE Consultores Associados', 'Geribello Engenharia', 'Odara Café Lounge']);
+  assert.deepEqual(nomes, [
+    'Ministério da Saúde', 'Governo do Paraná', 'Fundepar', 'Unicesumar',
+    'JHE Consultores Associados', 'Geribello Engenharia', 'Consórcio Educa Paraná',
+    'Prumo Engenharia', 'Odara Café Lounge', 'Chácara Primavera',
+  ]);
   const allowlist = (await read('.github/pages/allowlist.txt')).split(/\r?\n/);
-  for (const li of itens) {
-    const src = li.match(/<img src="\.\/([^"]+)" alt=""/)?.[1];
-    assert.ok(src, 'logo com alt vazio: o nome já está escrito logo abaixo');
+  for (const li of itens.slice(0, -1)) {
+    const src = li.match(/<img src="\.\/([^"]+)" alt="" width="\d+" height="\d+" loading="lazy">/)?.[1];
+    assert.ok(src, 'logo com alt vazio, dimensões e carregamento tardio');
     assert.ok(await exists(src), `logo existe: ${src}`);
     assert.ok(allowlist.includes(src), `logo publicado: ${src}`);
   }
-  assert.doesNotMatch(lista, /grayscale/, 'logotipos coloridos (decisão de Marcos, 17/11/2026)');
+  assert.doesNotMatch(lista, /grayscale|nao_usar/);
   assert.match(lista, /EDUCA_PARANA_logo\.png/);
-  assert.doesNotMatch(lista, /nao_usar/);
-  assert.match(lista, /background:#26323e;"><img src="\.\/assets\/images\/GERIBELLO_logo_branca\.png"/, 'fundo escuro da Geribello preservado');
+  assert.match(itens[5], /class="client-logo client-logo--geribello"><img src="\.\/assets\/images\/GERIBELLO_logo_branca\.png"/);
+  const css = await read('assets/css/home-grafite-vidro-luz.css');
+  assert.match(css, /\.client-logo--geribello\s*\{\s*background:#26323e\s*\}/);
+  assert.match(itens[9], /<div class="client-logo client-logo--reservado" aria-hidden="true"><\/div>/);
+  assert.doesNotMatch(itens[9], /<img\b/);
 });
 
 test('HOME: catálogo de nove frentes não é mais a porta de entrada; nove frentes vivem em /servicos/ (Outros serviços)', async () => {

@@ -154,6 +154,11 @@ assets/images/EDUCA_PARANA_logo.png
 assets/images/GERIBELLO_logo_branca.png
 assets/images/JHE_logo.png
 assets/images/ODARA_avatar_linktree.jpg
+assets/images/clientes/fundepar.webp
+assets/images/clientes/governo-parana.webp
+assets/images/clientes/ministerio-saude.webp
+assets/images/clientes/prumo.webp
+assets/images/clientes/unicesumar.webp
 assets/images/djalma-render-dia-1600.jpg
 assets/images/djalma-render-entardecer-1600.jpg
 assets/images/djalma-render-entardecer-800.jpg

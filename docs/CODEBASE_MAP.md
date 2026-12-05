@@ -12,6 +12,8 @@ branch: codex/mensuracao-fatia-curta-v01
 >
 > `assets/js/analytics.mjs` e `assets/js/analytics-sink.js` filtram os contratos. O destino desta fatia é a API de eventos do Simple Analytics, com os metadados filtrados e sem query, identificador de coleta ou referenciador. O Vite regenera `orcamento/index.html` e os chunks de `orcamento/assets/**`. `.github/pages/build_artifact.py` confere o bundle principal `index-8xn6trqC.js` no artefato Pages.
 
+> **Atualização de 04/12/2026 — Home: clientes do responsável técnico.** A seção de clientes em `index.html` lista dez nomes na ordem aprovada. A grade responsiva e as caixas dos logos ficam em `assets/css/home-grafite-vidro-luz.css`. A marca do Ministério da Saúde fica inteira, com largura mínima de 235 px. A Chácara Primavera tem uma caixa reservada para a futura marca. Os cinco WebP novos em `assets/images/clientes/` entram na allowlist do Pages. Nota dirigida.
+
 > **Atualização de 29/11/2026 — escopo do Perfil Google nas páginas de serviço (PR #94).** Os entregáveis do Perfil da Empresa no Google entram nas nove páginas de serviço, só como acréscimo. Onde eles ficam:
 > - nas listas "Entregáveis" de `docs/arquivo/paginas-servico-v02/<slug>.json` (arquitetura, estrutural, hidrossanitário, terraplanagem e gás);
 > - nas copies novas: Estrutural V08, Hidrossanitário V19, Orçamento V03, Regularização V03, Compatibilização V03 e PSCIP/GLP V04.
