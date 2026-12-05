@@ -239,8 +239,70 @@ body.gvl .case-copy p{color:#cfdbe7}
 body.gvl .case-copy .note{color:#8fa3b8}
 
 /* ---------- Clientes ---------------------------------------------------- */
-body.gvl .clients-section{padding-block:20px 90px}
+body.gvl .clients-section{padding-block:20px clamp(48px,7vw,90px)}
 body.gvl .clients-section h2{font-size:28px}
+body.gvl .client-logos{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px 12px;
+  margin:24px 0 0;
+  padding:0;
+  list-style:none;
+}
+body.gvl .client-logos li{
+  display:grid;
+  grid-template-rows:auto 1fr;
+  justify-items:center;
+  gap:9px;
+  color:var(--g-muted);
+  font-size:16px;
+  line-height:1.35;
+  text-align:center;
+}
+body.gvl .client-logos__item--ministerio,
+body.gvl .client-logos__item--unicesumar{grid-column:1 / -1}
+body.gvl .client-logo{
+  display:grid;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+  place-items:center;
+  box-sizing:border-box;
+  width:min(100%,180px);
+  height:94px;
+  padding:9px;
+  border:1px solid var(--glass-line);
+  border-radius:16px;
+  background:#eef2f6;
+}
+body.gvl .client-logo img{
+  width:auto;
+  height:auto;
+  max-width:min(100%,144px);
+  max-height:min(74px,100%);
+  object-fit:contain;
+}
+body.gvl .client-logo--ministerio{width:min(100%,280px)}
+body.gvl .client-logo--ministerio img{width:min(100%,256px);min-width:235px;max-width:none}
+body.gvl .client-logo--unicesumar{width:min(100%,248px)}
+body.gvl .client-logo--unicesumar img{max-width:min(100%,224px)}
+body.gvl .client-logo--branco{background:#fff}
+body.gvl .client-logo--geribello{background:#26323e}
+body.gvl .client-logo--reservado{background:var(--wash)}
+
+@media (max-width:700px){
+  body.gvl .clients-section .section-label{margin-bottom:5px}
+  body.gvl .client-logos{gap:8px 12px;margin-top:10px}
+  body.gvl .client-logos li{gap:5px;font-size:15px}
+  body.gvl .client-logo{height:65px;padding:5px}
+}
+
+@media (min-width:1051px){
+  body.gvl .client-logos{
+    grid-template-columns:minmax(259px,1.4fr) repeat(2,minmax(0,1fr)) minmax(188px,1.2fr) minmax(0,1fr);
+    gap:24px 16px;
+  }
+  body.gvl .client-logos__item--ministerio,
+  body.gvl .client-logos__item--unicesumar{grid-column:auto}
+}
 body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
 .avaliacoes-painel{
   min-height:12rem;
@@ -280,10 +342,6 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
   white-space:nowrap;
 }
 @media(max-width:600px){.avaliacoes-grade{grid-template-columns:minmax(0,1fr)}}
-body.gvl .clients li,body.gvl .clients li span{color:var(--g-muted)}
-/* logos escuros ganham placa de gelo; o logo branco (fundo grafite inline) é preservado */
-body.gvl .clients li>div:not([style*="background"]){background:#eef2f6;border-radius:16px!important;box-shadow:0 20px 40px -24px #000}
-body.gvl .clients li>div[style*="background"]{border-radius:16px!important;border:1px solid var(--glass-line)}
 
 /* ---------- Serviços em placas editoriais alternadas -------------------- */
 body.gvl .featured-services{padding:110px 0 100px;counter-reset:gvl-svc}
