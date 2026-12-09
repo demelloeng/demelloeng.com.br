@@ -56,6 +56,9 @@ test('Telefone 41: nenhum JSON-LD nem arquivo publicado fora de /contato/ o leva
   const org = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'].find((n) => n['@type'] === 'ProfessionalService');
   assert.equal(org.telephone, '+55-44-99820-2552');
   assert.deepEqual(org.contactPoint.map((c) => c.telephone), ['+55-44-99820-2552']);
+  // Decisão 4b (09/12/2026): os quatro perfis da empresa, nessa ordem.
+  assert.deepEqual(org.sameAs, ['https://www.instagram.com/demelloeng/', 'https://www.linkedin.com/company/demello-engenharia/',
+    'https://www.facebook.com/demelloeng/', 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30']);
 });
 
 const SERVICE_SLUGS = [
