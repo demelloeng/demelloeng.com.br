@@ -47,8 +47,10 @@ export function buildingSpec(input = {}) {
   const floorsIn = Number.isInteger(input.floors) && input.floors > 0 && input.floors <= MAX_DECLARED_FLOORS ? input.floors : null;
   // Tipologia: casa, prédio (multifamiliar), loja (comercial) e galpão (industrial) são maquetes diferentes.
   const kind = ['PREDIO', 'COMERCIAL', 'INDUSTRIAL'].includes(input.typology) ? input.typology : 'CASA';
-  const floors = Math.min(MAX_FLOORS, floorsIn ?? (kind === 'PREDIO' ? 4 : 2));
-  const shed = kind === 'INDUSTRIAL' && floors === 2 && floorsIn === null;   // galpão: pé-direito duplo, sem laje intermediária
+  // Galpão: até 2 pavimentos informados é sempre vão livre com pé-direito duplo de desenho; com 2, a frente ganha mezanino.
+  const shed = kind === 'INDUSTRIAL' && (floorsIn === null || floorsIn <= 2);
+  const mezz = shed && floorsIn === 2;
+  const floors = shed ? 2 : Math.min(MAX_FLOORS, floorsIn ?? (kind === 'PREDIO' ? 4 : 2));
   const areaTotal = num(input.areaTotal);
   const projIn = num(input.areaProj);
   const areaProj = projIn ?? (areaTotal ? areaTotal / (floorsIn ?? floors) : null);
@@ -95,7 +97,8 @@ export function buildingSpec(input = {}) {
     schedule: (input.services ?? []).includes('ORCAMENTO'),        // Orçamento e cronograma: a montagem vira linha do tempo
     xray: work === 'reform' || layers.includes('compatibilizacao'),   // a casca fica translúcida para mostrar o que está dentro
     terrain, hasBuilding,
-    kind, shed,
+    kind, shed, mezz,
+    roofFrame: layers.includes('estrutura') && !foundationOnly && (kind === 'INDUSTRIAL' || ((input.typology ?? 'CASA') === 'CASA' && floors <= 3 && !HIGH_STANDARD.includes(input.standard))),
     pitched: kind === 'INDUSTRIAL' || ((input.typology ?? 'CASA') === 'CASA' && floors <= 3 && !HIGH_STANDARD.includes(input.standard)),
   };
 }
@@ -162,7 +165,7 @@ export function generate(spec) {
       box('laje', 'volume', f, o, name, [(hole.x1 + w / 2) / 2, y, 0], [w / 2 - hole.x1, SLAB, d], 'drop');
       box('laje', 'volume', f, o, name, [(hole.x0 + hole.x1) / 2, y, (-d / 2 + hole.z0) / 2], [hole.x1 - hole.x0, SLAB, hole.z0 + d / 2], 'drop');
       box('laje', 'volume', f, o, name, [(hole.x0 + hole.x1) / 2, y, (hole.z1 + d / 2) / 2], [hole.x1 - hole.x0, SLAB, d / 2 - hole.z1], 'drop');
-    } else box('laje', 'volume', f, oLaje(f), name, [0, y, 0], [w, SLAB, d], 'drop');
+    } else { const sl = box('laje', 'volume', f, oLaje(f), name, [0, y, 0], [w, SLAB, d], 'drop'); if (f === floors) sl.roof = true; }
   }
 
   // ---- estrutura ----
@@ -196,17 +199,20 @@ export function generate(spec) {
     if (!withOpening || len < 1.6) { at(mid, y0 + hW / 2, len, hW); return; }
     const curtain = big === 'curtain';
     const wide = big === 'wide';                                   // padrão médio: janela mais larga, peitoril normal
+    const balcony = big === 'balcony';                             // prédio: porta-janela que abre para a sacada
+    const ribbon = big === 'ribbon';                               // loja: janela em fita no andar de cima
+    const high = big === 'high';                                   // janela alta: banheiro, depósito
     const eco = spec.tier === 'eco';                               // padrão econômico: janela menor
-    const ow = door ? (spec.modern ? 1.2 : 0.95) : curtain ? len - 0.5 : wide ? Math.min(2.8, len * 0.65) : big ? Math.min(3.8, len * 0.8) : eco ? Math.min(1.2, len * 0.4) : Math.min(2.0, len * 0.5);
-    const sill = door ? 0 : curtain ? 0.06 : wide ? 0.9 : big ? 0.25 : eco ? 1.1 : 1.0;
-    const head = door ? (spec.modern ? 2.6 : 2.15) : curtain ? hW - 0.06 : wide ? 2.15 : big ? 2.45 : 2.15;
+    const ow = door ? (spec.modern ? 1.2 : 0.95) : balcony ? Math.min(3.2, len - 1.0) : ribbon ? len - 0.36 : high ? Math.min(1.1, len * 0.3) : curtain ? len - 0.5 : wide ? Math.min(2.8, len * 0.65) : big ? Math.min(3.8, len * 0.8) : eco ? Math.min(1.2, len * 0.4) : Math.min(2.0, len * 0.5);
+    const sill = door ? 0 : balcony ? 0.02 : ribbon ? 1.05 : high ? 1.75 : curtain ? 0.06 : wide ? 0.9 : big ? 0.25 : eco ? 1.1 : 1.0;
+    const head = door ? (spec.modern ? 2.6 : 2.15) : balcony ? 2.35 : ribbon ? 2.2 : high ? 2.35 : curtain ? hW - 0.06 : wide ? 2.15 : big ? 2.45 : 2.15;
     const side = (len - ow) / 2;
     at(a0 + side / 2, y0 + hW / 2, side, hW);
     at(a1 - side / 2, y0 + hW / 2, side, hW);
     if (sill > 0) at(mid, y0 + sill / 2, ow, sill);
     at(mid, y0 + (head + hW) / 2, ow, hW - head);
     if (door) live(at(mid, y0 + head / 2, ow, head, arq ? 'porta' : 'neutro', 'Porta', 0.05, arq ? 'arquitetura' : 'volume', oWall(f) + 0.5));
-    else at(mid, y0 + (sill + head) / 2, ow, head - sill, 'vidro', curtain ? 'Pele de vidro' : 'Janela', 0.04, 'volume', oWall(f) + 0.5);
+    else at(mid, y0 + (sill + head) / 2, ow, head - sill, 'vidro', curtain ? 'Pele de vidro' : balcony ? 'Porta-janela' : ribbon ? 'Janela em fita' : high ? 'Janela alta' : 'Janela', 0.04, 'volume', oWall(f) + 0.5);
     if (curtain) for (const k of [-1, 1]) at(mid + (k * ow) / 6, y0 + (sill + head) / 2, 0.06, head - sill, 'esquadria', 'Esquadria', 0.09, 'volume', oWall(f) + 0.6);
   };
   const doorBay = Math.floor(nx / 2);
@@ -216,19 +222,32 @@ export function generate(spec) {
       const isDoor = i === doorBay;
       const open = !spec.modern || !isDoor || f === 0;          // moderno: acima da porta o pano é cego (recebe o revestimento)
       const K = spec.kind;
-      const style = K === 'COMERCIAL' ? (f === 0 ? 'curtain' : 'wide') : K === 'PREDIO' ? 'wide' : K === 'INDUSTRIAL' ? 'wide'
+      const style = K === 'COMERCIAL' ? (f === 0 ? 'curtain' : 'ribbon') : K === 'PREDIO' ? (f === 0 ? 'wide' : 'balcony') : K === 'INDUSTRIAL' ? 'wide'
         : !spec.modern ? (spec.tier === 'medio' ? 'wide' : false) : (i === glazedBay && f < 2 ? 'curtain' : true);
       const dock = K === 'INDUSTRIAL' && f === 0 && !isDoor;       // galpão: o pano do térreo é cego e recebe o portão
       const a1 = f === 0 && recess && i === nx - 1 ? xs[nx] - recess : xs[i + 1];   // R2 (B4): último vão do térreo termina na varanda
       facade(f, d / 2 - WALL / 2, xs[i], a1, true, open && !dock, f === 0 && isDoor, style);
-      facade(f, -d / 2 + WALL / 2, xs[i], a1, true, !(K === 'INDUSTRIAL' && f === 0), false, K === 'CASA' ? spec.modern : 'wide');
+      const zb = -d / 2 + WALL / 2;
+      if (K === 'PREDIO') {
+        // fundos do prédio: no primeiro vão, a prumada de banheiros (janela alta); nos demais, duas janelas de dormitório
+        if (i === 0) facade(f, zb, xs[i], a1, true, true, false, 'high');
+        else { const m = (xs[i] + a1) / 2; facade(f, zb, xs[i], m, true, true, false); facade(f, zb, m, a1, true, true, false); }
+      } else if (K === 'COMERCIAL') facade(f, zb, xs[i], a1, true, true, f === 0 && i === 0, 'high');   // fundos da loja: porta de serviço e janelas de depósito
+      else facade(f, zb, xs[i], a1, true, !(K === 'INDUSTRIAL' && f === 0), false, K === 'CASA' ? spec.modern : 'wide');
     }
     for (let j = 0; j < nz; j += 1) {
-      const blind = spec.kind === 'INDUSTRIAL' && f === 0;         // galpão: laterais cegas no térreo, janelas altas em cima
-      const all = spec.kind !== 'CASA';
-      const sty = all ? 'wide' : false;
-      facade(f, -w / 2 + WALL / 2, zs[j], zs[j + 1], false, !blind && (all || j % 2 === 0), false, sty);
-      facade(f, w / 2 - WALL / 2 - (f === 0 ? recess : 0), zs[j], zs[j + 1], false, !blind && (all || j % 2 === 1 || nz === 1), false, sty);
+      const KK = spec.kind;
+      const blind = (KK === 'INDUSTRIAL' && f === 0) || KK === 'COMERCIAL';   // galpão: térreo cego; loja de rua: laterais na divisa
+      const all = KK !== 'CASA';
+      if (KK === 'PREDIO') {
+        // laterais do prédio: duas janelas de dormitório por vão
+        const m = (zs[j] + zs[j + 1]) / 2;
+        for (const fx of [-w / 2 + WALL / 2, w / 2 - WALL / 2]) { facade(f, fx, zs[j], m, false, true, false); facade(f, fx, m, zs[j + 1], false, true, false); }
+      } else {
+        const sty = all ? 'wide' : false;
+        facade(f, -w / 2 + WALL / 2, zs[j], zs[j + 1], false, !blind && (all || j % 2 === 0), false, sty);
+        facade(f, w / 2 - WALL / 2 - (f === 0 ? recess : 0), zs[j], zs[j + 1], false, !blind && (all || j % 2 === 1 || nz === 1), false, sty);
+      }
     }
   }
 
@@ -269,17 +288,17 @@ export function generate(spec) {
   if (spec.pitched) {
     const ov = spec.tier === 'eco' ? 0.35 : 0.6;                   // econômico: beiral curto e telhado mais baixo
     roofH = r2(Math.min(3.5, (d / 2 + ov) * (spec.kind === 'INDUSTRIAL' ? 0.16 : spec.tier === 'eco' ? 0.28 : 0.36)));
-    add({ shape: 'gable', mat: 'telhado', layer: 'volume', floor: floors, order: O_ROOF, anim: 'drop', name: 'Telhado', p: [0, top, 0], s: [w + 2 * ov, roofH, d + 2 * ov] });
+    add({ shape: 'gable', mat: 'telhado', layer: 'volume', floor: floors, order: O_ROOF, anim: 'drop', name: 'Telhado', roof: true, p: [0, top, 0], s: [w + 2 * ov, roofH, d + 2 * ov] });
   } else if (spec.modern && floors === 1) {
     roofH = 0.28;                                                   // térrea moderna: laje plana em balanço
-    box('concreto', 'volume', floors, O_ROOF, 'Laje em balanço', [0, top + roofH / 2, 0.45], [w + 1.2, roofH, d + 1.9], 'drop');   // R2: 1,4 m na frente, 0,6 m nas laterais, 0,5 m nos fundos
+    box('concreto', 'volume', floors, O_ROOF, 'Laje em balanço', [0, top + roofH / 2, 0.45], [w + 1.2, roofH, d + 1.9], 'drop').roof = true;   // R2: 1,4 m na frente, 0,6 m nas laterais, 0,5 m nos fundos
   } else {
     roofH = spec.modern ? 0.6 : 1.1;
     const y = top + roofH / 2;
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [0, y, d / 2 - WALL / 2], [w, roofH, WALL]);
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [0, y, -d / 2 + WALL / 2], [w, roofH, WALL]);
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [-w / 2 + WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL]);
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [w / 2 - WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL]);
+    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [0, y, d / 2 - WALL / 2], [w, roofH, WALL]).roof = true;
+    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [0, y, -d / 2 + WALL / 2], [w, roofH, WALL]).roof = true;
+    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [-w / 2 + WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL]).roof = true;
+    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [w / 2 - WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL]).roof = true;
   }
 
   // ---- estrutura da cobertura inclinada (regra do manual CMHC, via CraftBot: a inclinação decide o sistema) ----
@@ -342,7 +361,16 @@ export function generate(spec) {
         box('concreto', 'volume', -1, O_ROOF + 0.3, 'Niveladora de doca', [m, BASE_Y / 2 + 0.3, zf + 0.9], [len + 0.4, BASE_Y + 0.6, 1.8], 'drop');
       }
       box('piso', 'volume', -1, O_ROOF + 0.4, 'Pátio de manobra', [0, 0.02, zf + 6], [w + 4, 0.04, 9], 'drop');
-      box('telhado', 'volume', floors, O_ROOF + 0.3, 'Lanternim', [0, top + roofH + 0.28, 0], [w * 0.82, 0.56, 1.6], 'drop');
+      if (spec.mezz) {
+        // mezanino administrativo sobre o primeiro vão da frente: laje parcial, guarda-corpo e escada
+        const z1 = zs[nz]; const z0 = zs[nz - 1]; const md = z1 - z0;
+        const ym = BASE_Y + FH;
+        box('laje', 'volume', 1, oLaje(1), 'Mezanino', [0, ym - SLAB / 2, (z0 + z1) / 2], [w - 2 * WALL, SLAB, md], 'drop');
+        box('vidro', 'volume', 1, oWall(1) + 0.7, 'Guarda-corpo do mezanino', [0, ym + 0.5, z0 + 0.03], [w - 2 * WALL - 1.6, 1.0, 0.05], 'pop');
+        const run = 4.2; const ang = Math.atan2(FH, run);
+        add({ shape: 'box', mat: 'escada', layer: 'volume', floor: 0, order: oWall(1) + 0.75, anim: 'drop', name: 'Escada do mezanino', p: [w / 2 - WALL - 0.75, BASE_Y + FH / 2, z0 - run / 2], s: [1.1, 0.14, Math.hypot(FH, run)], rx: -ang });
+      }
+      box('telhado', 'volume', floors, O_ROOF + 0.3, 'Lanternim', [0, top + roofH + 0.28, 0], [w * 0.82, 0.56, 1.6], 'drop').roof = true;
     }
   }
 

@@ -22,6 +22,7 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
  const [spin,setSpinState]=useState(()=>spinPref&&!reduced);
  const setSpin=on=>{spinPref=on;setSpinState(on);};
  const [tourTag,setTourTag]=useState(null);
+ const [roofOff,setRoofOff]=useState(false);
  const tourAt=useRef(0);
  const smooth=useRef(false);
  const stage=useRef(null),host=useRef(null),api=useRef(null);
@@ -113,7 +114,8 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
    setIsolate(cur=>{if(cur&&!ls.includes(cur)){sc.setIsolate(null);return null;}return cur;});
    setFloor(cur=>{if(cur>=latest.current.spec.floors){sc.setPlanFloor(0);return 0;}return cur;});
    // "Construir do zero" e "Orçamento e cronograma" respondem ao clique montando a obra de novo
-   const now={work:latest.current.spec.work??null,schedule:!!latest.current.spec.schedule},was=prevWork.current;
+   const now={work:latest.current.spec.work??null,schedule:!!latest.current.spec.schedule,frame:!!latest.current.spec.roofFrame},was=prevWork.current;
+   if(was&&now.frame&&!was.frame)sc.peekRoof();   // marcou Estrutural: a cobertura sobe um instante e mostra as tesouras
    if(was&&((now.work==='new'&&was.work!=='new')||(now.schedule&&!was.schedule)))sc.replay();
    prevWork.current=now;
   },140);
@@ -121,6 +123,7 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
  },[specKey,ready]);
  useEffect(()=>{const a=api.current;if(!a)return;if(smooth.current&&view!=='corte'&&view!=='planta')a.tourView(view);else a.setView(view);},[view,ready]);
  useEffect(()=>{api.current?.setSpin(spin);},[spin,ready]);
+ useEffect(()=>{api.current?.setRoof(roofOff);},[roofOff,ready]);
  const touring=tour&&spin&&!reduced&&!focus&&ready;
  smooth.current=tour&&spin&&!reduced;
  const layerKey=layers.join();
@@ -179,6 +182,7 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
     <div className="v5-row">
      {/* R06: atalho principal — Ver por dentro (Corte) / Voltar ao exterior (Conjunto) */}
      <button type="button" className="v5-inside" onClick={()=>setView(INSIDE.includes(view)?'conjunto':'corte')}>{INSIDE.includes(view)?'Voltar ao exterior':'Ver por dentro'}</button>
+     {!INSIDE.includes(view)&&<button type="button" className="v5-inside v5-roof" aria-pressed={roofOff} onClick={()=>setRoofOff(!roofOff)}>{roofOff?'Pôr a cobertura':'Tirar a cobertura'}</button>}
      <div className="mq-tabs" role="group" aria-label="Vista da maquete">{VIEWS.map(v=><button key={v.id} type="button" className={`mq-tab${v.sec?' mq-tab-sec':''}`} aria-pressed={view===v.id} onClick={()=>setView(v.id)}>{v.label}</button>)}</div>
     </div>
    </div>

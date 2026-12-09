@@ -42,6 +42,11 @@ for (const [nome, viewport] of TAMANHOS) {
     if (nome === 'computador') {
       await expect(page.locator('.mq-stage.mq-v5')).toHaveAttribute('data-3d', 'ready');
       await expect(page.getByRole('button', { name: 'Girar maquete' })).toBeVisible();
+      // a cobertura sai e volta pelo botão
+      await page.getByRole('button', { name: 'Tirar a cobertura' }).click();
+      await expect(page.getByRole('button', { name: 'Pôr a cobertura' })).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: 'Pôr a cobertura' }).click();
+      await expect(page.getByRole('button', { name: 'Tirar a cobertura' })).toBeVisible();
     }
     expect(erros).toEqual([]);
   });

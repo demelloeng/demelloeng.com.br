@@ -554,3 +554,7 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 .v5-crono li.now button{box-shadow:0 0 0 2px #9cc2ec inset}
 .v5-crono button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(max-width:900px){.v5-crono button{font-size:10.5px;white-space:normal}}
+/* botão que tira e põe a cobertura */
+.v5-roof{background:rgba(20,27,34,.82);color:#e8f1fb;border-color:#9cc2ec}
+.v5-roof:hover{background:#27333f}.v5-roof[aria-pressed=true]{background:#e8f1fb;color:#16202a}
+@media(max-width:900px){.is-entry .v5-roof{display:none}}

@@ -237,6 +237,7 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     picked: null, dirty: true, shadowDirty: true, ground: null,
     colorT: 1, tintDirty: false, leaveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
     spin: false,
+    roofK: 0, roofKT: 0, roofOff: false, roofTimer: 0,   // cobertura: 0 no lugar, 0,5 erguida (espiar), 1 retirada
   };
   // Giro de apresentação: contínuo até a pessoa pausar (botão, arrasto ou teclado), só na vista Conjunto.
   const SPIN_DEG_S = 7;
@@ -464,6 +465,11 @@ uniform float uR;`)
         } else if (p.anim === 'pop') { sx *= e; sy *= e; sz *= e; } else if ((p.axis ?? 'y') === 'y') {
           y = y - sy / 2 + (sy * e) / 2; sy *= e;
         } else sy *= e;
+        if (p.roof && state.roofK > 0.001) {                       // cobertura erguida ou retirada (mostra o que está embaixo)
+          y += state.roofK * 3.2;
+          const g = 1 - clamp01((state.roofK - 0.55) / 0.45);
+          sx *= g; sy *= g; sz *= g;
+        }
         dummy.position.set(x, y + lift, z);
         dummy.quaternion.copy(qAxis[p.axis ?? 'y']);
         if (p.rx) dummy.quaternion.premultiply(qRx.setFromAxisAngle(axisX, p.rx));   // peça inclinada (perna de tesoura, pórtico)
@@ -525,7 +531,9 @@ uniform float uR;`)
       state.plate.material.depthWrite = !ghostGround; state.plate.material.needsUpdate = true; state.plate.userData.noAO = ghostGround;
     }
     for (const b of state.buckets) {
-      const a = state.alpha.get(b.layer) ?? 1;
+      let a = state.alpha.get(b.layer) ?? 1;
+      // com a estrutura do telhado marcada, o telhado fica translúcido: as tesouras aparecem na vista normal
+      if (b.shape === 'gable' && state.spec?.roofFrame && !VIEW_CAM[state.view].ghost) a = Math.min(a, 0.42);
       const op = b.material.userData.base * a;
       const ghost = a < 0.98 || b.glass;
       if (b.material.transparent !== ghost) { b.material.transparent = ghost; b.material.needsUpdate = true; }
@@ -680,6 +688,8 @@ uniform float uR;`)
     state.fov = damp(state.fov, state.fovT, 5); state.dist = damp(state.dist, state.distT, 5);
     state.zoom = damp(state.zoom, state.zoomT, 8);
     state.ty = damp(state.ty, state.tyT, 5); state.tz = damp(state.tz, state.tzT, 5); state.tx = damp(state.tx ?? 0, state.txT ?? 0, 5);
+    const rk = damp(state.roofK, state.roofKT, 4);
+    if (rk !== state.roofK) { state.roofK = rk; state.dirty = true; }
     const k = damp(state.k, state.kT, 4);
     if (k !== state.k) { state.k = k; state.dirty = true; }
     state.cutOn = damp(state.cutOn, state.cutOnT, 5);
@@ -698,7 +708,7 @@ uniform float uR;`)
     return moving;
   }
   function snapAll() {
-    for (const key of ['az', 'el', 'fov', 'dist', 'zoom', 'k', 'cutOn', 'ty', 'tz', 'tx']) if (state[`${key}T`] !== undefined) state[key] = state[`${key}T`];
+    for (const key of ['az', 'el', 'fov', 'dist', 'zoom', 'k', 'cutOn', 'ty', 'tz', 'tx', 'roofK']) if (state[`${key}T`] !== undefined) state[key] = state[`${key}T`];
     for (const [l, t] of state.alphaT) state.alpha.set(l, t);
     state.T = state.TT; state.playing = false; state.dirty = true;
     state.colorT = 1; state.tintDirty = true; state.leaveT = LEAVE_S;
@@ -891,7 +901,7 @@ uniform float uR;`)
       const wpx = host.clientWidth; const hpx = host.clientHeight;
       const v = new THREE.Vector3();
       const out = [];
-      for (let f = 0; f < spec.floors; f += 1) {
+      for (let f = 0; f < (spec.shed ? (spec.mezz ? 2 : 1) : spec.floors); f += 1) {
         v.set(-spec.w / 2 - 0.5, BASE_Y + f * FH * state.k + 1.4, z).project(camera);
         out.push({ label: f === 0 ? 'Térreo' : `${f + 1}º pav.`, x: (v.x * 0.5 + 0.5) * wpx, y: (-v.y * 0.5 + 0.5) * hpx });
       }
@@ -899,6 +909,14 @@ uniform float uR;`)
     },
     setVisible(v) { state.visible = v; if (v) kick(); },
     setSpin(on) { state.spin = !!on; kick(); },
+    // Cobertura: tirar e pôr (botão) e espiar por um instante (resposta ao clique em Estrutural)
+    setRoof(off) { clearTimeout(state.roofTimer); state.roofOff = !!off; state.roofKT = off ? 1 : 0; kick(); },
+    peekRoof(ms = 2200) {
+      if (state.roofOff || reduced) return;
+      clearTimeout(state.roofTimer);
+      state.roofKT = 0.5; kick();
+      state.roofTimer = setTimeout(() => { if (!state.destroyed && !state.roofOff) { state.roofKT = 0; kick(); } }, ms);
+    },
     // Apresentação: troca de vista sem interromper o giro (mantém o azimute; só a elevação vai para a da vista).
     tourView(view) {
       if (!state.spec) return;
@@ -910,7 +928,7 @@ uniform float uR;`)
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, parts: state.parts.length, buckets: state.buckets.length, ao: !!composer }),
     destroy() {
       state.destroyed = true;
-      cancelAnimationFrame(state.raf); clearTimeout(state.safety); clearTimeout(state.revealTimer); ro.disconnect();
+      cancelAnimationFrame(state.raf); clearTimeout(state.safety); clearTimeout(state.roofTimer); clearTimeout(state.revealTimer); ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       for (const [t, f] of [['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['wheel', onWheel], ['keydown', onKey]]) host.removeEventListener(t, f);
       clearBuild();

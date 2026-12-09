@@ -256,3 +256,35 @@ test('Estrutura da cobertura segue a inclinação (regra 1:3 do manual CMHC, via
   assert.ok(!laje.has('Cumeeira'), 'cobertura plana não ganha tesoura');
   assert.ok(!new Set(est({ floors: 2, foundationOnly: true }).map((p) => p.name)).has('Cumeeira'));
 });
+
+test('Acabamentos: janelas por tipologia, galpão sempre vão livre e cobertura que abre', async () => {
+  const { buildingSpec: bs, generate: gen } = await import('../src/maquete5_building.mjs');
+  const count = (inp, name) => gen(bs(inp)).parts.filter((p) => p.name === name).length;
+  // prédio: porta-janela em cada sacada, prumada de janelas altas nos fundos
+  assert.equal(count({ typology: 'PREDIO' }, 'Porta-janela'), count({ typology: 'PREDIO' }, 'Sacada'));
+  assert.equal(count({ typology: 'PREDIO' }, 'Janela alta'), 4);
+  // loja: fita no andar de cima, laterais cegas, porta de serviço nos fundos
+  assert.ok(count({ typology: 'COMERCIAL' }, 'Janela em fita') > 0);
+  assert.equal(count({ typology: 'COMERCIAL' }, 'Porta'), 2);
+  assert.equal(count({ typology: 'COMERCIAL' }, 'Janela'), 0);
+  assert.equal(count({}, 'Porta-janela') + count({}, 'Janela em fita') + count({}, 'Janela alta'), 0, 'a casa não muda');
+  // galpão: 1 ou 2 pavimentos informados continuam vão livre; com 2 há mezanino; com 3 ou mais, lajes
+  for (const f of [undefined, 1, 2]) {
+    const s = bs({ typology: 'INDUSTRIAL', floors: f });
+    assert.equal(s.shed, true); assert.equal(s.floors, 2);
+    assert.equal(count({ typology: 'INDUSTRIAL', floors: f }, 'Laje'), 0);
+    assert.equal(count({ typology: 'INDUSTRIAL', floors: f }, 'Mezanino'), f === 2 ? 1 : 0);
+  }
+  assert.equal(bs({ typology: 'INDUSTRIAL', floors: 1 }).floorsDeclared, 1, 'o número informado é preservado');
+  assert.equal(bs({ typology: 'INDUSTRIAL', floors: 3 }).shed, false);
+  assert.ok(count({ typology: 'INDUSTRIAL', floors: 3 }, 'Laje') > 0);
+  // cobertura: as peças que saem com o botão estão marcadas em todo tipo de cobertura
+  for (const inp of [{}, { floors: 2, standard: 'Alto' }, { floors: 1, standard: 'Alto' }, { typology: 'PREDIO' }, { typology: 'INDUSTRIAL' }]) {
+    const roof = gen(bs(inp)).parts.filter((p) => p.roof).map((p) => p.name);
+    assert.ok(roof.length >= 1, JSON.stringify(inp));
+    assert.ok(roof.every((n) => ['Telhado', 'Laje de cobertura', 'Platibanda', 'Laje em balanço', 'Lanternim'].includes(n)), roof.join());
+  }
+  assert.equal(bs({ services: ['ESTRUTURAL'] }).roofFrame, true);
+  assert.equal(bs({ services: ['ELETRICA'] }).roofFrame, false);
+  assert.equal(bs({ floors: 2, standard: 'Alto', services: ['ESTRUTURAL'] }).roofFrame, false);
+});
