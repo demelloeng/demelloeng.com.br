@@ -27,8 +27,11 @@ LINKS = {
     '/servicos/compatibilizacao-bim/': 'Entenda o serviço de Compatibilização BIM.',
     '/empresa/': 'Conheça a empresa.',
     '/empresa/trajetoria-do-fundador.html': 'Veja a trajetória do fundador.',
-    'https://wa.me/5541985124056': 'Prefere conversar? Fale pelo WhatsApp.',
+    'https://wa.me/554498202552': 'Prefere conversar? Fale pelo WhatsApp.',
 }
+# Destino trocado no gerador, sem reescrever a Copy V01 (SHA fixado): o WhatsApp da empresa é o 44,
+# e o 41 pessoal fica só na página de Contato (decisão 3 de Marcos, 09/12/2026).
+DESTINOS = {'https://wa.me/5541985124056': 'https://wa.me/554498202552'}
 BASE = runpy.run_path(str(REPO / 'scripts/gerar-construir-ou-ampliar-v02.py'))
 MENU = BASE['MENU'].replace(' aria-current="page"', '').replace(
     'href="../metodologia/"', 'href="../metodologia/" aria-current="page"')
@@ -66,6 +69,7 @@ def ler_copy(texto: str) -> tuple[dict[str, str], list[list[tuple[str, str, str]
                 key, value = field.groups()
                 if key == 'Destino':
                     href = value.strip('`')
+                    href = DESTINOS.get(href, href)
                     if not pending or LINKS.get(href) != pending[1]:
                         raise ValueError('Rótulo ou destino de link fora do contrato.')
                     nodes.append((pending[0], pending[1], href))

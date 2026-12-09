@@ -25,7 +25,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from seo_servicos import TITULOS_SEO
+from seo_servicos import AREA_LOCAL, TITULOS_SEO
 
 REPO = Path(__file__).resolve().parent.parent
 DOCS = REPO / 'docs/arquivo/paginas-servico-v02'
@@ -128,7 +128,7 @@ def texto_visivel(fragmento):
 
 def schema_servico(jsonld, principal, slug):
     graph = json.loads(re.search(r'<script[^>]*>(.*?)</script>', jsonld, re.S).group(1))
-    if slug in TITULOS_SEO:  # serviço com busca local: título com Curitiba e área atendida
+    if slug in AREA_LOCAL:  # área atendida Curitiba, Paraná e Brasil (seo_servicos.AREA_LOCAL)
         service = next(node for node in graph['@graph'] if node.get('@type') == 'Service')
         service['areaServed'] = AREAS_LOCAIS
     perguntas = [
@@ -443,7 +443,7 @@ def gerar(slug, check=False):
 <div class="rodape-marca"><img src="../../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="230" height="67"><p class="tag">projetos possíveis, planos reais</p>
 <p class="legal">Marcos de Mello Silva Engenharia LTDA<br>CNPJ 65.613.230/0001-71<br>CREA-PR PJ nº 92585<br>Responsável técnico: CREA-PR 146906/D</p></div>
 <nav class="rodape-col" aria-label="Rodapé"><p class="t">Navegação</p><a href="../../">Início</a><a href="../">Serviços</a><a href="../../experiencia-tecnica/">Portfólio</a><a href="../../metodologia/">Como trabalhamos</a><a href="../../empresa/">Empresa</a><a href="../../empresa/trajetoria-do-fundador.html">Trajetória do fundador</a><a href="../../contato/">Contato</a><a href="../../privacidade/">Privacidade</a></nav>
-<div class="rodape-col"><p class="t">Contato</p><a href="mailto:marcos@demelloeng.com.br">marcos@demelloeng.com.br</a><a href="tel:+5541985124056">(41) 98512-4056</a><a href="tel:+5544998202552">(44) 99820-2552</a><a href="https://wa.me/554498202552">WhatsApp</a><a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="rodape-col"><p class="t">Contato</p><a href="mailto:marcos@demelloeng.com.br">marcos@demelloeng.com.br</a><a href="tel:+5544998202552">(44) 99820-2552</a><a href="https://wa.me/554498202552">WhatsApp</a><a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a></div>
 <div class="rodape-col"><p class="t">Onde estamos</p><span>R. Pedro Ivo, 730, Centro</span><span>Curitiba/PR · CEP 80010-020</span><span>Atendimento em todo o Brasil</span></div>
 </div><div class="wrap rodape-barra"><p class="rodape-normas">Projetos conforme as normas técnicas da ABNT e do Corpo de Bombeiros do estado da obra. Cada projeto entregue com ART registrada no CREA.<br>NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650</p><p>© 2026 Marcos de Mello Silva Engenharia LTDA</p><p class="sa-badge-wrap" style="margin:14px 0 0"><a class="sa-badge" href="https://www.simpleanalytics.com?utm_source=demelloeng.com.br&amp;utm_content=badge" referrerpolicy="origin" target="_blank"><img src="/assets/images/simple-analytics-badge.svg" width="126" height="30" alt="Simple Analytics" loading="lazy"></a></p></div></footer>
 <script src="../../assets/js/nav.js" defer></script>

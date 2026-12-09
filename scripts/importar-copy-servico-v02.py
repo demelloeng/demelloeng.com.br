@@ -165,7 +165,7 @@ def main(slug, arquivo, nome_servico):
         'chamada': s['CHAMADA'],
         'introducao': [s['INTRODUCAO 1'], s['INTRODUCAO 2']],
         'cta': {'rotulo': s['CTA (rotulo)'], 'micro': s['CTA (micro, mantido)'], **({'href': '../../contato/'} if PERFIS.get(slug) == 'infra' else {})},   # infraestrutura: conversa, não estimativa
-        'jsonld_nomes': ({'Projeto de terraplenagem': nome_servico} if PERFIS.get(slug) == 'infra' else {}),
+        'jsonld_nomes': ({'Projeto de terraplanagem': nome_servico} if PERFIS.get(slug) == 'infra' else {}),
         'blocos_novos': {
             'para_quem': {'titulo': 'Para quem é', 'conteudo': [{'tipo': 'paragrafo', 'texto': t} for t in lead] + [{'tipo': 'lista', 'itens': itens}]},
             'muda': {'titulo': 'O que muda para você', 'conteudo': [{'tipo': 'beneficios', 'itens': muda}]},

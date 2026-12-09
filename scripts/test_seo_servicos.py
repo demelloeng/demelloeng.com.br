@@ -63,8 +63,11 @@ class SeoContracts(unittest.TestCase):
 
     def test_faq_schema_matches_public_questions_and_answers(self):
         sys.path.insert(0, str(ROOT / 'scripts'))
-        from seo_servicos import TITULOS_SEO
-        local_slugs = set(TITULOS_SEO)  # título local com Curitiba = área atendida local
+        from seo_servicos import AREA_LOCAL, TITULOS_SEO
+        local_slugs = set(AREA_LOCAL)  # área atendida local; o título local é outra lista
+        self.assertTrue(set(TITULOS_SEO) <= local_slugs)
+        self.assertIn('projeto-terraplanagem', local_slugs)
+        self.assertNotIn('projeto-terraplanagem', TITULOS_SEO)
         count = 0
         for path in (ROOT / 'servicos').glob('*/index.html'):
             source = path.read_text(encoding='utf-8')

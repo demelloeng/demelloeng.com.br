@@ -14,7 +14,8 @@ Lógica principal: **situação do cliente → orientação → estimativa → p
 | Como será trabalhar com a DEMELLO? | `/metodologia/` — **Como trabalhamos** (URL antiga preservada) | Calcular minha estimativa | `/orcamento/` |
 | Já resolveram algo comparável? | `/experiencia-tecnica/` — **Experiência** | Calcular minha estimativa | `/orcamento/` |
 | Apoio técnico por hora | link secundário na home e em Outros serviços | — | `/orcamento/?situacao=support` |
-| Falar direto | `/contato/` + faixa superior (desktop) / menu (móvel) | WhatsApp | `https://wa.me/5541985124056` |
+| Falar direto | `/contato/` + faixa superior (desktop) / menu (móvel) | WhatsApp | `https://wa.me/554498202552` (o 44, telefone único da empresa) |
+| Marcos, direto | só em `/contato/`, uma vez, no grupo "Outros contatos" | WhatsApp | `https://wa.me/5541985124056` (o 41, pessoal de Marcos; fora do schema e das demais páginas, decisão 3 de 09/12/2026) |
 | Empresa / responsável técnico | `/empresa/` (fora da navegação principal; no rodapé e em *Como trabalhamos*) | — | — |
 
 Navegação principal: **Início · Construir ou ampliar · Outros serviços · Experiência · Como trabalhamos · Calcular estimativa** (CTA persistente). *Contato* e *WhatsApp* ficam na faixa superior e, no móvel, dentro do menu. Nenhuma URL antiga foi removida ou redirecionada.

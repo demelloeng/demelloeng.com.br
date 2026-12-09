@@ -2,9 +2,15 @@
 last_mapped: 2026-12-04T01:59:56Z
 total_files: 570
 total_tokens: 568758
-commit: c4cacc5
-branch: claude/funil-estimativa-maquete-f54ca5
+commit: d5d1847
+branch: claude/reputacao-r09-entidade
 ---
+
+> **Atualização de 09/12/2026 — entidade R09: telefone, título da terraplanagem e schema do Portfólio.** Nota dirigida; o Cartographer não foi executado (a âncora passa à base `d5d1847`).
+> - **Telefone (decisão 3 de Marcos):** o 44 99820-2552 é o telefone único da empresa. O `telephone` da `ProfessionalService` na Home passa a `+55-44-99820-2552`. O `tel:` do 41 sai do rodapé V02 (constante `RODAPE` de `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py` e `gerar-construir-ou-ampliar-v02.py`, que as institucionais herdam, mais `footer.template.html` do catálogo) e, à mão, da Home e da Trajetória. As duas `cta_band` da Home e o "Prefere conversar?" de Avaliar, Metodologia e Portfólio apontam para `wa.me/554498202552`. Em Metodologia e Portfólio o destino é trocado no gerador (`DESTINOS`), sem reescrever a copy de SHA fixado. O 41 fica só em `/contato/`, uma vez, como "Marcos, direto", com o link de WhatsApp dele: copy nova `COPY_CONTATO_V04_20261209.md`, campos `ROTULO CONTATO DIRETO` e `CONTATO DIRETO` no lugar do telefone adicional. O gerador confere uma ocorrência no texto e uma no link, sem `tel:` e sem JSON-LD. O teste `Telefone 41` de `commercial_site.test.mjs` varre os arquivos de texto da allowlist e reprova o 41 em qualquer JSON-LD e fora de `/contato/`.
+> - **Título da terraplanagem (decisão 2a):** `seo_servicos.py` separa `TITULOS_SEO` (título local com Curitiba) de `AREA_LOCAL` (área atendida Curitiba, Paraná e Brasil no Service). A terraplanagem sai do primeiro e fica no segundo. O título "Projeto de terraplanagem para todo o Brasil | DEMELLO" vem da copy nova `COPY_INFRAESTRUTURA_V03_20261209.md`, reimportada. O importador grava agora a chave `jsonld_nomes` com a grafia certa, o que reproduz o `.copy.json` que estava no ar.
+> - **Portfólio (decisão 4b):** `gerar-experiencia-v02.py` acrescenta ao JSON-LD um `CollectionPage` com `ItemList` dos 11 casos das fichas (blocos 03 e 04 da fonte consolidada). Cada caso é um `CreativeWork` com nome, local (`spatialCoverage`), texto da ficha e disciplinas (`about`), e `creator` = a Person da Trajetória (`#marcos-de-mello-silva`). Nenhum nó leva `#organization`, e as demonstrações BIM ficam fora. O link da demonstração de terraplanagem passa ao slug atual; a ponte do slug antigo continua. `validar-jsonld.py` aceita os tipos novos. Testes: `test_experiencia.py`.
+> - **Não entrou:** o `sameAs` da Home com Facebook e Perfil do Google (item 4 do pacote, parado: o nó `#organization` só existe no `index.html` escrito à mão, e o pacote pede a mudança pelo gerador). A armadilha 8 continua valendo.
 
 > **Atualização de 09/12/2026 — funil da estimativa: paredes pintadas com Arquitetura.** Nota dirigida. Em `maquete5_building.mjs`, as paredes externas, a platibanda, a casa de máquinas, o guarda-corpo de alvenaria e a parede da garagem usam `parede` (branco) sem Arquitetura e um par de materiais `tinta_*` com Arquitetura: corpo e destaque definidos na tabela `PAINT` por tipologia (`PREDIO`, `COMERCIAL`, `INDUSTRIAL`) e, na casa, por padrão (`eco`, `medio`, `alto`, `casa`). O destaque entra pela função `band()`: coluna da porta (casa e prédio), platibanda (loja) e barrado no térreo (galpão). Essas peças são marcadas `keep`: são as mesmas nos dois estados e só trocam de cor. Faixas de vaga e moldura do pórtico continuam `parede`. Em `maquete5_scene.mjs`, os oito `tinta_*` entram em `MAT` e em `MERGED` (cor por peça, sem grupo de desenho novo); a troca de cor de parede usa a passada de rolo (`PAINT_S`, `PAINT_WAVE`, `state.wave`, `p.tintDelay`) e espera o fim da revelação (`state.paintWait`, solto no temporizador da revelação, não por contagem de quadros). `maquete5_transicao.mjs` ganha as funções puras `waveProgress` e `paintDelay`. Testes: `maquete5_building.test.mjs` (Pintura) e `maquete5_transicao.test.mjs` (pintura sem remontar; passada de rolo). Motor de preço e payload não mudam.
 
@@ -285,7 +291,7 @@ Cada mudança de texto, mesmo de uma frase, gera `V<NN+1>` novo. Cada serviço t
 
 | Arquivo | Papel |
 |---|---|
-| `docs/arquivo/contato-v02-20261103/COPY_CONTATO_V03_20261103.md` | Copy vigente (IT032 + ajuste dos canais da IT039: telefone principal uma vez com WhatsApp e Ligar, outros contatos, Instagram, Facebook e LinkedIn). Um campo por linha. A `COPY_CONTATO_V02_20261103.md` fica preservada. |
+| `docs/arquivo/contato-v02-20261103/COPY_CONTATO_V04_20261209.md` | Copy vigente (09/12/2026): telefone principal da empresa (44) uma vez com WhatsApp e Ligar; em outros contatos, "Marcos, direto" (41, só WhatsApp) e e-mail; Instagram, Facebook e LinkedIn. Um campo por linha. As copies V02 e V03 ficam preservadas. |
 | `scripts/gerar-contato-v02.py` | Só biblioteca padrão; recusa campo a mais ou a menos; confere que cada valor da copy aparece no HTML; grava o SHA-256 da copy num comentário do `<head>`; saída com fim de linha LF, idêntica em duas gerações. Cabeçalho, menu, JSON-LD e rodapé V02 são constantes do gerador, assim como os cinco ícones (SVG inline de autoria própria, sem arquivo, CDN nem licença de terceiros). |
 | `assets/css/contato-v02.css` | CSS pequeno, escopo `.contato-v02`; o resto vem de `servicos-v02.css` e `rodape-v02.css`. |
 
@@ -528,7 +534,7 @@ O `www` já foi trocado e validado em produção. Este registro reúne o destino
 12. **`.gitignore` mínimo** (só `orcamento-src/node_modules/`).
 13. **Dois conjuntos de menu nos testes:** `hotfix` (4 páginas) e `commercial_site` (8 páginas). Mudar o menu exige alterar os dois.
 14. **Os testes de incêndio e GLP exigem o texto antigo,** inclusive a ressalva do CNPJ no GLP (seção 8). Trocar o texto dessas páginas obriga a alterar `commercial_site` e `site_ux` na mesma entrega.
-15. **Terraplanagem** (grafia certa) convive com "terraplenagem" em slug, sitemap, testes e em texto visível de `experiencia-tecnica` (3 vezes) e `compatibilizacao-bim` (1 vez).
+15. **Terraplanagem** (grafia certa). Em texto visível e em `href`, "terraplenagem" só resta na ponte do slug antigo (`servicos/projeto-terraplenagem/`, que redireciona); em 09/12/2026 o último link visível (Portfólio) passou ao slug atual. Como identificador de código a grafia antiga continua: valores gravados e códigos da calculadora (`TERRAPLENAGEM`, armadilha 26), chaves de medição e de deep link, e fontes arquivadas.
 16. **O `pages.yml` só roda na `main`; desde 17/11 o `pr-gate.yml` roda no PR.** valide num clone sem conversão de fim de linha (o CI é Linux; um teste de rodapé já passou no Windows e reprovou no CI).
 17. **`.mcp.json` fixa `@playwright/mcp@latest`** (sem versão) e nunca foi testado.
 18. **WebGL indisponível** deixa a maquete parada em "Carregando..." (seção 4) nas maquetes antigas; na V03 a caixa mostra a capa com o aviso e o cartão do mezanino dá lugar ao texto do mezanino, fechado.
