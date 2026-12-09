@@ -2,9 +2,11 @@
 last_mapped: 2026-12-04T01:59:56Z
 total_files: 570
 total_tokens: 568758
-commit: 5f5757b
-branch: codex/mensuracao-fatia-curta-v01
+commit: c4cacc5
+branch: claude/funil-estimativa-maquete-f54ca5
 ---
+
+> **Atualização de 09/12/2026 — funil da estimativa: maquete no primeiro passo.** Nota dirigida; o Cartographer não foi executado (a âncora passa à base `c4cacc5`). Em `orcamento-src/src/GlobalApp.jsx` o painel lateral tem a mesma estrutura na entrada e nas perguntas: `LivePlan` recebe `always` (entrada e rotas de projeto), `demo` (só na entrada) e `focus` (opção apontada ou escolhida). `LivePlan.jsx` desenha o palco V05 mesmo sem serviço nem área; na entrada usa um sobrado de apresentação com quatro disciplinas e drenagem, sem dado junto do modelo e fora do payload. `Maquete5.jsx` ganha o giro contínuo até pausar (botão, arrasto ou setas; a escolha vale pela visita; movimento reduzido não gira), a apresentação em etapas (`tour`) e a vista por opção (`FOCUS_VIEW`). `maquete5_scene.mjs` ganha `setSpin`, `tourView` e o material `pluvial`. `maquete5_building.mjs` ganha a camada `drenagem` (calha, ralo, condutor vertical, caixa de areia, coletor) e o modo `foundationOnly`; `maquete5_input.mjs` tira esse escopo das opções marcadas (Drenagem e Hidrossanitário têm o mesmo código de preço; Fundações entra em Estrutural), sem tocar no motor nem no payload. No celular a maquete vem antes da pergunta. Testes: `p05_planta_orcamento`, `maquete5_building` e o headless novo `tests/visual/calculadora-maquete-entrada.spec.mjs` (fora do `pr-gate.yml`: rodar com `--workers=1`). Bundle recompilado e `RUNTIME_BUNDLE`/`RUNTIME_CSS` de `build_artifact.py` atualizados. A maquete da calculadora continua sem evento de medição.
 
 > **Atualização dirigida do Cartographer em 03/12/2026 · mensuração do site V01.** A âncora registra o código desta atualização, comparado à base `5254ea5`. O inventário e as contagens do mapa completo continuam sendo os da leitura ancorada em `3e6d5b0`.
 >

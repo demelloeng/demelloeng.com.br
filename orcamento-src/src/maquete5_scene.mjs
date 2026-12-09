@@ -25,7 +25,7 @@ const VIEW_CAM = {
   planta: { az: 0, el: 89.6, fov: 7, k: 1, ghost: false, cut: 'h' },
 };
 export const LAYER_COLOR = {
-  arquitetura: '#f4f2ee', estrutura: '#9aa7b4', hidrossanitario: '#35a8e8', eletrica: '#f2b134', incendio: '#e5484a', gas: '#a78bfa', terreno: '#59c08a',
+  arquitetura: '#f4f2ee', estrutura: '#9aa7b4', hidrossanitario: '#35a8e8', eletrica: '#f2b134', incendio: '#e5484a', gas: '#a78bfa', terreno: '#59c08a', drenagem: '#2dd4bf',
 };
 // Materiais foscos de caixa que só diferem na cor: viram UM grupo por camada, com a cor por peça (instanceColor).
 // Menos grupos = menos chamadas de desenho em todas as passadas (cena, sombra e oclusão).
@@ -51,6 +51,7 @@ export const MAT = {
   vidro: { color: 0x35506c, roughness: 0.12, metalness: 0.2, opacity: 0.62, glass: true },
   reservatorio: { color: 0x7fc4ee, roughness: 0.5, emissive: 0x7fc4ee, emissiveIntensity: 0.12 },
   af: { color: 0x35a8e8, roughness: 0.45, emissive: 0x35a8e8, emissiveIntensity: 0.3 },
+  pluvial: { color: 0x2dd4bf, roughness: 0.45, emissive: 0x2dd4bf, emissiveIntensity: 0.32 },
   es: { color: 0xa0714a, roughness: 0.6, emissive: 0xa0714a, emissiveIntensity: 0.18 },
   eletrica: { color: 0xf2b134, roughness: 0.5, emissive: 0xf2b134, emissiveIntensity: 0.35 },
   arvore: { color: 0xffffff, roughness: 0.95, vertexColors: true },   // R2 (B3): cor vem da geometria (tronco e copa)
@@ -233,7 +234,12 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     band: 0.2, visible: true, running: false, raf: 0, safety: 0, destroyed: false, dragging: false, moved: 0,
     picked: null, dirty: true, shadowDirty: true, ground: null,
     colorT: 1, tintDirty: false, leaveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
+    spin: false,
   };
+  // Giro de apresentação: contínuo até a pessoa pausar (botão, arrasto ou teclado), só na vista Conjunto.
+  const SPIN_DEG_S = 7;
+  const SPIN_VIEWS = ['conjunto', 'disciplinas', 'pavimentos'];   // corte e planta têm ângulo próprio: não giram
+  const spinning = () => state.spin && !reduced && SPIN_VIEWS.includes(state.view) && !state.dragging;
   const dummy = new THREE.Object3D();
   const qAxis = { y: new THREE.Quaternion(), x: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2), z: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2) };
   const tint = new THREE.Color();
@@ -684,6 +690,7 @@ uniform float uR;`)
       state.dirty = true;
       if (state.T >= state.TT) state.playing = false; else moving = true;
     }
+    if (spinning()) { const d = SPIN_DEG_S * dt; state.azT += d; state.az += d; moving = true; }
     return moving;
   }
   function snapAll() {
@@ -708,7 +715,7 @@ uniform float uR;`)
     if (state.destroyed || !state.visible) return;
     if (!state.running) { state.running = true; state.raf = requestAnimationFrame(frame); }
     clearTimeout(state.safety);
-    state.safety = setTimeout(() => { if (!state.destroyed && !state.dragging) { snapAll(); draw(); state.running = false; } }, 9000);
+    state.safety = setTimeout(() => { if (!state.destroyed && !state.dragging && !spinning()) { snapAll(); draw(); state.running = false; } }, 9000);
   }
 
   function controlsBand(h) {
@@ -886,6 +893,13 @@ uniform float uR;`)
       return out;
     },
     setVisible(v) { state.visible = v; if (v) kick(); },
+    setSpin(on) { state.spin = !!on; kick(); },
+    // Apresentação: troca de vista sem interromper o giro (mantém o azimute; só a elevação vai para a da vista).
+    tourView(view) {
+      if (!state.spec) return;
+      api.setView(view, true);
+      if (SPIN_VIEWS.includes(view)) { state.elT = VIEW_CAM[view].el; retarget(); kick(); }
+    },
     render: () => { snapAll(); draw(); },
     busy: () => state.running,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, parts: state.parts.length, buckets: state.buckets.length, ao: !!composer }),

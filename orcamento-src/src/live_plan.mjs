@@ -119,5 +119,10 @@ export function rowLabel(r) {
 // R05 — legenda: as camadas do painel e, quando a vista ativa (V05) desenha a Arquitetura, ela também. O fallback e a
 // miniatura não desenham Arquitetura, então lá ela não aparece (`drawn` = camadas da cena ativa, ou null).
 export function legendLayers(modelLayers, drawn) {
-  return Array.isArray(drawn) && drawn.includes('arquitetura') ? ['arquitetura', ...modelLayers] : [...modelLayers];
+  if (!Array.isArray(drawn)) return [...modelLayers];
+  // a legenda segue o que a cena desenha: Drenagem entra, e Hidrossanitário sai quando só a drenagem foi marcada
+  const base = modelLayers.filter((l) => l !== 'hidrossanitario' || drawn.includes('hidrossanitario') || !drawn.includes('drenagem'));
+  const i = base.indexOf('hidrossanitario');
+  if (drawn.includes('drenagem')) base.splice(i < 0 ? base.length : i + 1, 0, 'drenagem');
+  return drawn.includes('arquitetura') ? ['arquitetura', ...base] : base;
 }

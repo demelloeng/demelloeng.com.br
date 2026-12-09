@@ -59,7 +59,16 @@ export function maquetteFacts(answers) {
   } else if (has('area_atendida')) {
     area = { kind: 'served', source: 'declarada', value: pi.area_atendida };
   }
-  return { pi, floors, standard, area };
+  // Escopo marcado dentro de um mesmo serviço de preço (a maquete distingue; o motor não): Drenagem e Hidrossanitário
+  // são o mesmo código HIDROSSANITARIO, e Fundações entra em ESTRUTURAL. Só vale na rota em que a pergunta existe.
+  const picked = (a.route === 'build' || a.route === 'known') && Array.isArray(a.services)
+    ? [...a.services, ...(a.services.includes('Não sei quais preciso') && Array.isArray(a.confirmedSuggestions) ? a.confirmedSuggestions : [])] : [];
+  const scope = {
+    drainage: picked.includes('Drenagem'),
+    hydro: picked.includes('Hidrossanitário'),
+    foundationOnly: picked.includes('Fundações') && !picked.includes('Estrutural'),
+  };
+  return { pi, floors, standard, area, scope };
 }
 
 export function maquete5Input(answers) {
@@ -74,6 +83,9 @@ export function maquete5Input(answers) {
     typology: pi.typology ?? null,
     standard: f.standard,
     services: Array.isArray(pi.services) ? pi.services : [],
+    drainage: f.scope.drainage,
+    hydro: f.scope.hydro,
+    foundationOnly: f.scope.foundationOnly,
   };
 }
 

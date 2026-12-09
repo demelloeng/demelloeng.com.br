@@ -166,3 +166,35 @@ test('recuo (B4): no sobrado de padrao Alto o terreo recua do lado da piscina; l
     assert.equal(mk({ areaTotal: 320, floors: 2, typology: 'CASA', standard: 'Alto', services: [], ...o }).g.dims.recess, 0, JSON.stringify(o));
   }
 });
+
+// Funil: clique que marca escopo dentro do mesmo serviço de preço também muda a maquete.
+test('Drenagem desenha calha, condutores e caixas de areia, separada do Hidrossanitário', async () => {
+  const { buildingSpec: bs, generate: gen, LAYER_LABEL: LL } = await import('../src/maquete5_building.mjs');
+  const { maquete5Input: mi } = await import('../src/maquete5_input.mjs');
+  assert.equal(LL.drenagem, 'Drenagem');
+  for (const input of [{ floors: 2 }, { floors: 2, standard: 'Alto' }, { floors: 1, standard: 'Alto' }, { floors: 4, typology: 'COMERCIAL' }]) {
+    const so = bs({ ...input, services: ['HIDROSSANITARIO'], drainage: true, hydro: false });
+    assert.deepEqual(so.layers, ['drenagem']);
+    const names = new Set(gen(so).parts.filter((p) => p.layer === 'drenagem').map((p) => p.name));
+    for (const n of ['Condutor vertical', 'Caixa de areia', 'Coletor pluvial']) assert.ok(names.has(n), `${n} em ${JSON.stringify(input)}`);
+    assert.ok(names.has('Calha') || names.has('Calha de platibanda'), 'tem calha');
+    assert.ok(!gen(so).parts.some((p) => p.layer === 'hidrossanitario'), 'só drenagem: sem água, esgoto nem piscina');
+    const both = bs({ ...input, services: ['HIDROSSANITARIO'], drainage: true, hydro: true });
+    assert.deepEqual(both.layers, ['hidrossanitario', 'drenagem']);
+  }
+  // sem a marcação, nada muda no que já existia
+  assert.deepEqual(bs({ floors: 2, services: ['HIDROSSANITARIO'] }).layers, ['hidrossanitario']);
+  const a = { route: 'known', services: ['Drenagem'], S2: 'Casa / sobrado' };
+  assert.equal(mi(a).drainage, true); assert.equal(mi(a).hydro, false);
+  assert.equal(mi({ route: 'known', services: ['Hidrossanitário'] }).drainage, false);
+});
+
+test('Fundações sem Estrutural desenha só a fundação', async () => {
+  const { buildingSpec: bs, generate: gen } = await import('../src/maquete5_building.mjs');
+  const { maquete5Input: mi } = await import('../src/maquete5_input.mjs');
+  const names = (inp) => new Set(gen(bs(inp)).parts.filter((p) => p.layer === 'estrutura').map((p) => p.name));
+  assert.deepEqual([...names({ floors: 2, services: ['ESTRUTURAL'], foundationOnly: true })].sort(), ['Arranque do pilar', 'Sapata', 'Viga baldrame']);
+  assert.ok(names({ floors: 2, services: ['ESTRUTURAL'] }).has('Pilar'));
+  assert.equal(mi({ route: 'known', services: ['Fundações'] }).foundationOnly, true);
+  assert.equal(mi({ route: 'known', services: ['Fundações', 'Estrutural'] }).foundationOnly, false);
+});

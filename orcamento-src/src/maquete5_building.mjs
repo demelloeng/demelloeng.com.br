@@ -18,10 +18,10 @@ export const RATIO = 1.5;       // largura : profundidade (ilustrativo)
 const SPAN = 4.5;               // vão de desenho entre eixos (ilustrativo)
 const MAX_BAYS = 8;
 
-export const LAYERS = ['volume', 'arquitetura', 'estrutura', 'hidrossanitario', 'eletrica', 'incendio', 'gas'];
+export const LAYERS = ['volume', 'arquitetura', 'estrutura', 'hidrossanitario', 'drenagem', 'eletrica', 'incendio', 'gas'];
 export const LAYER_LABEL = {
   volume: 'Edificação', arquitetura: 'Arquitetura', estrutura: 'Estrutura', hidrossanitario: 'Hidrossanitário',
-  eletrica: 'Elétrica', incendio: 'Incêndio', gas: 'Gás', terreno: 'Terraplanagem',
+  eletrica: 'Elétrica', incendio: 'Incêndio', gas: 'Gás', terreno: 'Terraplanagem', drenagem: 'Drenagem',
 };
 export const SERVICE_LAYER = {
   ARQUITETURA: 'arquitetura', ESTRUTURAL: 'estrutura', HIDROSSANITARIO: 'hidrossanitario', ELETRICA: 'eletrica',
@@ -48,7 +48,13 @@ export function buildingSpec(input = {}) {
   const areaTotal = num(input.areaTotal);
   const projIn = num(input.areaProj);
   const areaProj = projIn ?? (areaTotal ? areaTotal / (floorsIn ?? floors) : null);
-  const layers = [...new Set((input.services ?? []).map((s) => SERVICE_LAYER[s]).filter(Boolean))];
+  let layers = [...new Set((input.services ?? []).map((s) => SERVICE_LAYER[s]).filter(Boolean))];
+  // Escopo dentro do serviço (o preço não muda; a maquete mostra o que a pessoa marcou): Drenagem é desenhada à parte do
+  // Hidrossanitário (calhas, condutores, caixas de areia), e "Fundações" sem "Estrutural" desenha só a fundação.
+  const drainage = input.drainage === true;
+  if (drainage && input.hydro === false) layers = layers.filter((l) => l !== 'hidrossanitario');
+  if (drainage) layers.push('drenagem');
+  const foundationOnly = input.foundationOnly === true && layers.includes('estrutura');
   const terrain = layers.includes('terreno');
   const hasBuilding = areaProj !== null || layers.some((l) => l !== 'terreno') || !terrain;
   // Dimensões-base. Arredonda para o desenho só quando o arredondamento não zera a medida (áreas mínimas); se a projeção
@@ -76,6 +82,7 @@ export function buildingSpec(input = {}) {
     tier: (input.typology ?? 'CASA') !== 'CASA' ? null : HIGH_STANDARD.includes(input.standard) ? 'alto' : MID_STANDARD.includes(input.standard) ? 'medio' : LOW_STANDARD.includes(input.standard) ? 'eco' : null,
     modern: (input.typology ?? 'CASA') === 'CASA' && HIGH_STANDARD.includes(input.standard),
     layers: layers.filter((l) => l !== 'terreno'),
+    foundationOnly,
     terrain, hasBuilding,
     pitched: (input.typology ?? 'CASA') === 'CASA' && floors <= 3 && !HIGH_STANDARD.includes(input.standard),
   };
@@ -130,7 +137,7 @@ export function generate(spec) {
   const oLaje = (f) => 9 + 3 * f;          // a laje do piso f fecha o pavimento f-1 (f=0: contrapiso, antes dos pilares)
   const oWall = (f) => 40 + f;
   const O_ROOF = 50;
-  const O_INST = { hidrossanitario: 55, eletrica: 57, incendio: 59, gas: 61 };
+  const O_INST = { hidrossanitario: 55, drenagem: 56, eletrica: 57, incendio: 59, gas: 61 };
 
   // ---- lajes (sempre: são o volume) ----
   for (let f = 0; f <= floors; f += 1) {
@@ -153,7 +160,7 @@ export function generate(spec) {
     }
     for (const z of zs) box('fundacao', 'estrutura', -1, 2, 'Viga baldrame', [0, -0.2, z], [w - PIL, 0.4, 0.2], 'drop');
     for (const x of xs) box('fundacao', 'estrutura', -1, 2, 'Viga baldrame', [x, -0.2, 0], [0.2, 0.4, d - PIL], 'drop');
-    for (let f = 0; f < floors; f += 1) {
+    for (let f = 0; f < (spec.foundationOnly ? 0 : floors); f += 1) {
       const y0 = BASE_Y + f * FH;
       const hP = FH - SLAB;
       xs.forEach((x, i) => zs.forEach((z, j) => box('concreto', 'estrutura', f, oPil(f) + (i + j) * 0.03, 'Pilar', [x, y0 + hP / 2, z], [PIL, hP, PIL])));
@@ -386,6 +393,46 @@ export function generate(spec) {
     cyl('es', L, -1, o + 1.2, 'Subcoletor', [wx + 0.35, -0.55, (wz + 0.35 + zOut) / 2], 0.09, zOut - wz - 0.35, 'z');
     cyl('es', L, -1, o + 1.1, 'Tubo de queda (esgoto)', [wx + 0.35, (BASE_Y - 0.55) / 2, wz + 0.35], 0.085, BASE_Y + 0.55);
     box('fundacao', L, -1, o + 1.3, 'Caixa de inspeção', [wx + 0.35, -0.45, zOut], [0.7, 0.7, 0.7]);
+  }
+
+  // ---- drenagem pluvial: calha, condutores verticais, caixas de areia e coletor até a frente do lote ----
+  if (lay.has('drenagem')) {
+    const L = 'drenagem';
+    const o = O_INST.drenagem;
+    const P = 'pluvial';
+    let yTop = top;
+    let drops = [];
+    if (spec.pitched) {
+      const ov = spec.tier === 'eco' ? 0.35 : 0.6;
+      const zc = d / 2 + ov + 0.08;
+      for (const s of [1, -1]) {
+        box(P, L, floors, o, 'Calha', [0, top + 0.02, s * zc], [w + 2 * ov, 0.14, 0.18], 'drop');
+        drops.push([-(w / 2 + ov - 0.12), s * zc], [w / 2 + ov - 0.12, s * zc]);
+      }
+    } else if (spec.modern && floors === 1) {
+      yTop = top + roofH;
+      const zb = 0.45 - (d + 1.9) / 2 + 0.14;
+      box(P, L, floors, o, 'Calha', [0, yTop + 0.06, zb], [w + 1.2, 0.12, 0.22], 'drop');
+      drops = [[-(w / 2 + 0.1), zb], [w / 2 + 0.1, zb]];
+    } else {
+      const zb = -d / 2 + WALL + 0.14;
+      box(P, L, floors, o, 'Calha de platibanda', [0, top + 0.07, zb], [w - 2 * WALL, 0.14, 0.24], 'drop');
+      for (const x of [-w / 4, w / 4]) cyl(P, L, floors, o + 0.1, 'Ralo da cobertura', [x, top + 0.04, d / 4], 0.16, 0.08, 'y', 'pop');
+      drops = [[-(w / 2 + 0.09), -d / 2 + 0.35], [w / 2 + 0.09, -d / 2 + 0.35]];
+    }
+    const zOut = d / 2 + 1.6;
+    const xOut = -(w / 2 + 0.9);
+    for (const [x, z] of drops) {
+      cyl(P, L, -1, o + 0.3, 'Condutor vertical', [x, (yTop - 0.5) / 2, z], 0.07, yTop + 0.5);
+      box('fundacao', L, -1, o + 0.6, 'Caixa de areia', [x, -0.4, z], [0.6, 0.6, 0.6]);
+      // cada caixa segue por baixo do piso até a frente do lote
+      const xr = x < 0 ? xOut : w / 2 + 0.9;
+      if (Math.abs(xr - x) > 0.3) cyl(P, L, -1, o + 0.8, 'Coletor pluvial', [(x + xr) / 2, -0.55, z], 0.07, Math.abs(xr - x), 'x');
+      cyl(P, L, -1, o + 0.9, 'Coletor pluvial', [xr, -0.55, (z + zOut) / 2], 0.08, zOut - z, 'z');
+    }
+    cyl(P, L, -1, o + 1.1, 'Coletor pluvial', [0, -0.55, zOut], 0.09, w + 1.8, 'x');
+    box('esquadria', L, -1, o + 1.2, 'Grelha de piso', [(xs[doorBay] + xs[doorBay + 1]) / 2, 0.03, d / 2 + 1.3], [Math.min(2.2, xs[doorBay + 1] - xs[doorBay]), 0.05, 0.22], 'drop');
+    box('fundacao', L, -1, o + 1.3, 'Caixa de ligação pluvial', [w / 2 + 0.9, -0.4, zOut], [0.7, 0.7, 0.7]);
   }
 
   // ---- elétrica ----

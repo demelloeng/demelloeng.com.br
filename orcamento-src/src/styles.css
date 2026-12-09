@@ -511,3 +511,38 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media print{
   .global-v1 .site-footer{height:auto}
 }
+
+/* ---- Funil: a maquete aparece no primeiro passo (mesmo palco V05 das etapas seguintes) ---- */
+.v5-zoom .v5-spin{font-size:11px;letter-spacing:1px}
+.v5-scale[hidden]{display:none}
+.is-entry .case-body{display:block;max-height:none;margin-top:0}
+.is-entry .entry-summary-intro{margin:14px 0 18px}
+.is-entry .entry-promise{padding-top:20px;margin-top:8px}
+.is-entry .entry-promise p{margin-top:8px}
+@media(min-width:901px){
+ .is-entry .case-panel{padding-top:44px}
+ .is-entry .case-body{display:flex}
+ /* no início a maquete é o centro do painel: palco alto, sem a régua de montagem (a apresentação já monta sozinha) */
+ .is-entry .lp-figure .mq-stage.mq-v5{height:clamp(250px,calc(100svh - 610px),520px)}
+ .is-entry .v5-build{display:none}
+}
+@media(max-width:900px){
+ /* celular: a maquete vem antes da pergunta, baixa, sem os controles de estudo; a pergunta continua na primeira tela */
+ .is-entry .case-panel{order:-1;position:relative;padding:12px 24px 10px;border-top:0;border-bottom:1px solid var(--line)}
+ .is-entry .case-panel .dm-fab--docked{position:absolute;right:24px;top:auto;bottom:10px;margin:0}
+ .is-entry .lp-notice{display:none}
+ .is-entry .case-heading,.is-entry .entry-summary-intro,.is-entry .entry-promise>svg,.is-entry .entry-promise p{display:none}
+ .is-entry .live-plan{margin-bottom:8px}
+ .is-entry .lp-figure .mq-stage.mq-v5{height:clamp(170px,25svh,230px)}
+ .is-entry .mq-v5 .mq-tabs,.is-entry .v5-build,.is-entry .v5-note{display:none}
+ .is-entry .lp-figure figcaption{font-size:12px;margin-top:6px}
+ .is-entry .entry-promise{padding:2px 64px 0 0;margin-top:0;border-top:0}
+ .is-entry .entry-promise strong{font-size:14px;line-height:1.35}.is-entry .entry-promise br{display:none}
+ .is-entry .question-panel{padding-top:24px}
+}
+/* apresentação do primeiro passo: nome da etapa sobre o palco; sem a barra de ferramentas enquanto ela roda */
+.v5-tourtag{margin:0;display:inline-flex;align-items:center;gap:8px;color:#fff;font:700 15px/1 var(--font);letter-spacing:.2px;background:rgba(20,27,34,.72);border:1px solid #3b5875;border-radius:999px;padding:8px 14px}
+.v5-tourtag i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mq-v5.is-touring .v5-tool{display:none}
+.is-entry .lp-legend{margin-top:10px}
+@media(max-width:900px){.is-entry .lp-legend,.is-entry .v5-tool{display:none}.v5-tourtag{font-size:13px;padding:7px 12px}}
