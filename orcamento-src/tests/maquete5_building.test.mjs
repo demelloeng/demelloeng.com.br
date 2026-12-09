@@ -198,3 +198,25 @@ test('Fundações sem Estrutural desenha só a fundação', async () => {
   assert.equal(mi({ route: 'known', services: ['Fundações'] }).foundationOnly, true);
   assert.equal(mi({ route: 'known', services: ['Fundações', 'Estrutural'] }).foundationOnly, false);
 });
+
+test('Tipo de obra, compatibilização e cronograma mudam a maquete sem tocar no preço', async () => {
+  const { buildingSpec: bs, generate: gen } = await import('../src/maquete5_building.mjs');
+  const { maquete5Input: mi } = await import('../src/maquete5_input.mjs');
+  const names = (inp, layer) => new Set(gen(bs(inp)).parts.filter((p) => p.layer === layer).map((p) => p.name));
+  assert.ok(names({ floors: 2, work: 'extend', extendRatio: 0.3 }, 'ampliacao').has('Parede nova'));
+  assert.ok(names({ floors: 1, work: 'reform' }, 'reforma').has('Ambiente em reforma'));
+  assert.equal(bs({ floors: 1, work: 'reform' }).xray, true);
+  assert.equal(bs({ floors: 2, work: 'new' }).layers.length, 0);
+  const compat = bs({ floors: 3, services: ['COMPATIBILIZACAO'] });
+  assert.equal(gen(compat).parts.filter((p) => p.layer === 'compatibilizacao').length, 9);
+  assert.equal(compat.xray, true);
+  assert.equal(bs({ services: ['ORCAMENTO'] }).schedule, true);
+  assert.equal(bs({ services: ['ESTRUTURAL'] }).schedule, false);
+  // sem as marcações, a especificação antiga não ganha camada nova
+  assert.deepEqual(bs({ floors: 2, services: ['ESTRUTURAL', 'ELETRICA'] }).layers, ['estrutura', 'eletrica']);
+  // a entrada vem da jornada ativa: CA1 só vale na rota Construir
+  assert.equal(mi({ route: 'build', CA1: 'Ampliar um imóvel existente' }).work, 'extend');
+  assert.equal(mi({ route: 'build', CA1: 'Reformar sem aumentar a área' }).work, 'reform');
+  assert.equal(mi({ route: 'build', CA1: 'Construir do zero' }).work, 'new');
+  assert.equal(mi({ route: 'known', CA1: 'Ampliar um imóvel existente', services: ['Estrutural'] }).work, null);
+});

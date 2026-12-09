@@ -25,7 +25,7 @@ const VIEW_CAM = {
   planta: { az: 0, el: 89.6, fov: 7, k: 1, ghost: false, cut: 'h' },
 };
 export const LAYER_COLOR = {
-  arquitetura: '#f4f2ee', estrutura: '#9aa7b4', hidrossanitario: '#35a8e8', eletrica: '#f2b134', incendio: '#e5484a', gas: '#a78bfa', terreno: '#59c08a', drenagem: '#2dd4bf',
+  arquitetura: '#f4f2ee', estrutura: '#9aa7b4', hidrossanitario: '#35a8e8', eletrica: '#f2b134', incendio: '#e5484a', gas: '#a78bfa', terreno: '#59c08a', drenagem: '#2dd4bf', ampliacao: '#ffb454', reforma: '#ffb454', compatibilizacao: '#ff4d8d',
 };
 // Materiais foscos de caixa que só diferem na cor: viram UM grupo por camada, com a cor por peça (instanceColor).
 // Menos grupos = menos chamadas de desenho em todas as passadas (cena, sombra e oclusão).
@@ -52,6 +52,8 @@ export const MAT = {
   reservatorio: { color: 0x7fc4ee, roughness: 0.5, emissive: 0x7fc4ee, emissiveIntensity: 0.12 },
   af: { color: 0x35a8e8, roughness: 0.45, emissive: 0x35a8e8, emissiveIntensity: 0.3 },
   pluvial: { color: 0x2dd4bf, roughness: 0.45, emissive: 0x2dd4bf, emissiveIntensity: 0.32 },
+  novo: { color: 0xffb454, roughness: 0.7, emissive: 0xffb454, emissiveIntensity: 0.22 },
+  conflito: { color: 0xff4d8d, roughness: 0.4, emissive: 0xff4d8d, emissiveIntensity: 0.75 },
   es: { color: 0xa0714a, roughness: 0.6, emissive: 0xa0714a, emissiveIntensity: 0.18 },
   eletrica: { color: 0xf2b134, roughness: 0.5, emissive: 0xf2b134, emissiveIntensity: 0.35 },
   arvore: { color: 0xffffff, roughness: 0.95, vertexColors: true },   // R2 (B3): cor vem da geometria (tronco e copa)
@@ -748,6 +750,7 @@ uniform float uR;`)
         else if (state.isolate && state.isolate !== l) a = 0.07;
       }
       if (!cfg.ghost && state.revealOn && l === 'volume') a = REVEAL_ALPHA;   // R2: revelar ao marcar
+      if (!cfg.ghost && state.spec?.xray && (l === 'volume' || l === 'arquitetura')) a = Math.min(a, 0.3);   // reforma e compatibilização: ver por dentro
       state.alphaT.set(l, a);
     }
   }

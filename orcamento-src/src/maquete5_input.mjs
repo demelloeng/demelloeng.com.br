@@ -68,6 +68,11 @@ export function maquetteFacts(answers) {
     hydro: picked.includes('Hidrossanitário'),
     foundationOnly: picked.includes('Fundações') && !picked.includes('Estrutural'),
   };
+  // Tipo de obra (CA1, só na rota Construir): muda o que a maquete mostra, nunca o preço.
+  const ca1 = a.route === 'build' && active.has('CA1') ? raw(a.CA1) : null;
+  scope.work = ca1 === 'Construir do zero' ? 'new' : ca1 === 'Ampliar um imóvel existente' ? 'extend' : ca1 === 'Reformar sem aumentar a área' ? 'reform' : null;
+  const nNew = num(pi.area_new); const nTot = num(pi.area_total);
+  scope.extendRatio = scope.work === 'extend' && nNew && nTot && nNew < nTot ? nNew / nTot : null;
   return { pi, floors, standard, area, scope };
 }
 
@@ -86,6 +91,8 @@ export function maquete5Input(answers) {
     drainage: f.scope.drainage,
     hydro: f.scope.hydro,
     foundationOnly: f.scope.foundationOnly,
+    work: f.scope.work,
+    extendRatio: f.scope.extendRatio,
   };
 }
 

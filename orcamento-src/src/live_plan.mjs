@@ -124,5 +124,6 @@ export function legendLayers(modelLayers, drawn) {
   const base = modelLayers.filter((l) => l !== 'hidrossanitario' || drawn.includes('hidrossanitario') || !drawn.includes('drenagem'));
   const i = base.indexOf('hidrossanitario');
   if (drawn.includes('drenagem')) base.splice(i < 0 ? base.length : i + 1, 0, 'drenagem');
+  for (const l of ['ampliacao', 'reforma', 'compatibilizacao']) if (drawn.includes(l)) base.push(l);   // o que o clique acrescentou
   return drawn.includes('arquitetura') ? ['arquitetura', ...base] : base;
 }

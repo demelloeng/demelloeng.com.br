@@ -9,7 +9,7 @@ import {Stage5} from './Maquete5.jsx';
 
 // Maquete V05: liga por padrão no painel aberto. '?maquete=atual' volta para a maquete anterior sem recompilar.
 const ARQ_SWATCH='#f4f2ee';
-const SWATCH5={drenagem:'#2dd4bf'};   // camadas que só a V05 desenha   // R05: mesma cor da camada de Arquitetura na V05
+const SWATCH5={drenagem:'#2dd4bf',ampliacao:'#ffb454',reforma:'#ffb454',compatibilizacao:'#ff4d8d'};   // camadas que só a V05 desenha   // R05: mesma cor da camada de Arquitetura na V05
 const FORCE_OLD=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('maquete')==='atual';
 
 // Maquete que se forma enquanto a pessoa responde + estimativa. Só lê o modelo (dados reais do motor); não calcula preço.
@@ -118,7 +118,7 @@ function LivePlanInner({answers,expanded,always,demo,focus}){
     <Stage5 spec={spec0} mobile={mobile} reduced={reduced()} label={describe5(spec0)} facts={null} onFail={()=>setV5Failed(true)} tour={!!demo} focus={demo?focus:null}/>
     <figcaption><span className="lp-tag">{ILLUSTRATIVE_LABEL}</span> <span className="lp-notice">{ILLUSTRATIVE_NOTICE}</span></figcaption>
    </figure>
-   {demo&&<ul className="lp-legend" aria-label="Disciplinas da maquete">{['arquitetura',...spec0.layers.filter(l=>l!=='arquitetura')].map(l=><li key={l} className="lp-key"><span className="lp-swatch" style={{background:LAYER_COLOR[l]??SWATCH5[l]??ARQ_SWATCH}} aria-hidden="true"/>{LAYER_LABEL5[l]??LAYER_LABEL[l]}</li>)}</ul>}
+   {(demo||spec0.layers.length>0)&&<ul className="lp-legend" aria-label="Disciplinas da maquete">{(demo?['arquitetura',...spec0.layers.filter(l=>l!=='arquitetura')]:spec0.layers).map(l=><li key={l} className="lp-key"><span className="lp-swatch" style={{background:LAYER_COLOR[l]??SWATCH5[l]??ARQ_SWATCH}} aria-hidden="true"/>{LAYER_LABEL5[l]??LAYER_LABEL[l]}</li>)}</ul>}
   </section>;
  }
  const compact=mobile&&!expanded;

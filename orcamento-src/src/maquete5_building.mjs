@@ -18,14 +18,15 @@ export const RATIO = 1.5;       // largura : profundidade (ilustrativo)
 const SPAN = 4.5;               // vão de desenho entre eixos (ilustrativo)
 const MAX_BAYS = 8;
 
-export const LAYERS = ['volume', 'arquitetura', 'estrutura', 'hidrossanitario', 'drenagem', 'eletrica', 'incendio', 'gas'];
+export const LAYERS = ['volume', 'arquitetura', 'estrutura', 'hidrossanitario', 'drenagem', 'eletrica', 'incendio', 'gas', 'ampliacao', 'reforma', 'compatibilizacao'];
 export const LAYER_LABEL = {
   volume: 'Edificação', arquitetura: 'Arquitetura', estrutura: 'Estrutura', hidrossanitario: 'Hidrossanitário',
   eletrica: 'Elétrica', incendio: 'Incêndio', gas: 'Gás', terreno: 'Terraplanagem', drenagem: 'Drenagem',
+  ampliacao: 'Ampliação', reforma: 'Reforma', compatibilizacao: 'Interferências',
 };
 export const SERVICE_LAYER = {
   ARQUITETURA: 'arquitetura', ESTRUTURAL: 'estrutura', HIDROSSANITARIO: 'hidrossanitario', ELETRICA: 'eletrica',
-  INCENDIO: 'incendio', GAS_GLP: 'gas', TERRAPLENAGEM: 'terreno',
+  INCENDIO: 'incendio', GAS_GLP: 'gas', TERRAPLENAGEM: 'terreno', COMPATIBILIZACAO: 'compatibilizacao',
 };
 // Padrão que liga o estilo moderno: 'Alto' (pergunta CA6, rota Construir ou ampliar) e 'amplo' (programa de Arquitetura).
 export const HIGH_STANDARD = ['Alto', 'amplo'];
@@ -55,6 +56,11 @@ export function buildingSpec(input = {}) {
   if (drainage && input.hydro === false) layers = layers.filter((l) => l !== 'hidrossanitario');
   if (drainage) layers.push('drenagem');
   const foundationOnly = input.foundationOnly === true && layers.includes('estrutura');
+  // Tipo de obra (pergunta CA1): 'new' monta do zero, 'extend' acrescenta o volume novo ao lado, 'reform' destaca o interior.
+  const work = ['new', 'extend', 'reform'].includes(input.work) ? input.work : null;
+  if (work === 'extend') layers.push('ampliacao');
+  if (work === 'reform') layers.push('reforma');
+  const extendRatio = Number.isFinite(Number(input.extendRatio)) && Number(input.extendRatio) > 0 ? Math.min(0.9, Number(input.extendRatio)) : null;
   const terrain = layers.includes('terreno');
   const hasBuilding = areaProj !== null || layers.some((l) => l !== 'terreno') || !terrain;
   // Dimensões-base. Arredonda para o desenho só quando o arredondamento não zera a medida (áreas mínimas); se a projeção
@@ -82,7 +88,9 @@ export function buildingSpec(input = {}) {
     tier: (input.typology ?? 'CASA') !== 'CASA' ? null : HIGH_STANDARD.includes(input.standard) ? 'alto' : MID_STANDARD.includes(input.standard) ? 'medio' : LOW_STANDARD.includes(input.standard) ? 'eco' : null,
     modern: (input.typology ?? 'CASA') === 'CASA' && HIGH_STANDARD.includes(input.standard),
     layers: layers.filter((l) => l !== 'terreno'),
-    foundationOnly,
+    foundationOnly, work, extendRatio,
+    schedule: (input.services ?? []).includes('ORCAMENTO'),        // Orçamento e cronograma: a montagem vira linha do tempo
+    xray: work === 'reform' || layers.includes('compatibilizacao'),   // a casca fica translúcida para mostrar o que está dentro
     terrain, hasBuilding,
     pitched: (input.typology ?? 'CASA') === 'CASA' && floors <= 3 && !HIGH_STANDARD.includes(input.standard),
   };
@@ -353,7 +361,7 @@ export function generate(spec) {
   const flora = (spec.typology ?? 'CASA') === 'CASA' && !spec.terrain;
   if (flora) {
     const veg = (name, x, z, dm, h) => add({ shape: 'arvore', mat: 'arvore', layer: 'volume', floor: -1, order: O_ROOF + 0.6, anim: 'pop', name, p: [x, h / 2, z], s: [dm, h, dm] });
-    veg('Árvore', -w / 2 - 2.0, -d / 2 + 0.9, 2.4, 4.4);
+    if (spec.work !== 'extend') veg('Árvore', -w / 2 - 2.0, -d / 2 + 0.9, 2.4, 4.4);   // a ampliação ocupa esse lado
     veg('Árvore', -w / 2 + 1.4, -d / 2 - 2.0, 2.8, 5.0);
     veg('Árvore', Math.min(w / 2 - 1.5, 2.5), -d / 2 - 2.1, 2.2, 3.8);
     veg('Arbusto', w / 2 + 1.1, d / 2 + 1.0, 1.2, 1.0);
@@ -433,6 +441,50 @@ export function generate(spec) {
     cyl(P, L, -1, o + 1.1, 'Coletor pluvial', [0, -0.55, zOut], 0.09, w + 1.8, 'x');
     box('esquadria', L, -1, o + 1.2, 'Grelha de piso', [(xs[doorBay] + xs[doorBay + 1]) / 2, 0.03, d / 2 + 1.3], [Math.min(2.2, xs[doorBay + 1] - xs[doorBay]), 0.05, 0.22], 'drop');
     box('fundacao', L, -1, o + 1.3, 'Caixa de ligação pluvial', [w / 2 + 0.9, -0.4, zOut], [0.7, 0.7, 0.7]);
+  }
+
+  // ---- ampliação: volume novo de um pavimento, encostado na lateral esquerda (ilustrativo; a proporção segue as áreas) ----
+  if (lay.has('ampliacao')) {
+    const L = 'ampliacao';
+    const o = O_ROOF + 1;
+    const aw = r2(Math.max(2.6, Math.min(w * 0.7, w * (spec.extendRatio ?? 0.3) * 1.4)));
+    const ad = r2(Math.max(3, d * 0.72));
+    const x0 = -w / 2 - aw; const xc = x0 + aw / 2; const zc = -d / 2 + ad / 2;
+    const hA = FH - SLAB;
+    box('novo', L, 0, o, 'Piso novo', [xc, BASE_Y - SLAB / 2, zc], [aw, SLAB, ad], 'drop');
+    box('novo', L, 0, o + 0.3, 'Parede nova', [x0 + WALL / 2, BASE_Y + hA / 2, zc], [WALL, hA, ad]);
+    box('novo', L, 0, o + 0.3, 'Parede nova', [xc, BASE_Y + hA / 2, zc - ad / 2 + WALL / 2], [aw, hA, WALL]);
+    // frente com vão de janela: dois panos e a verga
+    const zf = zc + ad / 2 - WALL / 2; const vw = Math.min(1.6, aw - 1.2);
+    box('novo', L, 0, o + 0.4, 'Parede nova', [x0 + (aw - vw) / 4, BASE_Y + hA / 2, zf], [(aw - vw) / 2, hA, WALL]);
+    box('novo', L, 0, o + 0.4, 'Parede nova', [x0 + aw - (aw - vw) / 4, BASE_Y + hA / 2, zf], [(aw - vw) / 2, hA, WALL]);
+    box('novo', L, 0, o + 0.45, 'Parede nova', [xc, BASE_Y + 0.5, zf], [vw, 1.0, WALL]);
+    box('novo', L, 0, o + 0.45, 'Parede nova', [xc, BASE_Y + hA - 0.2, zf], [vw, 0.4, WALL]);
+    box('vidro', L, 0, o + 0.5, 'Janela nova', [xc, BASE_Y + 1.0 + (hA - 1.4) / 2, zf], [vw, hA - 1.4, 0.05], 'pop');
+    box('novo', L, 1, o + 0.7, 'Laje nova', [xc, BASE_Y + FH - SLAB / 2, zc], [aw + 0.3, SLAB, ad + 0.3], 'drop');
+  }
+
+  // ---- reforma: os ambientes que mudam ficam marcados por dentro (a casca fica translúcida na cena) ----
+  if (lay.has('reforma')) {
+    const L = 'reforma';
+    const o = O_ROOF + 1;
+    const x0 = xs[0] + PIL / 2; const x1 = xs[1] - PIL / 2;
+    const z0 = zs[0] + PIL / 2; const z1 = zs[1] - PIL / 2;
+    const hA = FH - SLAB;
+    box('novo', L, 0, o, 'Ambiente em reforma', [(x0 + x1) / 2, BASE_Y + 0.03, (z0 + z1) / 2], [x1 - x0, 0.06, z1 - z0], 'drop');
+    box('novo', L, 0, o + 0.3, 'Parede nova', [x1, BASE_Y + hA / 2, (z0 + z1) / 2], [0.12, hA, z1 - z0]);
+    box('novo', L, 0, o + 0.4, 'Parede nova', [(x0 + x1) / 2, BASE_Y + hA / 2, z1], [(x1 - x0) * 0.55, hA, 0.12]);
+  }
+
+  // ---- compatibilização: pontos em que uma instalação cruza a estrutura (ilustrativos) ----
+  if (lay.has('compatibilizacao')) {
+    const L = 'compatibilizacao';
+    const o = 63;
+    for (let f = 0; f < floors; f += 1) {
+      const yB = BASE_Y + f * FH + FH - SLAB - (BEAM_H - SLAB) / 2;
+      const pts = [[wx + 0.35, zs[0]], [xs[Math.min(1, nx)], 0], [xs[doorBay] + 0.5, zs[nz]]];
+      pts.forEach(([x, z], i) => box('conflito', L, f, o + f * 0.3 + i * 0.1, 'Interferência a resolver', [x, yB, z], [0.46, 0.46, 0.46], 'pop'));
+    }
   }
 
   // ---- elétrica ----
