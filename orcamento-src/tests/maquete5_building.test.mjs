@@ -288,3 +288,39 @@ test('Acabamentos: janelas por tipologia, galpão sempre vão livre e cobertura 
   assert.equal(bs({ services: ['ELETRICA'] }).roofFrame, false);
   assert.equal(bs({ floors: 2, standard: 'Alto', services: ['ESTRUTURAL'] }).roofFrame, false);
 });
+
+test('Pintura: a parede só ganha cor com Arquitetura, com corpo e destaque por tipologia e padrão', () => {
+  const bs = (o) => buildingSpec({ areaTotal: 300, floors: 2, ...o });
+  const walls = (o) => generate(bs(o)).parts.filter((p) => ['Parede', 'Platibanda', 'Casa de máquinas', 'Parede da garagem'].includes(p.name) || (p.name === 'Guarda-corpo' && p.mat !== 'vidro'));
+  const mats = (o) => [...new Set(walls(o).map((p) => p.mat))].sort();
+  const ARQ = { services: ['ARQUITETURA'] };
+  // sem Arquitetura a maquete continua branca, em qualquer tipologia e padrão
+  for (const o of [{}, { standard: 'Econômico' }, { standard: 'Médio' }, { standard: 'Alto' }, { typology: 'PREDIO' }, { typology: 'COMERCIAL' }, { typology: 'INDUSTRIAL' }]) {
+    assert.deepEqual(mats({ ...o, services: ['ESTRUTURAL', 'ELETRICA'] }), ['parede'], JSON.stringify(o));
+  }
+  // com Arquitetura: corpo + destaque
+  assert.deepEqual(mats({ ...ARQ }), ['tinta_areia', 'tinta_terracota']);
+  assert.deepEqual(mats({ ...ARQ, standard: 'Econômico' }), ['tinta_palha', 'tinta_terracota']);
+  assert.deepEqual(mats({ ...ARQ, standard: 'Médio' }), ['tinta_areia', 'tinta_salvia']);
+  assert.deepEqual(mats({ ...ARQ, standard: 'Alto' }), ['tinta_fendi'], 'padrão alto: o destaque já é a pedra e a madeira');
+  assert.deepEqual(mats({ ...ARQ, typology: 'PREDIO' }), ['tinta_azul', 'tinta_fendi']);
+  assert.deepEqual(mats({ ...ARQ, typology: 'COMERCIAL' }), ['tinta_azul', 'tinta_gelo']);
+  assert.deepEqual(mats({ ...ARQ, typology: 'INDUSTRIAL' }), ['tinta_gelo', 'tinta_petroleo']);
+  // onde o destaque entra
+  const acc = (o, mat) => walls({ ...ARQ, ...o }).filter((p) => p.mat === mat);
+  const casa = generate(bs(ARQ));
+  const xsDoor = casa.parts.find((p) => p.name === 'Porta').p[0];
+  assert.ok(acc({}, 'tinta_terracota').every((p) => p.name === 'Parede' && p.p[2] > 0 && Math.abs(p.p[0] - xsDoor) < bs(ARQ).w / 2), 'casa: só na fachada da frente, na coluna da porta');
+  assert.ok(acc({ typology: 'COMERCIAL' }, 'tinta_azul').every((p) => p.name === 'Platibanda'), 'loja: platibanda');
+  assert.ok(acc({ typology: 'INDUSTRIAL' }, 'tinta_petroleo').every((p) => p.name === 'Parede' && p.floor === 0), 'galpão: barrado no térreo');
+  assert.ok(acc({ typology: 'INDUSTRIAL' }, 'tinta_gelo').every((p) => p.floor >= 1));
+  // as mesmas peças nos dois estados: a pintura é troca de cor, não remontagem
+  for (const o of [{}, { standard: 'Alto' }, { typology: 'PREDIO' }, { typology: 'COMERCIAL' }, { typology: 'INDUSTRIAL' }]) {
+    const a = walls({ ...o, services: ['ESTRUTURAL'] }); const b = walls({ ...o, services: ['ESTRUTURAL', 'ARQUITETURA'] });
+    assert.equal(a.length, b.length, JSON.stringify(o));
+    assert.ok(a.every((p, i) => p.name === b[i].name && p.floor === b[i].floor && p.p.every((v, k) => v === b[i].p[k]) && p.s.every((v, k) => v === b[i].s[k])), JSON.stringify(o));
+  }
+  // faixas de vaga e moldura do pórtico continuam brancas
+  assert.ok(generate(bs({ ...ARQ, typology: 'COMERCIAL' })).parts.filter((p) => p.name === 'Vaga').every((p) => p.mat === 'parede'));
+  assert.ok(generate(bs({ ...ARQ, standard: 'Alto' })).parts.filter((p) => p.name === 'Pórtico').every((p) => p.mat === 'parede'));
+});

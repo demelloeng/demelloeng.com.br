@@ -40,3 +40,17 @@ export function transition(prev, parts, tintOf, { reduced = false } = {}) {
   const reveal = !!live && !reduced && parts.some((p) => p.layer !== 'volume' && !prevLayers.has(p.layer));
   return { leaving, reveal, recolor: parts.some((p) => p.fromHex != null) };
 }
+
+// Passada de rolo (pintura das paredes): as peças não trocam de cor todas ao mesmo tempo.
+// raw: avanço geral da troca (0 a 1). delay: posição da peça na passada (0 = primeira, 1 = última).
+// wave: quanto a passada dura em relação à troca de uma peça (0 = todas juntas).
+// Devolve o avanço da peça (0 a 1): em raw = 0 ninguém começou; em raw = 1 todas terminaram.
+const c01 = (v) => Math.max(0, Math.min(1, v));
+export function waveProgress(raw, delay = 0, wave = 0) {
+  const r = c01(raw);
+  return wave > 0 ? c01(r * (1 + wave) - c01(delay) * wave) : r;
+}
+// Posição da peça na passada: da esquerda (0) para a direita (1) da edificação. x é o centro da peça; width, a largura.
+export function paintDelay(x, width) {
+  return Number.isFinite(x) && width > 0 ? c01((x + width / 2) / width) : 0;
+}

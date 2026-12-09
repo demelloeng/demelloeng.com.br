@@ -189,13 +189,24 @@ export function generate(spec) {
   // ---- vedações externas com aberturas (volume) ----
   const hW = FH - SLAB;                                           // pé-direito de desenho
   const arq = lay.has('arquitetura');
-  const facade = (f, fixed, a0, a1, alongX, withOpening, door, big = false) => {
+  // Pintura: a cor só aparece com Arquitetura (sem ela, a maquete fica branca). O corpo e o destaque mudam com a tipologia
+  // e, na casa, com o padrão. As peças são as mesmas nos dois estados: a cena só troca a cor, em passada de rolo.
+  const PAINT = {
+    PREDIO: ['tinta_fendi', 'tinta_azul'], COMERCIAL: ['tinta_gelo', 'tinta_azul'], INDUSTRIAL: ['tinta_gelo', 'tinta_petroleo'],
+    eco: ['tinta_palha', 'tinta_terracota'], medio: ['tinta_areia', 'tinta_salvia'], alto: ['tinta_fendi', 'tinta_fendi'], casa: ['tinta_areia', 'tinta_terracota'],
+  };
+  const [wm, am] = arq ? PAINT[spec.kind !== 'CASA' ? spec.kind : spec.tier ?? 'casa'] : ['parede', 'parede'];
+  // onde entra o destaque: galpão, barrado no térreo; loja, na platibanda; casa e prédio, na coluna da porta
+  const band = (f, doorCol = false) => ((spec.kind === 'INDUSTRIAL' ? f === 0 : spec.kind === 'COMERCIAL' ? false : doorCol) ? am : wm);
+  const facade = (f, fixed, a0, a1, alongX, withOpening, door, big = false, pm = wm) => {
     const y0 = BASE_Y + f * FH;
     const len = a1 - a0;
     const mid = (a0 + a1) / 2;
-    const at = (a, y, sa, sy, mat = 'parede', name = 'Parede', th = WALL, layer = 'volume', order = oWall(f)) => (alongX
-      ? box(mat, layer, f, order, name, [a, y, fixed], [sa, sy, th])
-      : box(mat, layer, f, order, name, [fixed, y, a], [th, sy, sa]));
+    const at = (a, y, sa, sy, mat = pm, name = 'Parede', th = WALL, layer = 'volume', order = oWall(f)) => {
+      const o = alongX ? box(mat, layer, f, order, name, [a, y, fixed], [sa, sy, th]) : box(mat, layer, f, order, name, [fixed, y, a], [th, sy, sa]);
+      if (mat === pm) o.keep = true;                               // parede: a mesma peça com ou sem pintura
+      return o;
+    };
     if (!withOpening || len < 1.6) { at(mid, y0 + hW / 2, len, hW); return; }
     const curtain = big === 'curtain';
     const wide = big === 'wide';                                   // padrão médio: janela mais larga, peitoril normal
@@ -226,14 +237,15 @@ export function generate(spec) {
         : !spec.modern ? (spec.tier === 'medio' ? 'wide' : false) : (i === glazedBay && f < 2 ? 'curtain' : true);
       const dock = K === 'INDUSTRIAL' && f === 0 && !isDoor;       // galpão: o pano do térreo é cego e recebe o portão
       const a1 = f === 0 && recess && i === nx - 1 ? xs[nx] - recess : xs[i + 1];   // R2 (B4): último vão do térreo termina na varanda
-      facade(f, d / 2 - WALL / 2, xs[i], a1, true, open && !dock, f === 0 && isDoor, style);
+      const pb = band(f);                                          // fundos e laterais
+      facade(f, d / 2 - WALL / 2, xs[i], a1, true, open && !dock, f === 0 && isDoor, style, band(f, isDoor));
       const zb = -d / 2 + WALL / 2;
       if (K === 'PREDIO') {
         // fundos do prédio: no primeiro vão, a prumada de banheiros (janela alta); nos demais, duas janelas de dormitório
-        if (i === 0) facade(f, zb, xs[i], a1, true, true, false, 'high');
-        else { const m = (xs[i] + a1) / 2; facade(f, zb, xs[i], m, true, true, false); facade(f, zb, m, a1, true, true, false); }
-      } else if (K === 'COMERCIAL') facade(f, zb, xs[i], a1, true, true, f === 0 && i === 0, 'high');   // fundos da loja: porta de serviço e janelas de depósito
-      else facade(f, zb, xs[i], a1, true, !(K === 'INDUSTRIAL' && f === 0), false, K === 'CASA' ? spec.modern : 'wide');
+        if (i === 0) facade(f, zb, xs[i], a1, true, true, false, 'high', pb);
+        else { const m = (xs[i] + a1) / 2; facade(f, zb, xs[i], m, true, true, false, false, pb); facade(f, zb, m, a1, true, true, false, false, pb); }
+      } else if (K === 'COMERCIAL') facade(f, zb, xs[i], a1, true, true, f === 0 && i === 0, 'high', pb);   // fundos da loja: porta de serviço e janelas de depósito
+      else facade(f, zb, xs[i], a1, true, !(K === 'INDUSTRIAL' && f === 0), false, K === 'CASA' ? spec.modern : 'wide', pb);
     }
     for (let j = 0; j < nz; j += 1) {
       const KK = spec.kind;
@@ -242,11 +254,11 @@ export function generate(spec) {
       if (KK === 'PREDIO') {
         // laterais do prédio: duas janelas de dormitório por vão
         const m = (zs[j] + zs[j + 1]) / 2;
-        for (const fx of [-w / 2 + WALL / 2, w / 2 - WALL / 2]) { facade(f, fx, zs[j], m, false, true, false); facade(f, fx, m, zs[j + 1], false, true, false); }
+        for (const fx of [-w / 2 + WALL / 2, w / 2 - WALL / 2]) { facade(f, fx, zs[j], m, false, true, false, false, band(f)); facade(f, fx, m, zs[j + 1], false, true, false, false, band(f)); }
       } else {
         const sty = all ? 'wide' : false;
-        facade(f, -w / 2 + WALL / 2, zs[j], zs[j + 1], false, !blind && (all || j % 2 === 0), false, sty);
-        facade(f, w / 2 - WALL / 2 - (f === 0 ? recess : 0), zs[j], zs[j + 1], false, !blind && (all || j % 2 === 1 || nz === 1), false, sty);
+        facade(f, -w / 2 + WALL / 2, zs[j], zs[j + 1], false, !blind && (all || j % 2 === 0), false, sty, band(f));
+        facade(f, w / 2 - WALL / 2 - (f === 0 ? recess : 0), zs[j], zs[j + 1], false, !blind && (all || j % 2 === 1 || nz === 1), false, sty, band(f));
       }
     }
   }
@@ -295,10 +307,11 @@ export function generate(spec) {
   } else {
     roofH = spec.modern ? 0.6 : 1.1;
     const y = top + roofH / 2;
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [0, y, d / 2 - WALL / 2], [w, roofH, WALL]).roof = true;
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [0, y, -d / 2 + WALL / 2], [w, roofH, WALL]).roof = true;
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [-w / 2 + WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL]).roof = true;
-    box('parede', 'volume', floors, O_ROOF, 'Platibanda', [w / 2 - WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL]).roof = true;
+    const pl = spec.kind === 'COMERCIAL' ? am : wm;                 // loja: a platibanda é a faixa de cor da fachada
+    live(box(pl, 'volume', floors, O_ROOF, 'Platibanda', [0, y, d / 2 - WALL / 2], [w, roofH, WALL])).roof = true;
+    live(box(pl, 'volume', floors, O_ROOF, 'Platibanda', [0, y, -d / 2 + WALL / 2], [w, roofH, WALL])).roof = true;
+    live(box(pl, 'volume', floors, O_ROOF, 'Platibanda', [-w / 2 + WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL])).roof = true;
+    live(box(pl, 'volume', floors, O_ROOF, 'Platibanda', [w / 2 - WALL / 2, y, 0], [WALL, roofH, d - 2 * WALL])).roof = true;
   }
 
   // ---- estrutura da cobertura inclinada (regra do manual CMHC, via CraftBot: a inclinação decide o sistema) ----
@@ -343,7 +356,7 @@ export function generate(spec) {
         box('vidro', 'volume', f, oWall(f) + 0.8, 'Guarda-corpo', [m, y0 + 0.5, zf + 1.27], [len, 1.0, 0.05], 'pop');
       }
       box('concreto', 'volume', 0, O_ROOF + 0.2, 'Marquise da entrada', [dm, BASE_Y + hW - 0.05, zf + 0.9], [Math.min(5, dl + 1), 0.16, 1.8], 'drop');
-      box('parede', 'volume', floors, O_ROOF + 0.3, 'Casa de máquinas', [xs[nx] - 1.9, top + 1.15, zs[0] + 1.9], [2.8, 2.3, 2.8]);
+      live(box(am, 'volume', floors, O_ROOF + 0.3, 'Casa de máquinas', [xs[nx] - 1.9, top + 1.15, zs[0] + 1.9], [2.8, 2.3, 2.8]));
       box('piso', 'volume', -1, O_ROOF + 0.4, 'Calçada', [0, 0.02, zf + 2.6], [w + 4, 0.04, 1.8], 'drop');
     } else if (spec.kind === 'COMERCIAL') {
       box('concreto', 'volume', 0, O_ROOF + 0.2, 'Marquise', [0, BASE_Y + hW + 0.02, zf + 0.85], [w + 0.5, 0.18, 1.7], 'drop');
@@ -386,8 +399,8 @@ export function generate(spec) {
     box('laje', 'volume', 0, O_ROOF - 0.5, 'Cobertura da varanda', [mid, yC - 0.08, zf + dp / 2], [span, 0.16, dp], 'drop');
     for (const x of [a0 + 0.1, a1 - 0.1]) live(box(wood, lArq, 0, O_ROOF - 0.55, 'Pilar da varanda', [x, (0.15 + yC - 0.16) / 2, zf + dp - 0.1], [0.16, yC - 0.16 - 0.15, 0.16]));
     if (floors >= 2) {
-      box('parede', 'volume', 1, O_ROOF - 0.2, 'Guarda-corpo', [mid, yC + 0.5, zf + dp - 0.05], [span, 1.0, 0.1]);
-      for (const x of [a0 + 0.05, a1 - 0.05]) box('parede', 'volume', 1, O_ROOF - 0.2, 'Guarda-corpo', [x, yC + 0.5, zf + (dp - 0.1) / 2], [0.1, 1.0, dp - 0.1]);
+      live(box(wm, 'volume', 1, O_ROOF - 0.2, 'Guarda-corpo', [mid, yC + 0.5, zf + dp - 0.05], [span, 1.0, 0.1]));
+      for (const x of [a0 + 0.05, a1 - 0.05]) live(box(wm, 'volume', 1, O_ROOF - 0.2, 'Guarda-corpo', [x, yC + 0.5, zf + (dp - 0.1) / 2], [0.1, 1.0, dp - 0.1]));
     }
   }
 
@@ -428,7 +441,7 @@ export function generate(spec) {
         const span = gx1 - gx0; const gm = (gx0 + gx1) / 2; const cd = 2.6;
         const yT = BASE_Y + FH;                                     // piso do terraço
         box('laje', 'volume', 0, O_ROOF - 0.5, 'Marquise da garagem', [gm, yT - 0.1, zf + cd / 2], [span, 0.2, cd], 'drop');
-        box('parede', 'volume', 0, O_ROOF - 0.55, 'Parede da garagem', [gx0 + 0.12, (yT - 0.2) / 2, zf + cd / 2], [0.24, yT - 0.2, cd]);
+        live(box(wm, 'volume', 0, O_ROOF - 0.55, 'Parede da garagem', [gx0 + 0.12, (yT - 0.2) / 2, zf + cd / 2], [0.24, yT - 0.2, cd]));
         box('vidro', 'volume', 1, O_ROOF - 0.2, 'Guarda-corpo', [gm, yT + 0.5, zf + cd - 0.04], [span - 0.1, 1.0, 0.04]);
         const yP = BASE_Y + 2 * FH - 0.09;                           // R2: eixo das ripas
         const nR = Math.max(3, Math.round(span / 0.55));

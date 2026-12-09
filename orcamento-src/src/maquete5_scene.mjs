@@ -2,7 +2,7 @@
 // CÓPIA de docs/prototipos/calculadora-v05/src/scene.mjs; a única diferença é como o Three e os complementos são carregados.
 // Só DESENHA as peças do gerador (building.mjs). Não calcula preço e não expõe contagem de peças.
 import { generate, fitBox, FH, BASE_Y, LAYER_LABEL, ILLUSTRATIVE_NOTE, scaleBar } from './maquete5_building.mjs';
-import { transition } from './maquete5_transicao.mjs';   // R2: lógica da transição, pura e testada
+import { transition, waveProgress, paintDelay } from './maquete5_transicao.mjs';   // R2: lógica da transição, pura e testada
 
 const THREE_URL = '/assets/vendor/three/build/three.module.js';
 // Complementos (ambiente de estúdio e oclusão): opcionais. Se a pasta não tiver os arquivos, a cena segue sem eles.
@@ -29,11 +29,20 @@ export const LAYER_COLOR = {
 };
 // Materiais foscos de caixa que só diferem na cor: viram UM grupo por camada, com a cor por peça (instanceColor).
 // Menos grupos = menos chamadas de desenho em todas as passadas (cena, sombra e oclusão).
-const MERGED = new Set(['parede', 'concreto', 'fundacao', 'porta', 'neutro', 'pedra', 'madeira', 'deck', 'escada', 'piso', 'fundo']);   // R2: esquadria fora, para manter o contorno forte
+const MERGED = new Set(['parede', 'tinta_areia', 'tinta_palha', 'tinta_fendi', 'tinta_gelo', 'tinta_terracota', 'tinta_salvia', 'tinta_azul', 'tinta_petroleo', 'concreto', 'fundacao', 'porta', 'neutro', 'pedra', 'madeira', 'deck', 'escada', 'piso', 'fundo']);   // R2: esquadria fora, para manter o contorno forte
 export const MAT = {
   fosco: { color: 0xffffff, roughness: 0.9 },
   laje: { color: 0xe6e3dd, roughness: 0.9, skipY: true },
   parede: { color: 0xf3f1ec, roughness: 0.92 },
+  // pintura das paredes (só com Arquitetura): corpo claro e uma cor de destaque
+  tinta_areia: { color: 0xe6d6ba, roughness: 0.92 },
+  tinta_palha: { color: 0xecd79e, roughness: 0.92 },
+  tinta_fendi: { color: 0xd6ccbd, roughness: 0.92 },
+  tinta_gelo: { color: 0xdfe5ea, roughness: 0.92 },
+  tinta_terracota: { color: 0xb46c52, roughness: 0.9 },
+  tinta_salvia: { color: 0x86a392, roughness: 0.9 },
+  tinta_azul: { color: 0x3f6f9e, roughness: 0.9 },
+  tinta_petroleo: { color: 0x2f6170, roughness: 0.9 },
   concreto: { color: 0xb4bbc3, roughness: 0.85 },
   fundacao: { color: 0x8d969f, roughness: 0.95 },
   telhado: { color: 0xa9b4c0, roughness: 0.8 },
@@ -66,6 +75,8 @@ export const PIPE_VIS = 2.2;
 // R2: transições quando a pessoa marca ou desmarca um serviço
 const LEAVE_S = 0.4;        // peça que sai encolhe neste tempo (s)
 const TINT_S = 0.9;         // peça que só muda de material troca a cor neste tempo (s)
+const PAINT_S = 1.7;        // pintura das paredes: a cor atravessa a fachada neste tempo (s), como uma passada de rolo
+const PAINT_WAVE = 2;       // quanto a passada demora em relação à troca de cor de uma peça
 const REVEAL_ALPHA = 0.2;   // edificação translúcida enquanto a disciplina nova monta
 const REVEAL_HOLD = 900;    // depois que a montagem termina, a edificação ainda fica translúcida por este tempo (ms)
 
@@ -235,7 +246,7 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     cutOn: 0, cutOnT: 0,
     band: 0.2, visible: true, running: false, raf: 0, safety: 0, destroyed: false, dragging: false, moved: 0,
     picked: null, dirty: true, shadowDirty: true, ground: null,
-    colorT: 1, tintDirty: false, leaveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
+    colorT: 1, paintWait: false, tintS: TINT_S, wave: 0, tintDirty: false, leaveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
     spin: false,
     roofK: 0, roofKT: 0, roofOff: false, roofTimer: 0,   // cobertura: 0 no lugar, 0,5 erguida (espiar), 1 retirada
   };
@@ -640,17 +651,21 @@ uniform float uR;`)
   // R2: interpola a cor das peças que só mudaram de material
   function applyTints() {
     state.tintDirty = false;
-    const t = ease(clamp01(state.colorT));
+    const raw = clamp01(state.colorT);
+    const t = ease(raw);
+    const wv = state.wave;
     for (const b of state.buckets) {
       let touched = false;
       for (const p of b.list) {
         if (p.fromHex == null || p === state.picked) continue;
-        b.mesh.setColorAt(p.index, tint.set(p.fromHex).lerp(tintTo.set(p.tintHex), t));
+        // com a passada de rolo, cada peça troca de cor quando a frente da pintura chega nela (da esquerda para a direita)
+        const tp = wv ? ease(waveProgress(raw, p.tintDelay ?? 0, wv)) : t;
+        b.mesh.setColorAt(p.index, tint.set(p.fromHex).lerp(tintTo.set(p.tintHex), tp));
         touched = true;
       }
       if (touched) b.mesh.instanceColor.needsUpdate = true;
     }
-    if (t >= 1) for (const p of state.parts) p.fromHex = null;
+    if (raw >= 1) for (const p of state.parts) p.fromHex = null;
   }
 
   function draw() {
@@ -697,7 +712,11 @@ uniform float uR;`)
       const a = damp(state.alpha.get(l) ?? 1, t, 7);
       state.alpha.set(l, a);
     }
-    if (state.colorT < 1) { state.colorT = Math.min(1, state.colorT + dt / TINT_S); state.tintDirty = true; moving = true; }
+    if (state.colorT < 1) {
+      // a pintura espera a edificação voltar a ficar opaca (o fim da revelação solta a espera; não depende do ritmo dos quadros)
+      if (!state.paintWait) { state.colorT = Math.min(1, state.colorT + dt / state.tintS); state.tintDirty = true; }
+      moving = true;
+    }
     if (state.leaveT < LEAVE_S) { state.leaveT = Math.min(LEAVE_S, state.leaveT + dt); state.dirty = true; moving = true; }
     if (state.playing) {
       state.T = Math.min(state.TT, state.T + dt * state.rate);
@@ -711,7 +730,7 @@ uniform float uR;`)
     for (const key of ['az', 'el', 'fov', 'dist', 'zoom', 'k', 'cutOn', 'ty', 'tz', 'tx', 'roofK']) if (state[`${key}T`] !== undefined) state[key] = state[`${key}T`];
     for (const [l, t] of state.alphaT) state.alpha.set(l, t);
     state.T = state.TT; state.playing = false; state.dirty = true;
-    state.colorT = 1; state.tintDirty = true; state.leaveT = LEAVE_S;
+    state.colorT = 1; state.paintWait = false; state.tintDirty = true; state.leaveT = LEAVE_S;
     return false;
   }
   let last = 0;
@@ -851,11 +870,17 @@ uniform float uR;`)
       state.picked = null;
       state.colorT = tr.recolor ? 0 : 1;
       state.tintDirty = false;
+      // parede que ganha ou perde a pintura: passada de rolo, e só depois que a casa voltou do translúcido
+      const painted = state.parts.filter((p) => p.fromHex != null && !p.leaving && (/^tinta_/.test(p.mat) || p.mat === 'parede'));
+      state.wave = painted.length && !reduced ? PAINT_WAVE : 0;
+      state.tintS = state.wave ? PAINT_S : TINT_S;
+      state.paintWait = !!(state.wave && tr.reveal);
+      if (state.wave) for (const p of state.parts) if (p.fromHex != null) p.tintDelay = paintDelay(p.p[0], spec.w);
       state.leaveT = tr.leaving.length ? 0 : LEAVE_S;
       // R2 (ajuste 1): disciplina nova → a edificação fica translúcida enquanto ela monta, e depois volta
       clearTimeout(state.revealTimer);
       state.revealOn = tr.reveal;
-      if (state.revealOn) state.revealTimer = setTimeout(() => { state.revealOn = false; setAlphaTargets(); kick(); }, 1400 + REVEAL_HOLD);
+      if (state.revealOn) state.revealTimer = setTimeout(() => { state.revealOn = false; state.paintWait = false; setAlphaTargets(); kick(); }, 1400 + REVEAL_HOLD);
       state.planFloor = Math.min(state.planFloor, spec.floors - 1);
       const span = state.maxOrder - state.newMin;
       state.T = 0; state.TT = span; state.span = span; state.rate = span / (first ? 4.2 : 1.4); state.playing = state.parts.some((p) => !p.settled);
