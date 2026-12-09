@@ -1,5 +1,5 @@
 import {Component,useEffect,useMemo,useRef,useState} from 'react';
-import {livePlanModel,LAYER_LABEL,areaPhrase,rowLabel,legendLayers} from './live_plan.mjs';
+import {livePlanModel,LAYER_LABEL,areaPhrase,rowLabel,legendLayers,ILLUSTRATIVE_LABEL,ILLUSTRATIVE_NOTICE} from './live_plan.mjs';
 import {sceneSpec,describeScene,VIEWS,LAYER_COLOR,isoShapes,isoViewBox} from './maquete_model.mjs';
 import {friendlyServiceName as serviceName} from './client_summary.mjs';
 import {brlStr} from './pricing/decimal.mjs';
@@ -8,7 +8,8 @@ import {buildingSpec,describe as describe5,LAYER_LABEL as LAYER_LABEL5} from './
 import {Stage5} from './Maquete5.jsx';
 
 // Maquete V05: liga por padrão no painel aberto. '?maquete=atual' volta para a maquete anterior sem recompilar.
-const ARQ_SWATCH='#f4f2ee';   // R05: mesma cor da camada de Arquitetura na V05
+const ARQ_SWATCH='#f4f2ee';
+const SWATCH5={drenagem:'#2dd4bf',ampliacao:'#ffb454',reforma:'#ffb454',compatibilizacao:'#ff4d8d'};   // camadas que só a V05 desenha   // R05: mesma cor da camada de Arquitetura na V05
 const FORCE_OLD=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('maquete')==='atual';
 
 // Maquete que se forma enquanto a pessoa responde + estimativa. Só lê o modelo (dados reais do motor); não calcula preço.
@@ -96,14 +97,30 @@ function Stage({spec,view,setView,want3d,mobile,label,compact}){
  </div>;
 }
 
-function LivePlanInner({answers,expanded}){
+// Primeiro passo: disciplinas da apresentação (ilustrativa; nada disso vai para o payload nem para o preço).
+const DEMO_SERVICES=['ARQUITETURA','ESTRUTURAL','HIDROSSANITARIO','ELETRICA'];
+
+function LivePlanInner({answers,expanded,always,demo,focus}){
  const m=livePlanModel(answers);
  const tween=useTween(m?m.total:null);
  const mobile=useMedia('(max-width:900px)');
  const [picked,setPicked]=useState(null);
  const [v5Failed,setV5Failed]=useState(false);
  const spec=useMemo(()=>m?sceneSpec(m):null,[m&&JSON.stringify([m.area?.footprint,m.floorsDrawn,m.layers,m.area?.kind])]);
- if(!m)return null;
+ // Primeiro passo: sem serviço nem área ainda, a maquete já aparece com o volume genérico do gerador (nenhum dado inventado
+ // junto dela: sem área, sem pavimentos, sem valor). É o mesmo palco das etapas seguintes, então não recarrega ao avançar.
+ if(!m){
+  if(!always||v5Failed||FORCE_OLD||(mobile&&!expanded))return null;
+  const base0=maquete5Input(answers)??{};
+  const spec0=buildingSpec(demo?{...base0,floors:2,standard:'Alto',services:DEMO_SERVICES,drainage:true,hydro:true}:base0);
+  return <section className="live-plan lp-entry" aria-label="Maquete">
+   <figure className="lp-figure">
+    <Stage5 spec={spec0} mobile={mobile} reduced={reduced()} label={describe5(spec0)} facts={null} onFail={()=>setV5Failed(true)} tour={!!demo} focus={demo?focus:null}/>
+    <figcaption><span className="lp-tag">{ILLUSTRATIVE_LABEL}</span> <span className="lp-notice">{ILLUSTRATIVE_NOTICE}</span></figcaption>
+   </figure>
+   {(demo||spec0.layers.length>0)&&<ul className="lp-legend" aria-label="Disciplinas da maquete">{(demo?['arquitetura',...spec0.layers.filter(l=>l!=='arquitetura')]:spec0.layers).map(l=><li key={l} className="lp-key"><span className="lp-swatch" style={{background:LAYER_COLOR[l]??SWATCH5[l]??ARQ_SWATCH}} aria-hidden="true"/>{LAYER_LABEL5[l]??LAYER_LABEL[l]}</li>)}</ul>}
+  </section>;
+ }
  const compact=mobile&&!expanded;
  const in5=maquete5Input(answers);
  const spec5=in5?buildingSpec(in5):null;
@@ -120,7 +137,7 @@ function LivePlanInner({answers,expanded}){
     :<Stage spec={spec} view={view} setView={setPicked} want3d={!compact} mobile={mobile} label={label} compact={compact}/>}
    <figcaption><span className="lp-tag">{m.label}</span> {m.notice}</figcaption>
   </figure>
-  {layerNames.length>0&&<ul className="lp-legend" aria-label="Disciplinas escolhidas">{legend.map(l=><li key={l} className="lp-key"><span className="lp-swatch" style={{background:LAYER_COLOR[l]??ARQ_SWATCH}} aria-hidden="true"/>{LAYER_LABEL5[l]??LAYER_LABEL[l]}</li>)}</ul>}
+  {layerNames.length>0&&<ul className="lp-legend" aria-label="Disciplinas escolhidas">{legend.map(l=><li key={l} className="lp-key"><span className="lp-swatch" style={{background:LAYER_COLOR[l]??SWATCH5[l]??ARQ_SWATCH}} aria-hidden="true"/>{LAYER_LABEL5[l]??LAYER_LABEL[l]}</li>)}</ul>}
   {m.rows.length>0&&<div className="lp-budget">
    <ul>{m.rows.map(r=><li key={r.key} className={`lp-row lp-${r.state}`}><span>{serviceName(r.service)}</span><strong>{r.state==='priced'?brlStr(r.total):rowLabel(r)}</strong></li>)}</ul>
    <p className="lp-total" role="status" aria-live="polite">{m.total!==null?<>Estimativa inicial <strong>{brlStr(total)}</strong></>:m.mode==='over_limit'?'Sem valor automático para esse porte.':'Faltam dados para somar o valor.'}</p>
@@ -135,7 +152,7 @@ class Guard extends Component{
  componentDidCatch(){}
  render(){return this.state.failed?null:this.props.children;}
 }
-export function LivePlan({answers,expanded}){return <Guard><LivePlanInner answers={answers} expanded={expanded}/></Guard>;}
+export function LivePlan({answers,expanded,always=false,demo=false,focus=null}){return <Guard><LivePlanInner answers={answers} expanded={expanded} always={always} demo={demo} focus={focus}/></Guard>;}
 
 // Miniatura e resumo de uma linha para o painel recolhido no celular: a maquete em ponto pequeno e a estimativa quando o motor calculou.
 function LiveChipInner({answers}){

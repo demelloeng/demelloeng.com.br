@@ -87,8 +87,11 @@ test('P05: toda camada mapeia para um serviço real do motor, e o painel está l
   const table = JSON.parse(await readFile(new URL('../src/pricing/pricing-table.v2.json', import.meta.url), 'utf8'));
   for (const k of Object.keys(LAYER_OF)) assert.ok(table.services[k], `serviço ${k} existe na tabela`);
   const app = await readFile(new URL('../src/GlobalApp.jsx', import.meta.url), 'utf8');
-  assert.match(app, /<LivePlan answers=\{answers\} expanded=\{expanded\}\/>/);
+  // Funil: o painel é o mesmo no primeiro passo e nas perguntas; no início a maquete aparece sem depender de serviço ou área.
+  assert.match(app, /<LivePlan answers=\{answers\} expanded=\{expanded\|\|home\} always=\{home\|\|project\} demo=\{home\} focus=\{home\?\(peek\?\?answers\.route\?\?null\):null\}\/>/);
   const comp = await readFile(new URL('../src/LivePlan.jsx', import.meta.url), 'utf8');
+  assert.match(comp, /if\(!always\|\|v5Failed\|\|FORCE_OLD\|\|\(mobile&&!expanded\)\)return null;/);
+  assert.match(comp, /facts=\{null\}/, 'no primeiro passo nenhum dado é mostrado junto da maquete');
   assert.match(comp, /prefers-reduced-motion/);
   assert.match(comp, /role="img"/);
   assert.match(comp, /aria-live="polite"/);

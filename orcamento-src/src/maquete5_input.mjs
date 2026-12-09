@@ -59,7 +59,22 @@ export function maquetteFacts(answers) {
   } else if (has('area_atendida')) {
     area = { kind: 'served', source: 'declarada', value: pi.area_atendida };
   }
-  return { pi, floors, standard, area };
+  // Escopo marcado dentro de um mesmo serviço de preço (a maquete distingue; o motor não): Drenagem e Hidrossanitário
+  // são o mesmo código HIDROSSANITARIO, e Fundações entra em ESTRUTURAL. Só vale na rota em que a pergunta existe.
+  const picked = (a.route === 'build' || a.route === 'known') && Array.isArray(a.services)
+    ? [...a.services, ...(a.services.includes('Não sei quais preciso') && Array.isArray(a.confirmedSuggestions) ? a.confirmedSuggestions : [])] : [];
+  const scope = {
+    drainage: picked.includes('Drenagem'),
+    hydro: picked.includes('Hidrossanitário'),
+    foundationOnly: picked.includes('Fundações') && !picked.includes('Estrutural'),
+  };
+  scope.industrial = (active.has('CA2') || active.has('S2')) && raw(a.property) === 'Industrial';
+  // Tipo de obra (CA1, só na rota Construir): muda o que a maquete mostra, nunca o preço.
+  const ca1 = a.route === 'build' && active.has('CA1') ? raw(a.CA1) : null;
+  scope.work = ca1 === 'Construir do zero' ? 'new' : ca1 === 'Ampliar um imóvel existente' ? 'extend' : ca1 === 'Reformar sem aumentar a área' ? 'reform' : null;
+  const nNew = num(pi.area_new); const nTot = num(pi.area_total);
+  scope.extendRatio = scope.work === 'extend' && nNew && nTot && nNew < nTot ? nNew / nTot : null;
+  return { pi, floors, standard, area, scope };
 }
 
 export function maquete5Input(answers) {
@@ -71,9 +86,15 @@ export function maquete5Input(answers) {
     areaTotal: f.area && f.area.kind === 'building' ? num(f.area.value) : null,   // só a área da edificação
     areaTerreno: num(pi.area_terreno),
     floors: f.floors,
-    typology: pi.typology ?? null,
+    // o motor não tem código para Industrial; a maquete lê a resposta ativa para desenhar o galpão (o preço não muda)
+    typology: pi.typology ?? (f.scope.industrial ? 'INDUSTRIAL' : null),
     standard: f.standard,
     services: Array.isArray(pi.services) ? pi.services : [],
+    drainage: f.scope.drainage,
+    hydro: f.scope.hydro,
+    foundationOnly: f.scope.foundationOnly,
+    work: f.scope.work,
+    extendRatio: f.scope.extendRatio,
   };
 }
 

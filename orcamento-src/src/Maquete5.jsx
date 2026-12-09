@@ -7,11 +7,26 @@ import {LAYER_LABEL,generate,circulationNote} from './maquete5_building.mjs';
 // R06: vistas principais (exterior, por dentro e planta) em destaque; Disciplinas e Pavimentos seguem a um toque, discretas.
 const VIEWS=[{id:'conjunto',label:'Conjunto'},{id:'corte',label:'Corte'},{id:'planta',label:'Planta'},{id:'disciplinas',label:'Disciplinas',sec:true},{id:'pavimentos',label:'Pavimentos',sec:true}];
 const INSIDE=['corte','planta'];
-const LAYER_COLOR={arquitetura:'#f4f2ee',estrutura:'#9aa7b4',hidrossanitario:'#35a8e8',eletrica:'#f2b134',incendio:'#e5484a',gas:'#a78bfa',terreno:'#59c08a'};
+const LAYER_COLOR={arquitetura:'#f4f2ee',estrutura:'#9aa7b4',hidrossanitario:'#35a8e8',eletrica:'#f2b134',incendio:'#e5484a',gas:'#a78bfa',terreno:'#59c08a',drenagem:'#2dd4bf',ampliacao:'#ffb454',reforma:'#ffb454',compatibilizacao:'#ff4d8d'};
 
-export function Stage5({spec,mobile,reduced,label,onFail,facts}){
+// Giro: ligado até a pessoa pausar; a escolha vale até o fim da visita (sem armazenamento).
+let spinPref=true;
+
+// Apresentação do primeiro passo: a maquete mostra o próprio produto em sequência (montagem, cada disciplina, por dentro,
+// pavimentos) até a pessoa pausar ou assumir o controle. Os rótulos são os que a calculadora já usa.
+const TOUR_LAYERS=['estrutura','hidrossanitario','drenagem','eletrica','incendio','gas'];
+// O que a maquete mostra quando a pessoa aponta ou escolhe uma opção da primeira pergunta: [vista, montar de novo]
+const FOCUS_VIEW={build:['conjunto',true],regularize:['planta'],problem:['corte'],known:['disciplinas'],support:['pavimentos']};
+
+export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=null}){
+ const [spin,setSpinState]=useState(()=>spinPref&&!reduced);
+ const setSpin=on=>{spinPref=on;setSpinState(on);};
+ const [tourTag,setTourTag]=useState(null);
+ const [roofOff,setRoofOff]=useState(false);
+ const tourAt=useRef(0);
+ const smooth=useRef(false);
  const stage=useRef(null),host=useRef(null),api=useRef(null);
- const scaleBox=useRef(null),scaleBar=useRef(null),scaleTxt=useRef(null),levels=useRef(null),scrub=useRef(null),stageName=useRef(null);
+ const scaleBox=useRef(null),scaleBar=useRef(null),scaleTxt=useRef(null),levels=useRef(null),scrub=useRef(null),stageName=useRef(null),crono=useRef(null),prevWork=useRef(null);
  const [ready,setReady]=useState(false);
  const [view,setView]=useState('conjunto');
  // R11: ampliação voluntária do palco no MESMO nó (classe CSS): mesma cena, mesmo estado, nenhum segundo canvas.
@@ -56,6 +71,16 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts}){
   const p=a.progress();
   if(scrub.current&&document.activeElement!==scrub.current)scrub.current.value=String(Math.round(p*1000));
   if(stageName.current){const st=a.stages().filter(x=>x.frac<=p+1e-6).pop();stageName.current.textContent=p>=0.999?'Pronta':(st?.label??'');}
+  // Orçamento e cronograma: as etapas da montagem viram uma linha do tempo; tocar numa etapa leva a obra até o fim dela.
+  const cr=crono.current;
+  if(cr){
+   const st=a.stages(),k=st.map(s=>s.label).join('|');
+   if(cr.dataset.k!==k){
+    cr.dataset.k=k;
+    cr.replaceChildren(...st.map((s,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=s.label;b.addEventListener('click',()=>a.scrub(st[i+1]?.frac??1));li.append(b);return li;}));
+   }
+   [...cr.children].forEach((li,i)=>{const on=st[i].frac<=p+1e-6,next=st[i+1]&&st[i+1].frac<=p+1e-6;li.classList.toggle('on',on);li.classList.toggle('now',on&&!next&&p<0.999);});
+  }
  });
 
  useEffect(()=>{
@@ -88,24 +113,61 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts}){
    setLayers(ls);
    setIsolate(cur=>{if(cur&&!ls.includes(cur)){sc.setIsolate(null);return null;}return cur;});
    setFloor(cur=>{if(cur>=latest.current.spec.floors){sc.setPlanFloor(0);return 0;}return cur;});
+   // "Construir do zero" e "Orçamento e cronograma" respondem ao clique montando a obra de novo
+   const now={work:latest.current.spec.work??null,schedule:!!latest.current.spec.schedule,frame:!!latest.current.spec.roofFrame},was=prevWork.current;
+   if(was&&now.frame&&!was.frame)sc.peekRoof();   // marcou Estrutural: a cobertura sobe um instante e mostra as tesouras
+   if(was&&((now.work==='new'&&was.work!=='new')||(now.schedule&&!was.schedule)))sc.replay();
+   prevWork.current=now;
   },140);
   return()=>clearTimeout(id);
  },[specKey,ready]);
- useEffect(()=>{api.current?.setView(view);},[view,ready]);
+ useEffect(()=>{const a=api.current;if(!a)return;if(smooth.current&&view!=='corte'&&view!=='planta')a.tourView(view);else a.setView(view);},[view,ready]);
+ useEffect(()=>{api.current?.setSpin(spin);},[spin,ready]);
+ useEffect(()=>{api.current?.setRoof(roofOff);},[roofOff,ready]);
+ const touring=tour&&spin&&!reduced&&!focus&&ready;
+ smooth.current=tour&&spin&&!reduced;
+ const layerKey=layers.join();
+ useEffect(()=>{
+  if(!touring)return undefined;
+  const sc=api.current;
+  const steps=[['conjunto',null,5600,LAYER_LABEL.arquitetura??'Arquitetura',true],
+   ...TOUR_LAYERS.filter(l=>layers.includes(l)).map(l=>['disciplinas',l,2500,LAYER_LABEL[l]]),
+   ['disciplinas',null,2600,'Disciplinas'],['corte',null,3800,'Por dentro'],['pavimentos',null,3200,'Pavimentos']];
+  let id=0;
+  const run=()=>{
+   const i=tourAt.current%steps.length,[v,iso,ms,tag,build]=steps[i];
+   setView(v);setIsolate(iso);sc.setIsolate(iso);
+   if(build&&tourAt.current>0)sc.replay();   // na primeira volta a cena já chega montando
+   setTourTag({tag,layer:iso});
+   tourAt.current+=1;
+   id=setTimeout(run,ms);
+  };
+  run();
+  return()=>clearTimeout(id);
+ },[touring,layerKey]);
+ useEffect(()=>{
+  if(!tour||!ready||!focus)return;
+  const f=FOCUS_VIEW[focus];if(!f)return;
+  const sc=api.current;
+  setIsolate(null);sc.setIsolate(null);setView(f[0]);if(f[1])sc.replay();setTourTag(null);
+ },[focus,tour,ready]);
+ useEffect(()=>{if(!touring&&!focus)setTourTag(null);},[touring,focus]);
+ useEffect(()=>{if(!tour){setView('conjunto');setIsolate(null);api.current?.setIsolate(null);setTourTag(null);}},[tour]);
 
  const pickIsolate=id=>{setIsolate(id);api.current?.setIsolate(id);};
  const pickFloor=i=>{setFloor(i);api.current?.setPlanFloor(i);};
 
  return <>
-  <div className={`mq-stage mq-v5${full?' is-full':''}`} ref={stage} data-3d={ready?'ready':'loading'} role={full?'dialog':undefined} aria-modal={full?'true':undefined} aria-label={full?'Maquete ampliada':undefined}>
-   <div className="mq-host" ref={host} tabIndex={ready?0:-1} role={ready?'group':undefined} aria-label={ready?`${label} Arraste para girar; toque em uma peça para ver o nome.`:undefined}/>
+  <div className={`mq-stage mq-v5${full?' is-full':''}${touring?' is-touring':''}`} ref={stage} onClickCapture={e=>{if(tour&&spin&&!e.target.closest('.v5-spin'))setSpin(false);}} data-3d={ready?'ready':'loading'} role={full?'dialog':undefined} aria-modal={full?'true':undefined} aria-label={full?'Maquete ampliada':undefined}>
+   <div className="mq-host" ref={host} onPointerDown={()=>{if(spin)setSpin(false);}} onKeyDown={e=>{if(spin&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))setSpin(false);}} tabIndex={ready?0:-1} role={ready?'group':undefined} aria-label={ready?`${label} Arraste para girar; toque em uma peça para ver o nome.`:undefined}/>
    {!ready&&<p className="v5-loading" role="status">Carregando a maquete…</p>}
    <div className="v5-topleft">
+    {tourTag&&<p className="v5-tourtag" aria-hidden="true">{tourTag.layer&&<i style={{background:LAYER_COLOR[tourTag.layer]}}/>}{tourTag.tag}</p>}
     {(facts?.area||facts?.floors)&&<p className="v5-facts">{[facts.area,facts.floors].filter(Boolean).map(t=><span key={t}>{t}</span>)}</p>}
     <div className="v5-scale" ref={scaleBox} hidden><span ref={scaleBar}/><b ref={scaleTxt}/></div>
    </div>
    {full&&<button type="button" className="v5-close" onClick={closeFull}>Fechar ✕</button>}
-   <div className="v5-zoom">{!full&&<button type="button" aria-label="Ampliar maquete" title="Ampliar maquete" onClick={openFull}>⤢</button>}<button type="button" aria-label="Aproximar" onClick={()=>api.current?.zoomBy(0.87)}>+</button><button type="button" aria-label="Afastar" onClick={()=>api.current?.zoomBy(1.15)}>−</button></div>
+   <div className="v5-zoom">{!reduced&&(tour||view==='conjunto')&&<button type="button" className="v5-spin" aria-label={spin?'Pausar giro':'Girar maquete'} title={spin?'Pausar giro':'Girar maquete'} onClick={()=>setSpin(!spin)}>{spin?'❚❚':'▶'}</button>}{!full&&<button type="button" aria-label="Ampliar maquete" title="Ampliar maquete" onClick={openFull}>⤢</button>}<button type="button" aria-label="Aproximar" onClick={()=>api.current?.zoomBy(0.87)}>+</button><button type="button" aria-label="Afastar" onClick={()=>api.current?.zoomBy(1.15)}>−</button></div>
    <div className="v5-levels" ref={levels} aria-hidden="true"/>
    {pick&&<div className="v5-pick" role="status" aria-live="polite"><b>{pick.name} <i>· {pick.layerLabel}</i></b>{pick.note}</div>}
    <div className="v5-bottom">
@@ -120,6 +182,7 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts}){
     <div className="v5-row">
      {/* R06: atalho principal — Ver por dentro (Corte) / Voltar ao exterior (Conjunto) */}
      <button type="button" className="v5-inside" onClick={()=>setView(INSIDE.includes(view)?'conjunto':'corte')}>{INSIDE.includes(view)?'Voltar ao exterior':'Ver por dentro'}</button>
+     {!INSIDE.includes(view)&&<button type="button" className="v5-inside v5-roof" aria-pressed={roofOff} onClick={()=>setRoofOff(!roofOff)}>{roofOff?'Pôr a cobertura':'Tirar a cobertura'}</button>}
      <div className="mq-tabs" role="group" aria-label="Vista da maquete">{VIEWS.map(v=><button key={v.id} type="button" className={`mq-tab${v.sec?' mq-tab-sec':''}`} aria-pressed={view===v.id} onClick={()=>setView(v.id)}>{v.label}</button>)}</div>
     </div>
    </div>
@@ -131,5 +194,6 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts}){
    <input type="range" min="0" max="1000" defaultValue="1000" ref={scrub} aria-label="Etapa da montagem" onInput={e=>api.current?.scrub(Number(e.target.value)/1000)}/>
    <span ref={stageName}/>
   </div>
+  {spec.schedule&&<ol className="v5-crono" ref={crono} aria-label="Etapas da obra"/>}
  </>;
 }
