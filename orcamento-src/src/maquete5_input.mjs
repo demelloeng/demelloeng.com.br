@@ -68,6 +68,7 @@ export function maquetteFacts(answers) {
     hydro: picked.includes('Hidrossanitário'),
     foundationOnly: picked.includes('Fundações') && !picked.includes('Estrutural'),
   };
+  scope.industrial = (active.has('CA2') || active.has('S2')) && raw(a.property) === 'Industrial';
   // Tipo de obra (CA1, só na rota Construir): muda o que a maquete mostra, nunca o preço.
   const ca1 = a.route === 'build' && active.has('CA1') ? raw(a.CA1) : null;
   scope.work = ca1 === 'Construir do zero' ? 'new' : ca1 === 'Ampliar um imóvel existente' ? 'extend' : ca1 === 'Reformar sem aumentar a área' ? 'reform' : null;
@@ -85,7 +86,8 @@ export function maquete5Input(answers) {
     areaTotal: f.area && f.area.kind === 'building' ? num(f.area.value) : null,   // só a área da edificação
     areaTerreno: num(pi.area_terreno),
     floors: f.floors,
-    typology: pi.typology ?? null,
+    // o motor não tem código para Industrial; a maquete lê a resposta ativa para desenhar o galpão (o preço não muda)
+    typology: pi.typology ?? (f.scope.industrial ? 'INDUSTRIAL' : null),
     standard: f.standard,
     services: Array.isArray(pi.services) ? pi.services : [],
     drainage: f.scope.drainage,

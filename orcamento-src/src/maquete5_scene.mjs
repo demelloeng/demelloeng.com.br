@@ -447,6 +447,7 @@ uniform float uR;`)
   }
 
   // ---- posição animada de cada peça ----
+  const qRx = new THREE.Quaternion(); const axisX = new THREE.Vector3(1, 0, 0);
   function layout() {
     const k = state.k;
     const floors = state.spec.floors;
@@ -465,6 +466,7 @@ uniform float uR;`)
         } else sy *= e;
         dummy.position.set(x, y + lift, z);
         dummy.quaternion.copy(qAxis[p.axis ?? 'y']);
+        if (p.rx) dummy.quaternion.premultiply(qRx.setFromAxisAngle(axisX, p.rx));   // peça inclinada (perna de tesoura, pórtico)
         dummy.scale.set(Math.max(sx, 1e-5), Math.max(sy, 1e-5), Math.max(sz, 1e-5));
         dummy.updateMatrix();
         b.mesh.setMatrixAt(p.index, dummy.matrix);

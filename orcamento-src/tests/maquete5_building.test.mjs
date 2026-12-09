@@ -46,7 +46,7 @@ test('geometria: toda peca e finita, positiva e fica dentro de uma caixa plausiv
     for (const p of parts) {
       for (const v of [...p.p, ...p.s]) assert.ok(Number.isFinite(v), `${p.name} nao finito em ${JSON.stringify(c)}`);
       for (const v of p.s) assert.ok(v > 0, `${p.name} com dimensao <= 0 (${p.s}) em ${JSON.stringify(c)}`);
-      assert.ok(Math.abs(p.p[0]) <= s.w / 2 + 6 && Math.abs(p.p[2]) <= s.d / 2 + 3, `${p.name} fora da planta`);
+      assert.ok(Math.abs(p.p[0]) <= s.w / 2 + 6 && Math.abs(p.p[2]) <= s.d / 2 + 3 + (dims.front ?? 0), `${p.name} fora da planta`);   // a frente (garagem, estacionamento, pátio) vem do próprio gerador
       assert.ok(p.p[1] > -2 && p.p[1] < dims.height + 2, `${p.name} fora da altura`);
       assert.ok(typeof p.name === 'string' && p.name.length > 2);
     }
@@ -219,4 +219,40 @@ test('Tipo de obra, compatibilização e cronograma mudam a maquete sem tocar no
   assert.equal(mi({ route: 'build', CA1: 'Reformar sem aumentar a área' }).work, 'reform');
   assert.equal(mi({ route: 'build', CA1: 'Construir do zero' }).work, 'new');
   assert.equal(mi({ route: 'known', CA1: 'Ampliar um imóvel existente', services: ['Estrutural'] }).work, null);
+});
+
+test('Tipo de empreendimento: casa, prédio, loja e galpão são maquetes diferentes', async () => {
+  const { buildingSpec: bs, generate: gen } = await import('../src/maquete5_building.mjs');
+  const { maquete5Input: mi } = await import('../src/maquete5_input.mjs');
+  const names = (inp) => new Set(gen(bs(inp)).parts.map((p) => p.name));
+  const predio = names({ typology: 'PREDIO' });
+  for (const n of ['Sacada', 'Guarda-corpo', 'Casa de máquinas', 'Marquise da entrada']) assert.ok(predio.has(n), n);
+  const loja = names({ typology: 'COMERCIAL' });
+  for (const n of ['Marquise', 'Letreiro', 'Vaga', 'Pele de vidro', 'Condensadora de ar']) assert.ok(loja.has(n), n);
+  const galpao = names({ typology: 'INDUSTRIAL' });
+  for (const n of ['Portão de doca', 'Niveladora de doca', 'Lanternim', 'Pátio de manobra', 'Telhado']) assert.ok(galpao.has(n), n);
+  assert.ok(!galpao.has('Laje'), 'galpão sem pavimentos informados: vão livre, sem laje intermediária');
+  const casa = names({});
+  for (const n of ['Sacada', 'Letreiro', 'Portão de doca']) assert.ok(!casa.has(n), `casa sem ${n}`);
+  assert.equal(bs({ typology: 'PREDIO' }).floors, 4);
+  assert.equal(bs({ typology: 'PREDIO', floors: 7 }).floors, 7);
+  // o galpão é desenhado pela resposta ativa; o motor de preço continua sem código para Industrial
+  const a = { route: 'known', services: ['Estrutural'], property: 'Industrial' };
+  assert.equal(mi(a).typology, 'INDUSTRIAL');
+  assert.equal(mi({ route: 'known', services: ['Estrutural'], property: 'Comercial' }).typology, 'COMERCIAL');
+});
+
+test('Estrutura da cobertura segue a inclinação (regra 1:3 do manual CMHC, via CraftBot)', async () => {
+  const { buildingSpec: bs, generate: gen } = await import('../src/maquete5_building.mjs');
+  const est = (inp) => gen(bs({ ...inp, services: ['ESTRUTURAL'] })).parts.filter((p) => p.layer === 'estrutura');
+  const casa = new Set(est({ floors: 1 }).map((p) => p.name));
+  for (const n of ['Perna da tesoura', 'Linha da tesoura', 'Pendural', 'Cumeeira', 'Terça']) assert.ok(casa.has(n), n);
+  const eco = new Set(est({ floors: 1, standard: 'Econômico' }).map((p) => p.name));
+  assert.ok(eco.has('Pontalete') && !eco.has('Linha da tesoura'), 'abaixo de 1:3: cumeeira em pontaletes, sem tirante');
+  const galpao = new Set(est({ typology: 'INDUSTRIAL' }).map((p) => p.name));
+  assert.ok(galpao.has('Viga do pórtico') && galpao.has('Terça') && !galpao.has('Linha da tesoura'));
+  assert.ok(est({ floors: 1 }).filter((p) => p.name === 'Perna da tesoura').every((p) => Number.isFinite(p.rx) && p.rx !== 0));
+  const laje = new Set(est({ floors: 2, standard: 'Alto' }).map((p) => p.name));
+  assert.ok(!laje.has('Cumeeira'), 'cobertura plana não ganha tesoura');
+  assert.ok(!new Set(est({ floors: 2, foundationOnly: true }).map((p) => p.name)).has('Cumeeira'));
 });
