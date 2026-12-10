@@ -3,8 +3,8 @@ export const avaliacoesEditoriais = {
   disponivel: true,
   origem: 'editorial',
   nota: 5,
-  total: 7,
-  ordem: 'Dados do perfil e depoimentos autorizados conferidos em 03/12/2026',
+  total: 10,
+  ordem: 'Dados do perfil e depoimentos autorizados conferidos em 10/12/2026',
   avaliacoes: [
     {
       autor: 'André Casarin',
@@ -30,6 +30,11 @@ export const avaliacoesEditoriais = {
       autor: 'Jumar Silva',
       nota: 5,
       texto: 'Gostei da calculadora de estimativas de preços de projetos. BIM muito bem explicado no site!',
+    },
+    {
+      autor: 'Renan Fernandes',
+      nota: 5,
+      texto: 'Excepcional, maravilhoso.',
     },
   ],
 };
