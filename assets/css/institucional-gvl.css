@@ -1,0 +1,174 @@
+/* =========================================================================
+   Grafite, vidro e luz nas páginas institucionais V02 (pele, nível N2).
+   Contato, Construir ou ampliar, Avaliar um problema, Empresa, Metodologia,
+   Trajetória do fundador, Privacidade, Verificar e 404.
+   Carregada depois de home-grafite-vidro-luz.css e só vale com
+   <body class="servicos-v02 … gvl">. Mesmo texto e mesma ordem de blocos:
+   esta folha só traduz a base clara (servicos-v02.css e folhas da página)
+   para os tokens do sistema aprovado em 25/11/2026.
+   ========================================================================= */
+
+/* ---------- Tokens que a camada GVL não remapeia ------------------------- */
+body.gvl.servicos-v02{
+  --pale:#ffffff08;                 /* faixas: vidro quase transparente sobre o grafite */
+  --white:var(--g-night);
+  --ink:var(--g-ice);
+  --muted:var(--g-muted);
+  --line:#4b617566;
+  --acento:#9cc2ec66;               /* linhas de destaque que eram azul sobre branco */
+}
+body.gvl.servicos-v02 :is(h1,h2,h3){text-wrap:balance}
+body.gvl.servicos-v02 .skip:focus{color:var(--g-night)}
+body.gvl.servicos-v02 .site-header .nav{background-color:transparent}
+body.gvl.servicos-v02 .site-header .nav-toggle{color:var(--g-ice)}
+body.gvl.servicos-v02 .nav-build:hover,
+body.gvl.servicos-v02 .nav-build[aria-current="page"]{background:#fff;color:var(--g-night)}
+@media(max-width:1280px){
+  body.gvl.servicos-v02 .site-header .nav{background-color:var(--g-graphite)}
+}
+
+/* ---------- Hero: tamanhos de cada página, cor e peso do sistema --------- */
+body.gvl.servicos-v02 .hero h1,
+body.gvl.servicos-v02 main :is(.privacy-hero,.vf-hero,.erro) h1{
+  color:#fff;font-family:var(--f-display);font-weight:600;letter-spacing:-.035em;line-height:1.04;margin-top:0
+}
+body.gvl.servicos-v02.contato-v02 .hero h1{font-size:76px}
+body.gvl.servicos-v02:is(.construir-v02,.avaliar-v02) .hero h1{font-size:64px}
+body.gvl.servicos-v02:is(.empresa-v02,.metodologia-v02,.trajetoria-v02) .hero h1{font-size:60px}
+body.gvl.servicos-v02 .hero .hero-copy>p:not(.eyebrow):not(.hero-sub){margin-top:0;font-size:20px;line-height:1.45;color:#dbe5ef}
+body.gvl.servicos-v02 .hero .hero-copy>p:not(.eyebrow):not(.hero-sub)+p{margin-top:16px}
+body.gvl.servicos-v02 .hero .hero-copy>p.acoes:not(.eyebrow):not(.hero-sub){margin-top:32px}
+body.gvl.servicos-v02 .hero .hero-copy>p.micro:not(.eyebrow):not(.hero-sub){margin-top:14px;font-size:16px;color:var(--g-muted)}
+body.gvl.servicos-v02 .hero .hero-copy>:is(div.acoes){margin-top:32px}
+@media(max-width:1190px) and (min-width:761px){
+  body.gvl.servicos-v02.contato-v02 .hero h1{font-size:62px}
+  body.gvl.servicos-v02.construir-v02 .hero h1{font-size:54px}
+}
+@media(max-width:1100px){
+  body.gvl.servicos-v02.avaliar-v02 .hero h1{font-size:52px}
+}
+@media(max-width:1000px){
+  body.gvl.servicos-v02:is(.empresa-v02,.metodologia-v02,.trajetoria-v02) .hero h1{font-size:48px}
+}
+@media(max-width:760px){
+  body.gvl.servicos-v02.contato-v02 .hero h1{font-size:46px}
+  body.gvl.servicos-v02.construir-v02 .hero h1,
+  body.gvl.servicos-v02:is(.empresa-v02,.metodologia-v02,.trajetoria-v02) .hero h1{font-size:40px}
+  body.gvl.servicos-v02.avaliar-v02 .hero h1{font-size:38px}
+  body.gvl.servicos-v02 .hero .hero-copy>p:not(.eyebrow):not(.hero-sub){font-size:19px}
+  body.gvl.servicos-v02 .hero .hero-copy>p.acoes:not(.eyebrow):not(.hero-sub),
+  body.gvl.servicos-v02 .hero .hero-copy>:is(div.acoes){margin-top:28px}
+}
+
+/* ---------- Títulos e textos de seção ----------------------------------- */
+body.gvl.servicos-v02 main :is(h2,h3){color:#fff}
+body.gvl.servicos-v02 main :is(.lead,.destaque,.fechamento,.fone-principal,.resp-nome,.vf-svc-name){color:#fff}
+body.gvl.servicos-v02.empresa-v02 main .lead{color:var(--g-light)}
+body.gvl.servicos-v02 main strong{color:#fff}
+body.gvl.servicos-v02 main :is(.micro,.nota,.resp-credencial,.privacy-date,.vf-svc-refs){color:var(--g-muted)}
+body.gvl.servicos-v02 main :is(dt,.canal-grupo h3){color:var(--g-muted)}
+body.gvl.servicos-v02 main a:not(.acao):not(.canal-acao):not(.rede):not(.btn){color:var(--g-light)}
+body.gvl.servicos-v02 main a:focus-visible,
+body.gvl.servicos-v02 main summary:focus-visible{outline:2px solid var(--g-light);outline-offset:4px}
+
+/* ---------- Botões: primário em luz azul, secundário em vidro ------------ */
+body.gvl.servicos-v02 main :is(.acao,.canal-acao,.rede){
+  border-radius:14px;font-family:var(--f-text);font-weight:600;letter-spacing:.01em;text-decoration:none;
+  transition:background .25s,border-color .25s,box-shadow .3s
+}
+body.gvl.servicos-v02 main :is(.acao,.canal-acao-tel,.rede):not(.acao-principal){
+  color:#fff;background:#ffffff0d;border:1px solid var(--glass-line-hi);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)
+}
+body.gvl.servicos-v02 main :is(.acao,.canal-acao-tel,.rede):not(.acao-principal):hover{background:#ffffff1a;border-color:var(--g-light);color:#fff}
+body.gvl.servicos-v02 main :is(.acao-principal,.canal-acao-wa),
+body.gvl.servicos-v02.avaliar-v02 main .acao{
+  color:#fff;border:1px solid #9cc2ec55;
+  background:linear-gradient(180deg,#2d64a0 0%,var(--g-blue) 55%,var(--g-blue-dark) 100%);
+  box-shadow:0 1px 0 #ffffff33 inset,0 12px 32px -10px #255280cc
+}
+body.gvl.servicos-v02 main :is(.acao-principal,.canal-acao-wa):hover,
+body.gvl.servicos-v02.avaliar-v02 main .acao:hover{
+  color:#fff;border-color:#9cc2ec55;
+  background:linear-gradient(180deg,#3672b4 0%,#2a5d92 55%,var(--g-blue) 100%);
+  box-shadow:0 1px 0 #ffffff40 inset,0 18px 40px -10px #255280,0 0 0 4px #9cc2ec1f
+}
+body.gvl.servicos-v02 main .acao-texto{color:var(--g-light)}
+
+/* ---------- Chamada final: o mesmo bloco de luz da Home ------------------ */
+body.gvl.servicos-v02 main .cta-final{background:transparent;color:var(--g-ice);padding:60px 0 120px}
+body.gvl.servicos-v02 main .cta-final>.wrap{
+  position:relative;padding:72px 64px;border-radius:32px;overflow:hidden;isolation:isolate;
+  border:1px solid #9cc2ec55;box-shadow:0 60px 120px -50px #255280;
+  background:
+    radial-gradient(60% 120% at 0% 0%,#2d64a0 0%,transparent 60%),
+    radial-gradient(50% 100% at 100% 100%,#9cc2ec44 0%,transparent 60%),
+    linear-gradient(135deg,#255280 0%,#1c4168 60%,#18222d 100%)
+}
+body.gvl.servicos-v02 main .cta-final>.wrap>*{max-width:none}
+body.gvl.servicos-v02 main .cta-final h2{font-size:clamp(32px,3.4vw,48px);color:#fff}
+body.gvl.servicos-v02 main .cta-final :is(p,.lead){color:#dbe5ef}
+body.gvl.servicos-v02 main .cta-final .micro{color:#c7d7e8}
+body.gvl.servicos-v02 main .cta-final .acao-principal{
+  background:#fff;color:var(--g-blue-dark);border-color:#fff;box-shadow:0 14px 40px -12px #000
+}
+body.gvl.servicos-v02 main .cta-final .acao-principal:hover{background:var(--g-ice);color:var(--g-blue-dark);border-color:var(--g-ice)}
+body.gvl.servicos-v02 main .cta-final a:not(.acao):not(.canal-acao):not(.rede):not(.btn){color:#fff}
+body.gvl.servicos-v02 main .cta-final a:focus-visible{outline-color:#fff}
+body.gvl.servicos-v02.avaliar-v02 main .cta-final .acao{background:#fff;color:var(--g-blue-dark);border-color:#fff}
+body.gvl.servicos-v02.avaliar-v02 main .cta-final .acao:hover{background:var(--g-ice);color:var(--g-blue-dark)}
+body.gvl.servicos-v02.empresa-v02 main .assinatura{border-top-color:#ffffff59;color:#fff}
+@media(max-width:700px){
+  body.gvl.servicos-v02 main .cta-final{padding:30px 0 80px}
+  body.gvl.servicos-v02 main .cta-final>.wrap{padding:44px 24px;border-radius:26px}
+}
+
+/* ---------- Superfícies de vidro: cartões, avisos e faixas --------------- */
+body.gvl.servicos-v02 main :is(.ponto-cartao,.tecnico,.aviso,.vf-status){
+  background:var(--glass),var(--glass-solid);border:1px solid var(--glass-line);border-radius:22px;
+  box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)
+}
+body.gvl.servicos-v02 main :is(.ponto-cartao,.aviso){border-left:4px solid var(--g-light)}
+body.gvl.servicos-v02 main .vf-status.ok{border-left:6px solid var(--g-light)}
+body.gvl.servicos-v02 main .vf-status.bad{border-left:6px solid #f97066}
+body.gvl.servicos-v02 main :is(.orientacao,.experiencia,.como,.percurso,.pensamento){
+  background:linear-gradient(180deg,#ffffff00,#9cc2ec0a 30%,#9cc2ec0a 70%,#ffffff00)
+}
+body.gvl.servicos-v02.metodologia-v02 main .bim{
+  background:radial-gradient(60% 80% at 80% 50%,#25528066,transparent 70%),linear-gradient(180deg,transparent,#1c416833 50%,transparent);
+  color:var(--g-ice)
+}
+body.gvl.servicos-v02.metodologia-v02 main .bim a{color:var(--g-light)}
+
+/* ---------- Linhas e marcadores que eram azul-escuro --------------------- */
+body.gvl.servicos-v02 main :is(.canais,.ponto,.situacao,.compromisso,.destaque){border-top-color:var(--acento)}
+body.gvl.servicos-v02 main .nota-fotos{border-left-color:var(--g-light)}
+body.gvl.servicos-v02 main :is(.passos li,.momento,.compromisso .num)::before,
+body.gvl.servicos-v02 main .compromisso .num{color:var(--g-light);border-color:var(--g-light)}
+body.gvl.servicos-v02 main summary{font-family:var(--f-display);font-weight:600;color:#fff}
+body.gvl.servicos-v02 main summary::after{color:var(--g-light)}
+body.gvl.servicos-v02 main details[open] summary{color:var(--g-light)}
+body.gvl.servicos-v02 main details :is(p,li,div){color:#cfdbe7}
+
+/* ---------- Contato -------------------------------------------------------- */
+body.gvl.servicos-v02.contato-v02 main .fone-principal{font-family:var(--f-display);font-weight:600;letter-spacing:-.02em}
+
+/* ---------- Empresa: o selo da marca sobre placa clara, como os clientes da Home */
+body.gvl.servicos-v02.empresa-v02 main .selo-marca{
+  box-sizing:border-box;padding:20px 24px;border-radius:16px;background:#eef2f6;border:1px solid var(--glass-line)
+}
+
+/* ---------- Privacidade, Verificar e 404 ---------------------------------- */
+body.gvl.servicos-v02.privacidade-v02 main .privacy-hero h1{font-size:clamp(42px,5vw,72px)}
+body.gvl.servicos-v02.privacidade-v02 main .privacy-section{border-top-color:var(--line)}
+body.gvl.servicos-v02:is(.verificar-v02,.erro-v02) main h1{font-size:clamp(36px,4.6vw,60px)}
+body.gvl.servicos-v02.verificar-v02 main :is(.vf-total,.vf-svc-price){color:var(--g-light)}
+body.gvl.servicos-v02.verificar-v02 main .vf-status :is(h2,p){color:#fff}
+body.gvl.servicos-v02.verificar-v02 main .vf-note{border-left-color:var(--acento)}
+
+/* ---------- Alto contraste do sistema: superfícies voltam às cores do usuário */
+@media (forced-colors:active){
+  body.gvl.servicos-v02 main :is(.ponto-cartao,.tecnico,.aviso,.vf-status,.cta-final>.wrap,.acao,.canal-acao,.rede){
+    border:1px solid CanvasText;background:Canvas;color:CanvasText;box-shadow:none
+  }
+}

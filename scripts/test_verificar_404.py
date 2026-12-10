@@ -202,12 +202,13 @@ class VerificarE404Tests(unittest.TestCase):
             expected = re.search(pattern, precedent, re.S).group().replace(' aria-current="page"', '')
             self.assertEqual(re.search(pattern, vf, re.S).group(), expected)
             self.assertEqual(re.search(pattern, nf, re.S).group(), expected.replace('"../', '"/'))
-        for page, klass in ((vf, 'servicos-v02 verificar-v02'), (nf, 'servicos-v02 erro-v02')):
+        for page, klass in ((vf, 'servicos-v02 verificar-v02 gvl'), (nf, 'servicos-v02 erro-v02 gvl')):
             self.assertIn(f'<body class="{klass}">', page)
             self.assertIn('class="skip" href="#conteudo"', page)
             self.assertIn('aria-expanded="false" aria-controls="site-nav"', page)
             self.assertIn('assets/css/servicos-v02.css', page)
             self.assertIn('assets/css/rodape-v02.css', page)
+            self.assertIn('assets/css/institucional-gvl.css', page)
             self.assertNotIn('assets/css/style.css', page)
 
     def test_check_recusa_saida_antiga_ausente_e_crlf_sem_escrever(self):
