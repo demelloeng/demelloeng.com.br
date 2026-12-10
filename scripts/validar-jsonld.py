@@ -8,9 +8,9 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-TYPES = set('Answer BreadcrumbList City ContactPoint Country EducationalOccupationalCredential '
-            'FAQPage ListItem Offer OfferCatalog Organization Person PostalAddress ProfessionalService '
-            'Question Service State WebSite'.split())
+TYPES = set('Answer BreadcrumbList City CollectionPage ContactPoint Country CreativeWork '
+            'EducationalOccupationalCredential FAQPage ItemList ListItem Offer OfferCatalog Organization Person '
+            'Place PostalAddress ProfessionalService Question Service State Thing WebSite'.split())
 
 
 class Scripts(HTMLParser):

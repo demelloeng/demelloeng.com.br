@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera contato/index.html (página Contato V02) a partir da copy aprovada.
 
-Fonte única do texto: docs/arquivo/contato-v02-20261103/COPY_CONTATO_V03_20261103.md
+Fonte única do texto: docs/arquivo/contato-v02-20261103/COPY_CONTATO_V04_20261209.md
 Saída (a única): contato/index.html
 
 Uso:
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-COPY = REPO / "docs/arquivo/contato-v02-20261103/COPY_CONTATO_V03_20261103.md"
+COPY = REPO / "docs/arquivo/contato-v02-20261103/COPY_CONTATO_V04_20261209.md"
 SAIDA = REPO / "contato/index.html"
 ORIGEM = "https://demelloeng.com.br"
 
@@ -32,7 +32,7 @@ CAMPOS = (
     "TITULO SEO", "DESCRICAO SEO", "IDENTIFICACAO DA PAGINA", "H1", "TEXTO DE ABERTURA", "ACAO PRINCIPAL", "ACAO SECUNDARIA",
     "H2 CANAIS", "RESPONSAVEL", "CREDENCIAL",
     "GRUPO PRINCIPAL", "TELEFONE PRINCIPAL", "ACAO WHATSAPP", "ACAO LIGAR",
-    "GRUPO OUTROS", "ROTULO TELEFONE ADICIONAL", "TELEFONE ADICIONAL", "ROTULO EMAIL", "EMAIL",
+    "GRUPO OUTROS", "ROTULO CONTATO DIRETO", "CONTATO DIRETO", "ROTULO EMAIL", "EMAIL",
     "GRUPO REDES", "REDE INSTAGRAM", "REDE FACEBOOK", "REDE LINKEDIN",
     "H2 ESTIMATIVA", "TEXTO ESTIMATIVA", "ACAO ESTIMATIVA",
     "H2 DOCUMENTOS", "TEXTO DOCUMENTOS", "H2 SEDE", "SEDE", "ATENDIMENTO",
@@ -43,8 +43,11 @@ REDES = (
     ("REDE FACEBOOK", "facebook", "https://www.facebook.com/demelloeng/"),
     ("REDE LINKEDIN", "linkedin", "https://www.linkedin.com/company/demello-engenharia/"),
 )
-WHATSAPP = "https://wa.me/5541985124056"  # contato pessoal preservado
-WHATSAPP_EMPRESA = "https://wa.me/554498202552"  # CTA inicial: WhatsApp Business DEMELLO
+# Telefone único da empresa: o 44 (WhatsApp Business, o mesmo da Receita). O 41 pessoal de Marcos aparece
+# só nesta página, uma vez, como "Marcos, direto", com o link de WhatsApp dele (decisão 3 de Marcos, 09/12/2026).
+WHATSAPP_EMPRESA = "https://wa.me/554498202552"  # WhatsApp Business DEMELLO (cadastro sem o nono dígito)
+TELEFONE_EMPRESA = "44998202552"
+WHATSAPP_MARCOS = "https://wa.me/5541985124056"  # contato direto de Marcos, só na página de Contato
 
 # JSON-LD vigente da página, preservado byte a byte.
 JSONLD = ('{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,'
@@ -85,7 +88,7 @@ RODAPE = '''<footer class="site-footer rodape"><div class="wrap rodape-grade">
 <div class="rodape-marca"><img src="../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="230" height="67"><p class="tag">projetos possíveis, planos reais</p>
 <p class="legal">Marcos de Mello Silva Engenharia LTDA<br>CNPJ 65.613.230/0001-71<br>CREA-PR PJ nº 92585<br>Responsável técnico: CREA-PR 146906/D</p></div>
 <nav class="rodape-col" aria-label="Rodapé"><p class="t">Navegação</p><a href="../">Início</a><a href="../servicos/">Serviços</a><a href="../experiencia-tecnica/">Portfólio</a><a href="../metodologia/">Como trabalhamos</a><a href="../empresa/">Empresa</a><a href="../empresa/trajetoria-do-fundador.html">Trajetória do fundador</a><a href="../contato/">Contato</a><a href="../privacidade/">Privacidade</a></nav>
-<div class="rodape-col"><p class="t">Contato</p><a href="mailto:marcos@demelloeng.com.br">marcos@demelloeng.com.br</a><a href="tel:+5541985124056">(41) 98512-4056</a><a href="tel:+5544998202552">(44) 99820-2552</a><a href="https://wa.me/554498202552">WhatsApp</a><a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="rodape-col"><p class="t">Contato</p><a href="mailto:marcos@demelloeng.com.br">marcos@demelloeng.com.br</a><a href="tel:+5544998202552">(44) 99820-2552</a><a href="https://wa.me/554498202552">WhatsApp</a><a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a></div>
 <div class="rodape-col"><p class="t">Onde estamos</p><span>R. Pedro Ivo, 730, Centro</span><span>Curitiba/PR · CEP 80010-020</span><span>Atendimento em todo o Brasil</span></div>
 </div><div class="wrap rodape-barra"><p class="rodape-normas">Projetos conforme as normas técnicas da ABNT e do Corpo de Bombeiros do estado da obra. Cada projeto entregue com ART registrada no CREA.<br>NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650</p><p>© 2026 Marcos de Mello Silva Engenharia LTDA</p><p class="sa-badge-wrap" style="margin:14px 0 0"><a class="sa-badge" href="https://www.simpleanalytics.com?utm_source=demelloeng.com.br&amp;utm_content=badge" referrerpolicy="origin" target="_blank"><img src="/assets/images/simple-analytics-badge.svg" width="126" height="30" alt="Simple Analytics" loading="lazy"></a></p></div></footer>'''
 
@@ -127,10 +130,11 @@ def montar(texto_copy: str) -> str:
     titulo, descricao = esc(c["TITULO SEO"]), esc(c["DESCRICAO SEO"])
     url = f"{ORIGEM}/contato/"
     principal = c["TELEFONE PRINCIPAL"]
-    wa = f"https://wa.me/55{digitos(principal)}"
-    assert wa == WHATSAPP, "o número principal da copy diverge do destino de WhatsApp publicado no menu e no rodapé"
+    assert digitos(principal) == TELEFONE_EMPRESA, "o telefone principal da copy deve ser o da empresa (44)"
+    wa = WHATSAPP_EMPRESA
     tel_principal = f"tel:+55{digitos(principal)}"
-    adicional = c["TELEFONE ADICIONAL"]
+    direto = c["CONTATO DIRETO"]
+    assert f"https://wa.me/55{digitos(direto)}" == WHATSAPP_MARCOS, "o contato direto da copy diverge do WhatsApp de Marcos"
     redes = "\n".join(
         f'<li><a class="rede" href="{href}" target="_blank" rel="noopener">{ICONES[icone]}<span>{esc(c[campo])}</span></a></li>'
         for campo, icone, href in REDES
@@ -168,7 +172,7 @@ def montar(texto_copy: str) -> str:
 <div class="canal-grupo canal-principal"><h3>{esc(c["GRUPO PRINCIPAL"])}</h3><p class="fone-principal">{esc(principal)}</p>
 <p class="canal-acoes"><a class="canal-acao canal-acao-wa" href="{wa}" target="_blank" rel="noopener" aria-label="{esc(c["ACAO WHATSAPP"])}: {esc(principal)}">{ICONES["whatsapp"]}<span>{esc(c["ACAO WHATSAPP"])}</span></a><a class="canal-acao canal-acao-tel" href="{tel_principal}" aria-label="{esc(c["ACAO LIGAR"])}: {esc(principal)}">{ICONES["telefone"]}<span>{esc(c["ACAO LIGAR"])}</span></a></p></div>
 <div class="canal-grupo"><h3>{esc(c["GRUPO OUTROS"])}</h3>
-<dl class="outros"><div class="canal"><dt>{esc(c["ROTULO TELEFONE ADICIONAL"])}</dt><dd><a href="tel:+55{digitos(adicional)}">{esc(adicional)}</a></dd></div>
+<dl class="outros"><div class="canal"><dt>{esc(c["ROTULO CONTATO DIRETO"])}</dt><dd><a href="{WHATSAPP_MARCOS}" target="_blank" rel="noopener">{esc(direto)}</a></dd></div>
 <div class="canal"><dt>{esc(c["ROTULO EMAIL"])}</dt><dd><a href="{esc(mailto(c["EMAIL"]))}">{esc(c["EMAIL"])}</a></dd></div></dl></div>
 <div class="canal-grupo"><h3>{esc(c["GRUPO REDES"])}</h3>
 <ul class="redes">
@@ -193,6 +197,9 @@ def montar(texto_copy: str) -> str:
     # O telefone principal aparece UMA vez como texto visível do <main> (os dois destinos ficam em href e aria-label).
     miolo = re.sub(r"<[^>]+>", " ", re.search(r"<main[\s\S]*?</main>", pagina).group(0))
     assert miolo.count(principal) == 1, "o telefone principal deve aparecer uma única vez no texto visível"
+    # O 41 de Marcos: uma vez no texto e uma no link, nunca em tel:, aria-label ou JSON-LD.
+    assert pagina.count(direto) == 1 and pagina.count(WHATSAPP_MARCOS) == 1, "o contato direto aparece uma vez no texto e uma no link"
+    assert digitos(direto) not in JSONLD and "tel:+55" + digitos(direto) not in pagina
     return pagina
 
 

@@ -84,6 +84,55 @@ class ExperienciaTests(unittest.TestCase):
             if normalized not in removed:
                 self.assertIn(normalized, visible)
 
+    def test_jsonld_casos_atribuidos_ao_responsavel_tecnico(self):
+        """Decisão 4b de Marcos (09/12/2026): cada caso é do responsável técnico, nunca da empresa."""
+        import html as html_lib
+        import json
+        page = (ROOT / 'experiencia-tecnica/index.html').read_text(encoding='utf-8')
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+        self.assertEqual(len(blocks), 1)
+        self.assertNotIn('#organization', blocks[0])
+        graph = json.loads(blocks[0])['@graph']
+        self.assertEqual([node['@type'] for node in graph], ['BreadcrumbList', 'CollectionPage'])
+        collection = graph[1]
+        self.assertEqual(collection['url'], 'https://demelloeng.com.br/experiencia-tecnica/')
+        self.assertEqual(collection['mainEntity']['@type'], 'ItemList')
+        elements = collection['mainEntity']['itemListElement']
+        self.assertEqual(collection['mainEntity']['numberOfItems'], len(elements))
+        self.assertEqual([e['position'] for e in elements], list(range(1, len(elements) + 1)))
+        # Os casos são exatamente as fichas da página (4 em destaque e 7 complementares), na mesma ordem.
+        cards = re.findall(r'<article class="projeto-(?:principal|complementar)"><h3>([^<]+)</h3>', page)
+        self.assertEqual(len(cards), 11)
+        self.assertEqual([e['item']['name'] for e in elements], [html_lib.unescape(c) for c in cards])
+        person = 'https://demelloeng.com.br/#marcos-de-mello-silva'
+        self.assertIn(f'"@id":"{person}"', (ROOT / 'empresa/trajetoria-do-fundador.html').read_text(encoding='utf-8'))
+        visible = ' '.join(html_lib.unescape(re.sub(r'<[^>]+>', ' ', page.split('<main', 1)[1])).split())
+        for element in elements:
+            item = element['item']
+            with self.subTest(caso=item['name']):
+                self.assertEqual(element['@type'], 'ListItem')
+                self.assertEqual(item['@type'], 'CreativeWork')
+                self.assertEqual(item['creator'], {'@id': person})
+                # Só o que a página publica: nome, local, disciplinas e texto da ficha. Nada de autor
+                # institucional, cliente, data, valor, status, ART ou imagem.
+                self.assertLessEqual(set(item), {'@type', 'name', 'description', 'about', 'spatialCoverage', 'creator'})
+                self.assertEqual(item['spatialCoverage']['@type'], 'Place')
+                self.assertIn(item['spatialCoverage']['name'], visible)
+                self.assertIn(item['description'], visible)
+                for discipline in item.get('about', []):
+                    self.assertEqual(discipline['@type'], 'Thing')
+                    self.assertIn(discipline['name'], visible)
+        # As demonstrações BIM (representações; a de terraplanagem é ilustrativa) ficam fora da lista.
+        self.assertNotIn('ilustrativ', blocks[0])
+        self.assertNotIn('Colégio Djalma Marinho — terraplanagem', [e['item']['name'] for e in elements])
+
+    def test_destinos_corrigidos_no_gerador(self):
+        page = (ROOT / 'experiencia-tecnica/index.html').read_text(encoding='utf-8')
+        self.assertIn('<a href="../servicos/projeto-terraplanagem/">Explorar a demonstração de terraplanagem.</a>', page)
+        self.assertNotIn('projeto-terraplanagem'.replace('planagem', 'plenagem'), page)
+        self.assertNotIn('5541985124056', page)
+        self.assertIn('<a href="https://wa.me/554498202552">Prefere conversar? Fale pelo WhatsApp.</a>', page)
+
     def test_check_nao_escreve(self):
         m=self.module()
         self.assertIn("if args.check:", (ROOT/'scripts/gerar-experiencia-v02.py').read_text(encoding='utf-8'))

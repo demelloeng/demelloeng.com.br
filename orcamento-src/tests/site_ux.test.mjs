@@ -47,7 +47,7 @@ test('HOME V02: primeira dobra apresenta o que a DEMELLO projeta e leva à estim
   assert.match(hero, /Da planta de casa aos projetos complementares: arquitetura, estrutura e instalações desenvolvidas juntas, em BIM\./);
   assert.match(hero, /Também desenvolvemos projetos de terraplanagem\./);
   assert.match(hero, /<a class="btn-cta" href="\.\/orcamento\/\?situacao=build">Calcular estimativa<\/a>/);
-  assert.match(hero, /<a class="wa-link"[^>]*href="https:\/\/wa\.me\/5541985124056"/);
+  assert.match(hero, /<a class="wa-link"[^>]*href="https:\/\/wa\.me\/554498202552"/);
   // Home V02 (ordem de Marcos, 17/11/2026): os dois CTAs comerciais continuam os únicos dentro de .actions;
   // o terceiro link é secundário e leva à vitrine da própria Home, nunca ao catálogo /servicos/.
   const acoes = hero.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? '';

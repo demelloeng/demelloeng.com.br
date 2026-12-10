@@ -17,12 +17,48 @@ const ORIGIN = 'https://demelloeng.com.br';
 const read = (p) => readFile(path.join(siteRoot, p), 'utf8');
 const exists = (p) => access(path.join(siteRoot, p)).then(() => true, () => false);
 
-test('Contato: CTA inicial abre WhatsApp institucional e telefone da empresa mantém o número exibido', async () => {
+test('Contato: o 44 é o contato principal da empresa e o 41 aparece só como "Marcos, direto"', async () => {
+  // Decisão 3 de Marcos (09/12/2026): telefone único da empresa é o 44; o 41 pessoal fica só aqui, uma vez.
   const html = await read('contato/index.html');
   const hero = html.match(/<section class="hero[\s\S]*?<\/section>/)?.[0];
   assert.match(hero, /href="https:\/\/wa\.me\/554498202552"[^>]*>Falar no WhatsApp<\/a>/);
-  assert.match(html, /<dt>Telefone da empresa<\/dt><dd><a href="tel:\+5544998202552">\(44\) 99820-2552<\/a>/);
-  assert.match(html, /class="canal-acao canal-acao-wa" href="https:\/\/wa\.me\/5541985124056"/);
+  assert.match(html, /<p class="fone-principal">\(44\) 99820-2552<\/p>/);
+  assert.match(html, /class="canal-acao canal-acao-wa" href="https:\/\/wa\.me\/554498202552"/);
+  assert.match(html, /class="canal-acao canal-acao-tel" href="tel:\+5544998202552"/);
+  assert.match(html, /<dt>Marcos, direto<\/dt><dd><a href="https:\/\/wa\.me\/5541985124056" target="_blank" rel="noopener">\(41\) 98512-4056<\/a>/);
+});
+
+// O 41 (pessoal de Marcos) não pode voltar ao schema nem a página alguma fora de /contato/.
+const PHONE_41 = /98512[-\s.]?4056|41\s?985124056/g;
+test('Telefone 41: nenhum JSON-LD nem arquivo publicado fora de /contato/ o leva; na Contato, uma vez no texto e uma no link', async () => {
+  const allow = (await read('.github/pages/allowlist.txt')).split(/\r?\n/).map((l) => l.split('#')[0].trim()).filter(Boolean);
+  const files = allow.filter((l) => !l.includes('*'));
+  for (const pattern of allow.filter((l) => l.endsWith('/**'))) {
+    const dir = pattern.slice(0, -3);
+    for (const entry of await readdir(path.join(siteRoot, dir), { recursive: true })) files.push(`${dir}/${entry.replaceAll(path.sep, '/')}`);
+  }
+  const text = files.filter((f) => /\.(html|m?js|css|json|xml|txt|webmanifest|svg)$/.test(f));
+  assert.ok(text.length > 100, `arquivos de texto publicados: ${text.length}`);
+  for (const file of text) {
+    const source = await read(file);
+    for (const [, block] of source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      assert.doesNotMatch(block, PHONE_41, `${file}: o 41 não entra em dado estruturado`);
+    }
+    if (file === 'contato/index.html') continue;
+    assert.doesNotMatch(source, PHONE_41, `${file}: o 41 só pode aparecer em /contato/`);
+  }
+  const contato = await read('contato/index.html');
+  assert.deepEqual(contato.match(PHONE_41), ['41985124056', '98512-4056']);  // o link e o texto
+  assert.equal(contato.split('(41) 98512-4056').length - 1, 1, 'uma vez no texto');
+  assert.equal(contato.split('https://wa.me/5541985124056').length - 1, 1, 'uma vez no link');
+  assert.doesNotMatch(contato, /tel:\+5541/);
+  const home = await read('index.html');
+  const org = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'].find((n) => n['@type'] === 'ProfessionalService');
+  assert.equal(org.telephone, '+55-44-99820-2552');
+  assert.deepEqual(org.contactPoint.map((c) => c.telephone), ['+55-44-99820-2552']);
+  // Decisão 4b (09/12/2026): os quatro perfis da empresa, nessa ordem.
+  assert.deepEqual(org.sameAs, ['https://www.instagram.com/demelloeng/', 'https://www.linkedin.com/company/demello-engenharia/',
+    'https://www.facebook.com/demelloeng/', 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30']);
 });
 
 const SERVICE_SLUGS = [
@@ -469,7 +505,7 @@ test('Como trabalhamos V02: cinco momentos, responsabilidade transversal e entra
     '../servicos/compatibilizacao-bim/', '../empresa/', '../empresa/trajetoria-do-fundador.html']) {
     assert.ok(main.includes(`href="${href}"`), href);
   }
-  assert.match(main, /href="https:\/\/wa\.me\/5541985124056"/);
+  assert.match(main, /href="https:\/\/wa\.me\/554498202552"/);
   assert.doesNotMatch(main, /no mesmo modelo|em tempo real|se atualizam junto|nenhuma fica para depois|Primeiro o valor inicial/);
   assert.doesNotMatch(html, /"@type":"Service"/);
 });
@@ -561,14 +597,15 @@ test('/orcamento/: texto estático e indexável no HTML (decisão 89), nas duas 
   }
 });
 
-test('JSON-LD das nove páginas de serviço: Brasil em todas; Curitiba e Paraná nas de título local', () => {
+test('JSON-LD das nove páginas de serviço: Brasil em todas; Curitiba e Paraná nas de área local', () => {
   for (const slug of SERVICE_SLUGS) {
     const html = HTML[`servicos/${slug}/index.html`];
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const servico = ld['@graph'].find((n) => n['@type'] === 'Service');
     const brasil = { '@type': 'Country', name: 'Brasil' };
     const local = [{ '@type': 'City', name: 'Curitiba' }, { '@type': 'State', name: 'Paraná' }, brasil];
-    // Serviços com título local (scripts/seo_servicos.py, TITULOS_SEO) declaram Curitiba, Paraná e Brasil.
+    // Serviços de área local (scripts/seo_servicos.py, AREA_LOCAL) declaram Curitiba, Paraná e Brasil;
+    // a terraplanagem tem título nacional (decisão 2a, 09/12/2026) e mantém a área.
     const locais = ['projeto-prevencao-incendio', 'regularizacao', 'projeto-estrutural', 'projeto-hidrossanitario', 'compatibilizacao-bim', 'projeto-terraplanagem'];
     const expected = locais.includes(slug) ? local : brasil;
     assert.deepEqual(servico.areaServed, expected, `${slug}: areaServed`);

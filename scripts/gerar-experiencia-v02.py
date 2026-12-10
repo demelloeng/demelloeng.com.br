@@ -17,6 +17,14 @@ BASE = runpy.run_path(str(ROOT / 'scripts/gerar-construir-ou-ampliar-v02.py'))
 TITLE = 'Projetos de engenharia civil e experiência técnica | DEMELLO'
 DESCRIPTION = 'Conheça projetos de estruturas, instalações e outras disciplinas do acervo profissional de Marcos de Mello Silva, com registros técnicos e demonstrações BIM.'
 URL = 'https://demelloeng.com.br/experiencia-tecnica/'
+PERSON = 'https://demelloeng.com.br/#marcos-de-mello-silva'  # Person definida na Trajetória do fundador
+# Destinos trocados no gerador, sem reescrever a fonte consolidada (SHA fixado):
+# o slug publicado da terraplanagem (a ponte do slug antigo continua no ar) e o WhatsApp da empresa,
+# o 44; o 41 pessoal fica só na página de Contato (decisão 3 de Marcos, 09/12/2026).
+DESTINOS = {
+    '/servicos/projeto-terraplanagem/'.replace('planagem', 'plenagem'): '/servicos/projeto-terraplanagem/',
+    'https://wa.me/5541985124056': 'https://wa.me/554498202552',
+}
 BLOCKS = ('experience-hero', 'documented-indicators', 'featured-projects', 'additional-projects', 'bim-demonstrations', 'technical-provenance', 'final-cta')
 
 
@@ -37,6 +45,7 @@ def href(value):
     if value.startswith('seção '):
         return '#projetos'
     value = value.strip('`')
+    value = DESTINOS.get(value, value)
     return '..' + value if value.startswith('/') else value
 
 
@@ -297,6 +306,36 @@ def technical_provenance(text, home):
     ))
 
 
+def casos(text, main):
+    """Fichas de um bloco de casos, lidas da mesma fonte que gera os cartões da página."""
+    result = []
+    for section in re.split(r'^#### ', text, flags=re.M)[1:]:
+        name, body = section.split('\n', 1)
+        paragraphs = [t.strip() for t in re.split(r'\n\s*\n', body) if t.strip()]
+        place = re.fullmatch(r'\*\*([^*\n]+/[A-Z]{2})\*\*', paragraphs[0]).group(1)
+        node = {'@type': 'CreativeWork', 'name': name.strip()}
+        if main:
+            node['description'] = paragraphs[1]
+            disciplines = field(section, 'Disciplinas').split(' · ')
+            node['about'] = [{'@type': 'Thing', 'name': discipline} for discipline in disciplines]
+        else:
+            service = re.fullmatch(r'\*\*Serviços? registrados?:\*\* (.+)', paragraphs[1]).group(1)
+            node['description'] = service
+        node['spatialCoverage'] = {'@type': 'Place', 'name': place}
+        node['creator'] = {'@id': PERSON}  # o acervo é do responsável técnico, nunca da empresa
+        result.append(node)
+    return result
+
+
+def schema_portfolio(blocks):
+    """CollectionPage com os 11 casos das fichas (blocos 03 e 04). As demonstrações BIM do bloco 05
+    ficam fora: são representações, e a de terraplanagem é declarada ilustrativa na própria página."""
+    items = casos(blocks[2], True) + casos(blocks[3], False)
+    return {'@type': 'CollectionPage', 'url': URL, 'name': TITLE, 'mainEntity': {
+        '@type': 'ItemList', 'numberOfItems': len(items),
+        'itemListElement': [{'@type': 'ListItem', 'position': i, 'item': item} for i, item in enumerate(items, 1)]}}
+
+
 def montar(source):
     if hashlib.sha256(source.encode()).hexdigest() != COPY_SHA256:
         raise ValueError('Copy consolidada divergente; revisão editorial não autorizada.')
@@ -329,7 +368,7 @@ def montar(source):
     old = (ROOT / 'metodologia/index.html').read_text(encoding='utf-8')
     header = re.search(r'<header[\s\S]*?</header>', old).group().replace('href="../metodologia/" aria-current="page"', 'href="../metodologia/"').replace('href="../experiencia-tecnica/"', 'href="../experiencia-tecnica/" aria-current="page"')
     header = header.replace('<img src="../assets/images/logo-branca.png"', '<img fetchpriority="low" src="../assets/images/logo-branca.png"', 1)
-    graph = {'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Início','item':'https://demelloeng.com.br/'},{'@type':'ListItem','position':2,'name':'Portfólio','item':URL}]}]}
+    graph = {'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Início','item':'https://demelloeng.com.br/'},{'@type':'ListItem','position':2,'name':'Portfólio','item':URL}]},schema_portfolio(blocks)]}
     meta = f'<title>{TITLE}</title><meta name="description" content="{DESCRIPTION}"><link rel="canonical" href="{URL}">'
     meta += ''.join(f'<meta property="og:{k}" content="{v}">' for k,v in [('title',TITLE),('description',DESCRIPTION),('url',URL),('type','website'),('locale','pt_BR'),('image','https://demelloeng.com.br/assets/images/logo.png')])
     imports = {'imports': {'three':'../assets/vendor/three/build/three.module.js','three/addons/controls/OrbitControls.js':'../assets/vendor/three/examples/jsm/controls/OrbitControls.js','three/addons/loaders/GLTFLoader.js':'../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js'}}

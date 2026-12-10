@@ -136,7 +136,7 @@ def montar(texto_copy: str) -> str:
 <section class="como" data-block="framing" aria-labelledby="como-titulo"><div class="wrap"><h2 id="como-titulo">{texto('COMO TITULO')}</h2>{p('COMO INTRO', 'intro')}<ol class="passos">{passos}</ol>{p('COMO FECHO', 'fecho')}</div></section>
 <section class="atendimento wrap" data-block="technical-care" aria-labelledby="atendimento-titulo"><h2 id="atendimento-titulo">{texto('ATENDIMENTO TITULO')}</h2>{p('ATENDIMENTO INTRO 1', 'intro')}{p('ATENDIMENTO INTRO 2')}<div class="tecnicos-grade">{servicos}</div>{p('ATENDIMENTO DESTAQUE', 'destaque')}{p('ATENDIMENTO FECHO', 'fecho')}</section>
 <section class="faq wrap" data-block="faq" id="duvidas" aria-labelledby="faq-titulo"><h2 id="faq-titulo">{texto('FAQ TITULO')}</h2>{faq}</section>
-<section class="cta-final cta-band" data-block="final-cta" aria-labelledby="cta-titulo"><div class="wrap"><h2 id="cta-titulo">{texto('FINAL TITULO')}</h2>{p('FINAL TEXTO 1')}{p('FINAL TEXTO 2')}<p class="acoes">{cta}</p>{p('MICRO', 'micro')}<p class="secundaria"><a href="https://wa.me/5541985124056">{texto('WHATSAPP')}</a></p></div></section>
+<section class="cta-final cta-band" data-block="final-cta" aria-labelledby="cta-titulo"><div class="wrap"><h2 id="cta-titulo">{texto('FINAL TITULO')}</h2>{p('FINAL TEXTO 1')}{p('FINAL TEXTO 2')}<p class="acoes">{cta}</p>{p('MICRO', 'micro')}<p class="secundaria"><a href="https://wa.me/554498202552">{texto('WHATSAPP')}</a></p></div></section>
 </main>
 {RODAPE}<script src="../assets/js/nav.js" defer></script>
 <script src="../assets/js/analytics-sink.js" defer></script>
