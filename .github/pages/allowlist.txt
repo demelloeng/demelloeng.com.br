@@ -84,6 +84,7 @@ assets/images/fundador-aldeia-480.webp
 assets/images/fundador-trainee-480.webp
 assets/images/fundador-mercado-480.webp
 assets/images/fundador-trelica-480.webp
+assets/images/trajetoria-video-capa.webp
 assets/css/trajetoria-gvl.css
 assets/js/trajetoria-video.mjs
 
