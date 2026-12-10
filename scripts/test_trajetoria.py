@@ -106,7 +106,9 @@ class TrajetoriaTests(unittest.TestCase):
 
     def test_sem_id_do_youtube_nao_ha_bloco_nem_terceiro(self):
         m = self.modulo()
-        self.assertIsNone(m.VIDEO['youtube_id'])
+        # O vídeo publicado (10/12/2026) é o JyULEB8npXs; sem ID, a página volta a não ter bloco nem terceiro.
+        self.assertEqual(m.VIDEO['youtube_id'], 'JyULEB8npXs')
+        m.VIDEO['youtube_id'] = None
         pagina = m.montar(self.fonte())
         self.assertNotIn('youtube', pagina.lower())
         self.assertNotIn('trajetoria-video.mjs', pagina)

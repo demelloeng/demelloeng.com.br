@@ -32,7 +32,7 @@ OG_DESCRICAO = 'Processo administrativo nº 010/2026 — trajetória técnica de
 
 # Vídeo "Os autos". Publicar é ordem de Marcos; com o ID preenchido, o bloco entra na página.
 VIDEO = {
-    'youtube_id': None,
+    'youtube_id': 'JyULEB8npXs',
     'duracao': 'dois minutos e meio',
     'capa': '../assets/images/trajetoria-video-capa.webp',
     'capa_largura': 1280,

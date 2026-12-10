@@ -101,6 +101,7 @@ const EXTERNAL_ALLOWED = [
   /^https:\/\/www\.educacao\.pr\.gov\.br\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com(\/|$)/, /^https:\/\/unpkg\.com\/three@/,
   // Arquitetura V11: matérias de imprensa citadas na página (scripts/importar-copy-servico-v02.py, IMPRENSA). URLs exatas, não domínios.
   /^https:\/\/www\.instagram\.com\/reel\/DZpkXZBOcjA\/$/,
+  /^https:\/\/www\.youtube\.com\/watch\?v=JyULEB8npXs$/, // vídeo Os autos, publicado por Marcos em 10/12/2026
   /^https:\/\/www\.bemparana\.com\.br\/noticias\/parana\/colegio-civico-militar-da-grande-curitiba-cria-528-novas-vagas-apos-obra-de-ampliacao\/$/,
   /^https:\/\/www\.folhadecampolargo\.com\.br\/noticia\/56187\/ccm-djalma-marinho-recebe-investimento-historico-de-r-83-mil$/,
 ];
@@ -466,7 +467,7 @@ const PAGE_FACTS = {
   'empresa/index.html': ['67.761,78'],
   // Trajetória V02: texto V01 aprovado por Marcos em 10/12/2026 (docs/arquivo/trajetoria-v02-20261210/COPY_TRAJETORIA_V01_20261210.md),
   // cada fato com fonte na tabela da própria copy (currículo e Empresa); "Fl. 10", "Fl. 11" e "4D" são numeração e notação.
-  'empresa/trajetoria-do-fundador.html': ['2015', '2016', '2017', '25', '30', '10', '4', '11', '67.761,78'],
+  'empresa/trajetoria-do-fundador.html': ['2015', '2016', '2017', '25', '30', '10', '4', '11', '67.761,78', '010'],
 };
 
 test('nenhum número técnico, case ou credencial novo: todo numeral visível existe no conteúdo original (ou é limite/segurança documentado)', () => {
