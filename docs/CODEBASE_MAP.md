@@ -2,9 +2,25 @@
 last_mapped: 2026-12-04T01:59:56Z
 total_files: 570
 total_tokens: 568758
-commit: d5d1847
-branch: claude/reputacao-r09-entidade
+commit: d8f89cc
+branch: claude/visual-gvl-9-paginas
 ---
+
+> **Atualização de 10/12/2026 — Grafite, vidro e luz nas 9 páginas que faltavam.** Nota dirigida; o Cartographer não foi executado (a âncora passa à base `d8f89cc`). Decisões de Marcos de 09 e 10/12: só a pele, nível N2, com o mesmo texto e a mesma ordem de blocos; um PR; a Trajetória ganha gerador e o menu V02, e o título fica.
+> - **Folha nova `assets/css/institucional-gvl.css`**, carregada depois de `home-grafite-vidro-luz.css` com `<body class="servicos-v02 … gvl">`:
+>   - remapeia `--pale` e `--white`, que a camada da Home não cobre;
+>   - troca o azul usado como texto por azul-luz;
+>   - dá aos botões o estilo da Home: primário em luz azul, secundário em vidro;
+>   - transforma a `.cta-final` no bloco de luz da Home e os cartões em vidro;
+>   - devolve a cada página o tamanho do título (a regra `13cqi` da Home só vale dentro de `.hero-copy`).
+> - **Geradores tocados:** Contato, Construir ou ampliar, Avaliar, Empresa, Metodologia, Privacidade e Verificar/404. A mudança é só no `<head>`: as duas folhas e o preload Host Grotesk/Barlow no lugar do Source Sans. No `<body>`, só a classe `gvl`.
+> - **Gerador novo `scripts/gerar-trajetoria-v02.py`:**
+>   - fonte congelada em `docs/arquivo/trajetoria-v02-20261210/TRAJETORIA_FONTE_V01_20261210.html`, com SHA-256 fixado;
+>   - metadados, a Person do JSON-LD e o conteúdo do `<main>` saem byte a byte;
+>   - a moldura passa ao menu e ao rodapé V02, iguais aos da Empresa;
+>   - teste em `scripts/test_trajetoria.py`.
+> - **Nenhuma página tem mais a `.topbar`.** O `style.css` fica sem página que o carregue: só os testes antigos o leem.
+> - **Testes ajustados:** `hotfix`, porque a Trajetória entra no menu V02; `contact_clicks`, porque a posição `topbar` não é mais exigida; e `test_empresa`, `test_privacidade` e `test_verificar_404`, pela classe `gvl` e pela fonte.
 
 > **Atualização de 09/12/2026 — entidade R09: telefone, título da terraplanagem e schema do Portfólio.** Nota dirigida; o Cartographer não foi executado (a âncora passa à base `d5d1847`).
 > - **Telefone (decisão 3 de Marcos):** o 44 99820-2552 é o telefone único da empresa. O `telephone` da `ProfessionalService` na Home passa a `+55-44-99820-2552`. O `tel:` do 41 sai do rodapé V02 (constante `RODAPE` de `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py` e `gerar-construir-ou-ampliar-v02.py`, que as institucionais herdam, mais `footer.template.html` do catálogo) e, à mão, da Home e da Trajetória. As duas `cta_band` da Home e o "Prefere conversar?" de Avaliar, Metodologia e Portfólio apontam para `wa.me/554498202552`. Em Metodologia e Portfólio o destino é trocado no gerador (`DESTINOS`), sem reescrever a copy de SHA fixado. O 41 fica só em `/contato/`, uma vez, como "Marcos, direto", com o link de WhatsApp dele: copy nova `COPY_CONTATO_V04_20261209.md`, campos `ROTULO CONTATO DIRETO` e `CONTATO DIRETO` no lugar do telefone adicional. O gerador confere uma ocorrência no texto e uma no link, sem `tel:` e sem JSON-LD. O teste `Telefone 41` de `commercial_site.test.mjs` varre os arquivos de texto da allowlist e reprova o 41 em qualquer JSON-LD e fora de `/contato/`.
@@ -226,12 +242,12 @@ site/
 | `servicos/compatibilizacao-bim/` | gerada (perfil `compatibilizacao`, com `.copy.json`) | rico, composição estática, sem maquete | V02 |
 | `servicos/regularizacao/` | gerada (perfil `regularizacao`, com `.copy.json`) | rico, composição estática, sem maquete | V02 |
 | `servicos/orcamento-tecnico/` (Orçamento e cronograma) | gerada (perfil `orcamento`, com `.copy.json`) | rico, composição estática, sem maquete | V02 |
-| `avaliar-um-problema/`, `metodologia/`, `experiencia-tecnica/` | à mão | antigo (`style.css`) | antigo |
-| `empresa/index.html`, `empresa/trajetoria-do-fundador.html`, `privacidade/` | à mão | antigo | antigo |
-| `verificar/` | à mão | antigo, com `<style>` e `<script>` inline | antigo, sem Instagram nem LinkedIn |
-| `404.html` | à mão | antigo, caminhos absolutos | antigo |
+| `avaliar-um-problema/`, `metodologia/`, `empresa/index.html`, `privacidade/` | gerada (`gerar-<página>-v02.py`) | V02 + Grafite, vidro e luz (`institucional-gvl.css`) | V02 |
+| `empresa/trajetoria-do-fundador.html` | gerada (`gerar-trajetoria-v02.py`, fonte HTML congelada) | V02 + Grafite, vidro e luz, com `<style>` local do processo | V02 |
+| `experiencia-tecnica/` | gerada (`gerar-experiencia-v02.py`) | Portfólio V03 (Grafite, vidro e luz) | V02 |
+| `verificar/`, `404.html` | gerada (`gerar-verificar-404-v02.py`) | V02 + Grafite, vidro e luz; 404 com caminhos absolutos | V02 |
 
-**12 páginas V02 e 9 antigas.** O menu antigo traz Início, Construir ou ampliar, Outros serviços, Experiência, Como trabalhamos, Calcular estimativa, Contato e WhatsApp. O V02 traz Início, Serviços, Projetos, Como trabalhamos, Contato, o botão Construir ou ampliar, Calcular estimativa e WhatsApp. O rodapé antigo (`footer-in`, `fcol`) não tem Facebook nem segundo telefone.
+**Desde 10/12/2026 todas as páginas estão no V02 com Grafite, vidro e luz** (a linha abaixo é o retrato antigo). O menu antigo traz Início, Construir ou ampliar, Outros serviços, Experiência, Como trabalhamos, Calcular estimativa, Contato e WhatsApp. O V02 traz Início, Serviços, Projetos, Como trabalhamos, Contato, o botão Construir ou ampliar, Calcular estimativa e WhatsApp. O rodapé antigo (`footer-in`, `fcol`) não tem Facebook nem segundo telefone.
 
 ## 3. Módulo: pipeline de páginas de serviço
 
@@ -404,6 +420,7 @@ Ordem de `<link>` nas páginas ricas: `servicos-v02` → `servico-pagina-v02` �
 | `servico-estrutural-v02.css`, `servico-hidro-v02.css`, `servico-infra-v02.css` | acabamento por disciplina | `.servico-rico-<disciplina>` |
 | `contato-v02.css`, `construir-ou-ampliar-v02.css` | páginas próprias | `servicos-v02`, `rodape-v02` |
 | `home-20261024.css`, `home-opcao3-20261027.css`, `v02-proposta.css`, `home-grafite-vidro-luz.css` (por último) | Home | `v02-proposta` ainda traz o cabeçalho "aceite pendente" |
+| `institucional-gvl.css` | pele Grafite, vidro e luz das 9 páginas institucionais (tokens, botões, chamada final, cartões, tamanhos de título) | `servicos-v02`, `home-grafite-vidro-luz` (vem depois dela) |
 | `style.css`, `servicos.css` | site antigo (631 linhas em `style.css`) | `servicos.css` com `?v=2` nas antigas e `?v=8` na 404 e na privacidade |
 
 **Duplicações:** (1) as 11 regras do rodapé existem em `rodape-v02.css` e em `servico-pagina-v02.css`; as 4 páginas de projeto carregam só a segunda e as demais V02 só a primeira (a versão nova tem `min-height:0`, `padding:0` e `text-decoration:none` a mais, o que pode dar 1 px de diferença). (2) Fundo e padding do rodapé estão em `servicos-v02.css`, `home-opcao3` e `rodape-v02.css`. (3) `style.css` repete `.site-footer/.footer-in/.fcol` duas vezes; `.footer-grid` de `home-20261024.css` está órfão. (4) A legenda da maquete é literal em `servico-hidro-v02.css` e `servico-infra-v02.css`. (5) O menu móvel quebra em 1280 px (`servicos-v02`) e em 1120 px (`home-opcao3`).

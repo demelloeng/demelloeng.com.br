@@ -145,7 +145,9 @@ test('cobertura: TODO link de WhatsApp, telefone e e-mail de TODA página estát
   }
   assert.ok(total >= 90, `esperado muitos links de contato; achei ${total}`);
   for (const [c, n] of Object.entries(porCanal)) assert.ok(n > 0, c);
-  for (const pos of ['topbar', 'menu', 'footer', 'cta_band', 'contact_page']) assert.ok(porPosicao[pos] > 0, `posição ${pos} existe no site`);
+  // Desde 10/12/2026 nenhuma página tem a faixa superior (.topbar): a Trajetória foi a última a sair do menu antigo.
+  // "topbar" continua aceito pelo contrato (lista fechada), mas não é mais exigido no site.
+  for (const pos of ['menu', 'footer', 'cta_band', 'contact_page']) assert.ok(porPosicao[pos] > 0, `posição ${pos} existe no site`);
   assert.deepEqual(Object.keys(porPosicao).filter((p) => !PARAMS.placement(p)), []);
 });
 

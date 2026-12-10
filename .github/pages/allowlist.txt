@@ -282,3 +282,6 @@ assets/js/portfolio-vitrine.mjs
 # Serviços individuais V03: camada Grafite, vidro e luz.
 assets/css/servicos-pagina-gvl.css
 assets/js/servicos-pagina-gvl.mjs
+
+# Páginas institucionais V02 (Contato, Construir, Avaliar, Empresa, Metodologia, Trajetória, Privacidade, Verificar e 404): camada Grafite, vidro e luz.
+assets/css/institucional-gvl.css

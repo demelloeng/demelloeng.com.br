@@ -138,11 +138,13 @@ def cabeca(meta: dict[str, str], canonical: str, base: str, estilo: str, extra: 
 <meta name="theme-color" content="#26323e">
 <meta name="robots" content="{meta['ROBOTS']}">
 {canonical}<link rel="icon" href="{base}assets/images/favicon.png">
-<link rel="preload" href="{base}assets/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{base}assets/fonts/source-sans-3-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}assets/fonts/host-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}assets/css/servicos-v02.css?v=7">
 <link rel="stylesheet" href="{base}assets/css/rodape-v02.css?v=1">
 <style>{estilo}</style>
+<link rel="stylesheet" href="{base}assets/css/home-grafite-vidro-luz.css?v=20261204-v04">
+<link rel="stylesheet" href="{base}assets/css/institucional-gvl.css?v=1">
 '''
 
 
@@ -163,7 +165,7 @@ def montar_verificar(copy: str, logica: str) -> str:
 <meta charset="utf-8">
 <!-- Gerado por scripts/gerar-verificar-404-v02.py. Fontes: {COPY_VF.relative_to(REPO).as_posix()} (SHA-256 {SHA[COPY_VF]}) e {LOGICA.relative_to(REPO).as_posix()} (SHA-256 {SHA[LOGICA]}). Não editar HTML à mão. -->
 {cabeca(meta, f'<link rel="canonical" href="{URL_VF}">' + chr(10), '../', STYLE_VF)}</head>
-<body class="servicos-v02 verificar-v02"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<body class="servicos-v02 verificar-v02 gvl"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header"><div class="wrap header-inner"><a class="logo" href="../"><img src="../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="760" height="220"></a><button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="nav" id="site-nav" aria-label="Principal">{MENU}</nav></div></header>
 <main id="conteudo">
 <section class="vf-hero">
@@ -203,7 +205,7 @@ def montar_404(copy: str) -> str:
 <meta charset="utf-8">
 <!-- Gerado por scripts/gerar-verificar-404-v02.py. Fonte: {COPY_404.relative_to(REPO).as_posix()} (SHA-256 {SHA[COPY_404]}). Não editar HTML à mão. Sem canonical; caminhos absolutos. -->
 {cabeca(meta, '', '/', STYLE_404)}</head>
-<body class="servicos-v02 erro-v02"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<body class="servicos-v02 erro-v02 gvl"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header"><div class="wrap header-inner"><a class="logo" href="/"><img src="/assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="760" height="220"></a><button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="nav" id="site-nav" aria-label="Principal">{MENU_404}</nav></div></header>
 <main id="conteudo">
 <section class="erro wrap">

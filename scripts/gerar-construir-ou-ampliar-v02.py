@@ -146,14 +146,16 @@ def montar(texto_copy: str) -> str:
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{ORIGEM}/assets/images/logo.png">
 <link rel="icon" href="../assets/images/favicon.png">
-<link rel="preload" href="../assets/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/source-sans-3-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/host-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/servicos-v02.css?v=7">
 <link rel="stylesheet" href="../assets/css/rodape-v02.css?v=1">
 <link rel="stylesheet" href="../assets/css/construir-ou-ampliar-v02.css?v=1">
+<link rel="stylesheet" href="../assets/css/home-grafite-vidro-luz.css?v=20261204-v04">
+<link rel="stylesheet" href="../assets/css/institucional-gvl.css?v=1">
 <script type="application/ld+json">{JSONLD}</script>
 </head>
-<body class="servicos-v02 construir-v02"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<body class="servicos-v02 construir-v02 gvl"><a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header"><div class="wrap header-inner"><a class="logo" href="../"><img src="../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="760" height="220"></a><button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="nav" id="site-nav" aria-label="Principal">{MENU}</nav></div></header>
 <main id="conteudo">
 <section class="hero wrap" data-block="landing-hero"><div><p class="eyebrow">{txt(c["IDENTIFICACAO DA PAGINA"])}</p><h1>{txt(c["H1"])}</h1></div><div class="hero-copy"><p>{txt(c["TEXTO DE ABERTURA 1"])}</p><p>{txt(c["TEXTO DE ABERTURA 2"])}</p>
