@@ -44,10 +44,10 @@ test('shared navigation: commercial order, estimate CTA highlighted, Contato and
     const html = await readFile(path.join(siteRoot, page), 'utf8');
     const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
     const labels = [...nav.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map((match) => match[1].trim());
-    assert.deepEqual(labels, ['index.html', 'servicos/index.html', 'contato/index.html', 'construir-ou-ampliar/index.html', 'avaliar-um-problema/index.html', 'metodologia/index.html', 'experiencia-tecnica/index.html', 'empresa/index.html'].includes(page) ? expectedV02 : expected, page);
+    assert.deepEqual(labels, ['index.html', 'servicos/index.html', 'contato/index.html', 'construir-ou-ampliar/index.html', 'avaliar-um-problema/index.html', 'metodologia/index.html', 'experiencia-tecnica/index.html', 'empresa/index.html', 'empresa/trajetoria-do-fundador.html'].includes(page) ? expectedV02 : expected, page);
     assert.match(nav, /<a class="nav-budget" href="(?:\.\/|(?:\.\.\/)+)orcamento\/"/);
     // O botão novo vem logo antes do orçamento e leva à jornada principal; só as páginas V02 o têm.
-    if (['index.html', 'servicos/index.html', 'contato/index.html', 'construir-ou-ampliar/index.html', 'avaliar-um-problema/index.html', 'metodologia/index.html', 'experiencia-tecnica/index.html', 'empresa/index.html'].includes(page)) assert.match(nav, /<a class="nav-build" href="(?:\.\/|(?:\.\.\/)+)construir-ou-ampliar\/"(?: aria-current="page")?>Construir ou reformar<\/a><a class="nav-budget"/, page);
+    if (['index.html', 'servicos/index.html', 'contato/index.html', 'construir-ou-ampliar/index.html', 'avaliar-um-problema/index.html', 'metodologia/index.html', 'experiencia-tecnica/index.html', 'empresa/index.html', 'empresa/trajetoria-do-fundador.html'].includes(page)) assert.match(nav, /<a class="nav-build" href="(?:\.\/|(?:\.\.\/)+)construir-ou-ampliar\/"(?: aria-current="page")?>Construir ou reformar<\/a><a class="nav-budget"/, page);
     assert.match(nav, /<a class="nav-extra nav-whatsapp" href="https:\/\/wa\.me\/554498202552"/);
   }
 });

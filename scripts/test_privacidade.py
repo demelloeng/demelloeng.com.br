@@ -103,7 +103,8 @@ class PrivacyTests(unittest.TestCase):
                     path /= 'index.html'
                 self.assertTrue(path.is_file(), f'{tag}: destino local ausente {target}')
         self.assertNotIn('<form', page)
-        self.assertIn('body class="servicos-v02 privacidade-v02"', page)
+        self.assertIn('body class="servicos-v02 privacidade-v02 gvl"', page)
+        self.assertIn('assets/css/institucional-gvl.css', page)
         self.assertIn('@media(max-width:760px)', page)
 
     def test_metadata_and_existing_scripts_preserved_and_no_new_executable_script(self):
@@ -120,7 +121,7 @@ class PrivacyTests(unittest.TestCase):
                          '../assets/js/analytics-sink.js', '../assets/js/contato-flutuante.js', '../assets/js/meta-pixel.js',
                          '../assets/js/site-analytics.mjs'])
         self.assertEqual(scripts[0].get('type'), 'application/ld+json')
-        self.assertIn('source-sans-3-latin-400-normal.woff2', page)
+        self.assertIn('host-grotesk-var-latin.woff2', page)  # fontes do Grafite, vidro e luz desde 10/12/2026
         self.assertIn('CNPJ 65.613.230/0001-71', page)
         self.assertNotIn('unpkg', page.lower())
 

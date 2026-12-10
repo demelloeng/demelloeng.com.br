@@ -183,7 +183,8 @@ class EmpresaTests(unittest.TestCase):
                 if path.is_dir():
                     path /= 'index.html'
                 self.assertTrue(path.is_file(), f'{tag}: destino local ausente {target}')
-        self.assertIn('body class="servicos-v02 empresa-v02"', page)
+        self.assertIn('body class="servicos-v02 empresa-v02 gvl"', page)
+        self.assertIn('assets/css/institucional-gvl.css', page)
         self.assertIn('@media(max-width:760px)', page)
         self.assertIn('overflow-wrap:break-word', page)
 
