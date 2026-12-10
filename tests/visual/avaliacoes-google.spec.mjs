@@ -15,7 +15,7 @@ for (const largura of [390, 1440]) {
     await page.goto('/index.html');
     const bloco = page.getByRole('region', { name: 'Avaliações no Google' });
     const faixa = bloco.locator('#avaliacoes-google-cartoes');
-    await expect(faixa.getByRole('article')).toHaveCount(5);
+    await expect(faixa.getByRole('article')).toHaveCount(6);
     await expect(bloco.getByRole('button', { name: 'Pausar rotação' })).toBeHidden();
 
     const proximo = bloco.getByRole('button', { name: 'Próximo' });
