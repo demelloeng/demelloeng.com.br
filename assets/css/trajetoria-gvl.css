@@ -1,0 +1,412 @@
+/* Trajetória do fundador V02 no "Grafite, vidro e luz" (N3, por ordem de Marcos de 09 e 10/12/2026).
+   Composição: os autos de um processo sobre vidro. A capa é a folha de rosto, as movimentações correm numa
+   linha do tempo de azul-luz, as fotos são anexos presos às folhas e o carimbo é o único elemento em cor
+   quente. Carimbos, campos e sentença usam a Special Elite, a fonte que Marcos aprovou só para esta página
+   (06/10/2026). Vem depois de home-grafite-vidro-luz.css e institucional-gvl.css. */
+
+@font-face {
+  font-family: "Special Elite";
+  src: url("../fonts/special-elite-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+body.gvl.trajetoria-v02 {
+  --tj-maquina: "Special Elite", ui-monospace, monospace;
+  --tj-carimbo: #f97066;
+  --tj-linha: #9cc2ec59;
+}
+
+/* ---------- Capa ------------------------------------------------------- */
+body.gvl.trajetoria-v02 .tj-capa { padding-block: clamp(32px, 5vw, 64px) clamp(28px, 4vw, 48px); }
+
+body.gvl.trajetoria-v02 .tj-voltar { margin-block-end: 24px; }
+body.gvl.trajetoria-v02 .tj-voltar a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--g-light);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+body.gvl.trajetoria-v02 .tj-autos {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    "campo1 partes"
+    "numero partes"
+    "campo2 partes"
+    "titulo partes"
+    "abertura carimbo";
+  column-gap: clamp(24px, 5vw, 72px);
+  padding: clamp(24px, 4.5vw, 60px);
+  border: 1px solid var(--glass-line-hi);
+  border-radius: 24px;
+  background: var(--glass), var(--g-graphite);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Moldura tracejada de folha de rosto, dentro do vidro. */
+body.gvl.trajetoria-v02 .tj-autos::before {
+  position: absolute;
+  inset: 14px;
+  border: 1px dashed var(--glass-line);
+  border-radius: 14px;
+  pointer-events: none;
+  content: "";
+}
+
+body.gvl.trajetoria-v02 .tj-campo {
+  margin: 0 0 6px;
+  color: var(--g-muted);
+  font: 400 14px/1.4 var(--tj-maquina);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+body.gvl.trajetoria-v02 .tj-autos > .tj-campo:first-child { grid-area: campo1; }
+body.gvl.trajetoria-v02 .tj-autos > .tj-campo:nth-of-type(3) { grid-area: campo2; margin-block-start: 24px; }
+
+body.gvl.trajetoria-v02 .tj-numero {
+  grid-area: numero;
+  margin: 0;
+  color: var(--g-ice);
+  font: 600 clamp(28px, 3.4vw, 44px)/1.1 var(--f-display);
+  letter-spacing: -.02em;
+}
+
+body.gvl.trajetoria-v02 .tj-autos h1 {
+  grid-area: titulo;
+  max-width: 13ch;
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+
+body.gvl.trajetoria-v02 .tj-partes {
+  grid-area: partes;
+  align-self: start;
+  margin: 0;
+  padding-block-start: 4px;
+}
+
+body.gvl.trajetoria-v02 .tj-partes > div { padding-block: 14px; border-block-end: 1px solid var(--glass-line); }
+body.gvl.trajetoria-v02 .tj-partes > div:first-child { padding-block-start: 0; }
+body.gvl.trajetoria-v02 .tj-partes dd {
+  margin: 0;
+  color: var(--g-ice);
+  font: 600 clamp(19px, 1.7vw, 23px)/1.3 var(--f-display);
+}
+
+body.gvl.trajetoria-v02 .tj-abertura {
+  grid-area: abertura;
+  max-width: 40em;
+  margin-block-start: 28px;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+/* ---------- Carimbo ---------------------------------------------------- */
+body.gvl.trajetoria-v02 .tj-carimbo {
+  justify-self: start;
+  align-self: center;
+  margin: 0;
+  padding: 6px 14px;
+  border: 2.5px solid var(--tj-carimbo);
+  border-radius: 4px;
+  color: var(--tj-carimbo);
+  font: 400 13px/1.3 var(--tj-maquina);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+
+body.gvl.trajetoria-v02 .tj-autos > .tj-carimbo {
+  grid-area: carimbo;
+  justify-self: end;
+  align-self: end;
+}
+
+/* ---------- Movimentações: linha do tempo ------------------------------ */
+body.gvl.trajetoria-v02 .tj-movimentacoes { padding-block: clamp(32px, 5vw, 64px); }
+body.gvl.trajetoria-v02 .tj-movimentacoes > .eyebrow { margin-block-end: 8px; }
+
+body.gvl.trajetoria-v02 .tj-folhas {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.gvl.trajetoria-v02 .tj-folhas::before {
+  position: absolute;
+  inset-block: 28px 28px;
+  inset-inline-start: 7px;
+  inline-size: 2px;
+  background: linear-gradient(180deg, transparent, var(--tj-linha) 6%, var(--tj-linha) 94%, transparent);
+  content: "";
+}
+
+body.gvl.trajetoria-v02 .tj-folha {
+  position: relative;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr) auto;
+  gap: 12px clamp(20px, 3vw, 40px);
+  align-items: start;
+  padding-block: clamp(26px, 3.4vw, 40px);
+  padding-inline-start: 36px;
+  border-block-end: 1px dashed var(--glass-line);
+}
+
+body.gvl.trajetoria-v02 .tj-folha:last-child { border-block-end: 0; }
+
+/* O ponto da folha na linha. */
+body.gvl.trajetoria-v02 .tj-folha::before {
+  position: absolute;
+  inset-block-start: calc(clamp(26px, 3.4vw, 40px) + 6px);
+  inset-inline-start: 2px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--g-light);
+  box-shadow: 0 0 0 4px var(--g-night), 0 0 14px var(--g-light);
+  content: "";
+}
+
+body.gvl.trajetoria-v02 .tj-fl {
+  margin: 0;
+  padding-block-start: 4px;
+  color: var(--g-light);
+  font: 400 15px/1.5 var(--tj-maquina);
+  letter-spacing: .03em;
+}
+
+body.gvl.trajetoria-v02 .tj-fl time {
+  display: block;
+  color: var(--g-ice);
+}
+
+body.gvl.trajetoria-v02 .tj-corpo h2 {
+  margin: 0 0 10px;
+  font-size: clamp(23px, 2.4vw, 31px);
+  line-height: 1.15;
+}
+
+body.gvl.trajetoria-v02 .tj-corpo > p {
+  max-width: 42em;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+body.gvl.trajetoria-v02 .tj-folha > .tj-carimbo { margin-block-start: 6px; }
+body.gvl.trajetoria-v02 .tj-folha:nth-child(even) > .tj-carimbo { transform: rotate(3deg); }
+
+/* ---------- Anexos ------------------------------------------------------ */
+body.gvl.trajetoria-v02 .tj-anexos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+  margin-block-start: 24px;
+}
+
+body.gvl.trajetoria-v02 .tj-anexos figure {
+  inline-size: 176px;
+  margin: 0;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--glass-line-hi);
+  border-radius: 6px;
+  background: #ffffff12;
+  box-shadow: 0 14px 30px -14px #000000b3;
+  transform: rotate(-2deg);
+}
+
+body.gvl.trajetoria-v02 .tj-anexos figure:nth-child(even) { transform: rotate(2deg); }
+body.gvl.trajetoria-v02 .tj-anexos img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 3px;
+}
+
+body.gvl.trajetoria-v02 .tj-anexos figcaption {
+  margin-block-start: 8px;
+  color: #c4d3e2;
+  font: 400 12px/1.4 var(--tj-maquina);
+  text-align: center;
+}
+
+/* ---------- Sentença ---------------------------------------------------- */
+body.gvl.trajetoria-v02 .tj-sentenca { padding-block: clamp(8px, 2vw, 24px) clamp(32px, 5vw, 64px); }
+body.gvl.trajetoria-v02 .tj-sentenca p {
+  margin: 0;
+  padding: clamp(22px, 4vw, 44px);
+  border: 2px dashed #f9706699;
+  border-radius: 18px;
+  background: #f970660d;
+  color: #ffd2cc;
+  font: 400 clamp(16px, 2vw, 21px)/1.55 var(--tj-maquina);
+  letter-spacing: .03em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---------- Vídeo: fachada leve (o player do YouTube só carrega no clique) ---------- */
+body.gvl.trajetoria-v02 .tj-video { padding-block: clamp(16px, 3vw, 40px) clamp(32px, 5vw, 64px); }
+body.gvl.trajetoria-v02 .tj-video h2 { font-size: clamp(28px, 3.4vw, 44px); }
+body.gvl.trajetoria-v02 .tj-video > p:not(.tj-aviso) { margin-block: 14px 24px; font-size: 19px; }
+
+body.gvl.trajetoria-v02 .tj-player {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  max-inline-size: 960px;
+  border: 1px solid var(--glass-line-hi);
+  border-radius: 22px;
+  background: var(--g-graphite);
+  box-shadow: var(--glass-shadow);
+}
+
+body.gvl.trajetoria-v02 .tj-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-decoration: none;
+}
+
+body.gvl.trajetoria-v02 .tj-play img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+body.gvl.trajetoria-v02 .tj-play-rotulo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding: 12px 24px 12px 18px;
+  border: 1px solid #9cc2ec88;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2d64a0 0%, var(--g-blue) 55%, var(--g-blue-dark) 100%);
+  box-shadow: 0 1px 0 #ffffff33 inset, 0 16px 40px -10px #000000cc;
+  font: 600 18px/1.2 var(--f-text);
+  transition: box-shadow .3s ease, background .3s ease;
+}
+
+body.gvl.trajetoria-v02 .tj-play-rotulo::before {
+  inline-size: 0;
+  block-size: 0;
+  border-block: 9px solid transparent;
+  border-inline-start: 15px solid #fff;
+  content: "";
+}
+
+body.gvl.trajetoria-v02 .tj-play:hover .tj-play-rotulo {
+  background: linear-gradient(180deg, #3672b4 0%, #2a5d92 55%, var(--g-blue) 100%);
+  box-shadow: 0 1px 0 #ffffff40 inset, 0 0 0 6px #9cc2ec2e, 0 16px 40px -10px #000000cc;
+}
+
+body.gvl.trajetoria-v02 .tj-play:focus-visible { outline: 3px solid var(--g-light); outline-offset: -6px; }
+body.gvl.trajetoria-v02 .tj-player iframe {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+body.gvl.trajetoria-v02 .tj-aviso { margin-block-start: 12px; font-size: 15px; }
+
+body.gvl.trajetoria-v02 .tj-transcricao { max-inline-size: 960px; margin-block-start: 16px; }
+body.gvl.trajetoria-v02 .tj-transcricao summary {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--g-light);
+  font: 600 17px/1.3 var(--f-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+body.gvl.trajetoria-v02 .tj-transcricao > div {
+  padding: 20px 24px;
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: var(--glass), var(--glass-solid);
+}
+
+body.gvl.trajetoria-v02 .tj-transcricao p + p { margin-block-start: 10px; }
+
+/* ---------- Telas menores ---------------------------------------------- */
+@media (max-width: 900px) {
+  body.gvl.trajetoria-v02 .tj-autos {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "campo1" "numero" "campo2" "titulo" "partes" "abertura" "carimbo";
+  }
+
+  body.gvl.trajetoria-v02 .tj-partes { margin-block-start: 28px; }
+  body.gvl.trajetoria-v02 .tj-autos > .tj-carimbo { justify-self: start; margin-block-start: 24px; }
+
+  body.gvl.trajetoria-v02 .tj-folha { grid-template-columns: minmax(0, 1fr); }
+  body.gvl.trajetoria-v02 .tj-fl time { display: inline; margin-inline-start: 8px; }
+}
+
+@media (max-width: 760px) {
+  body.gvl.trajetoria-v02 .tj-autos::before { inset: 8px; }
+  body.gvl.trajetoria-v02 .tj-anexos { gap: 14px; }
+  body.gvl.trajetoria-v02 .tj-anexos figure { inline-size: calc(50% - 7px); }
+  body.gvl.trajetoria-v02 .tj-carimbo { white-space: normal; }
+  body.gvl.trajetoria-v02 .tj-corpo > p,
+  body.gvl.trajetoria-v02 .tj-abertura { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gvl.trajetoria-v02 .tj-play-rotulo { transition: none; }
+}
+
+@media (forced-colors: active) {
+  body.gvl.trajetoria-v02 .tj-carimbo,
+  body.gvl.trajetoria-v02 .tj-sentenca p { border-color: CanvasText; color: CanvasText; }
+  body.gvl.trajetoria-v02 .tj-folha::before { background: CanvasText; }
+  body.gvl.trajetoria-v02 .tj-play-rotulo { border: 2px solid ButtonText; }
+}
+
+@media print {
+  body.gvl.trajetoria-v02 .tj-autos,
+  body.gvl.trajetoria-v02 .tj-anexos figure,
+  body.gvl.trajetoria-v02 .tj-sentenca p { background: white; box-shadow: none; }
+  body.gvl.trajetoria-v02 .tj-carimbo,
+  body.gvl.trajetoria-v02 .tj-sentenca p { color: #b42318; border-color: #b42318; }
+  body.gvl.trajetoria-v02 .tj-video { display: none; }
+}
+
+/* Botão da chamada final: forma do botão das institucionais (cada página define a sua); cor vem de institucional-gvl.css. */
+body.gvl.trajetoria-v02 main .cta-final .acoes {
+  margin-top: 28px;
+}
+body.gvl.trajetoria-v02 main .cta-final .acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 14px 28px;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 700px) {
+  body.gvl.trajetoria-v02 main .cta-final .acao {
+    width: 100%;
+  }
+}

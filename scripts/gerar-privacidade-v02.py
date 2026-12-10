@@ -15,9 +15,9 @@ import re
 import runpy
 
 REPO = Path(__file__).resolve().parent.parent
-COPY = REPO / 'docs/arquivo/privacidade-v02-20261107/COPY_PRIVACIDADE_V07_20261120.md'
+COPY = REPO / 'docs/arquivo/privacidade-v02-20261107/COPY_PRIVACIDADE_V08_20261210.md'
 SAIDA = REPO / 'privacidade/index.html'
-COPY_SHA256 = 'b0d037368e59f6bf2b0bc5a53867459bff7b8a803b737e13a7c4a6563f52ee7d'
+COPY_SHA256 = '7f889d3ee7b670a4cf80694b5ebcc3d2243d6898b3148243d5753b13e1181e5e'
 BASE = runpy.run_path(str(REPO / 'scripts/gerar-construir-ou-ampliar-v02.py'))
 MENU = BASE['MENU'].replace(' aria-current="page"', '')
 RODAPE = BASE['RODAPE']
@@ -53,7 +53,7 @@ STYLE = '''.privacidade-v02 .privacy-hero{padding-block:64px 48px}
 def ler_copy(texto: str) -> tuple[dict[str, str], list[str], list[tuple[str, list[str]]]]:
     """Recusa reescrita silenciosa; toda revisão exige fonte versionada e novo hash."""
     if hashlib.sha256(texto.encode('utf-8')).hexdigest() != COPY_SHA256:
-        raise ValueError('Integridade da Copy V07 divergente.')
+        raise ValueError('Integridade da Copy V08 divergente.')
     parts = re.split(r'\n\s*\n', texto.strip())
     metadata = {}
     for expected, value in zip(('TITULO SEO', 'DESCRICAO SEO'), parts[:2]):
@@ -98,7 +98,7 @@ def montar(texto_copy: str) -> str:
     return f'''<!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8">
-<!-- Gerado por scripts/gerar-privacidade-v02.py. Fonte: {COPY.relative_to(REPO).as_posix()} (SHA-256 {COPY_SHA256}). Copy V07: versão em tópicos aprovada por Marcos em 20/11/2026 (itens do art. 9 da LGPD); sem declaração de validação jurídica. Não editar HTML à mão. -->
+<!-- Gerado por scripts/gerar-privacidade-v02.py. Fonte: {COPY.relative_to(REPO).as_posix()} (SHA-256 {COPY_SHA256}). Copy V08: versão em tópicos aprovada por Marcos em 20/11/2026 (itens do art. 9 da LGPD), mais o vídeo da Trajetória (decisão de 10/12/2026); sem declaração de validação jurídica. Não editar HTML à mão. -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
