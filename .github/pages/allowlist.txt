@@ -74,6 +74,18 @@ assets/images/fundador-obra-estaca-900.webp
 assets/images/fundador-obra-grupo.jpg
 assets/images/fundador-trainee.png
 assets/images/fundador-treliça.png
+# Trajetória V02 (10/12/2026): anexos em WebP de 480 px, folha da página e fachada do vídeo.
+assets/images/fundador-formatura-480.webp
+assets/images/fundador-obra-estaca-480.webp
+assets/images/fundador-obra-grupo-480.webp
+assets/images/fundador-mangue-retrato-480.webp
+assets/images/fundador-mangue-casa-480.webp
+assets/images/fundador-aldeia-480.webp
+assets/images/fundador-trainee-480.webp
+assets/images/fundador-mercado-480.webp
+assets/images/fundador-trelica-480.webp
+assets/css/trajetoria-gvl.css
+assets/js/trajetoria-video.mjs
 
 # --- experiência /orcamento/ (runtime autocontido, já compilado) ---
 orcamento/index.html

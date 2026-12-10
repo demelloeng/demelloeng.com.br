@@ -19,6 +19,7 @@ branch: claude/visual-gvl-9-paginas
 >   - metadados, a Person do JSON-LD e o conteúdo do `<main>` saem byte a byte;
 >   - a moldura passa ao menu e ao rodapé V02, iguais aos da Empresa;
 >   - teste em `scripts/test_trajetoria.py`.
+> - **Trajetória do fundador, texto e vídeo (10/12/2026, decisões 1 a 7 de Marcos; sessão que fecha o PR, sobre `9b3c33a`).** O gerador deixa a fonte HTML congelada (que fica em `docs/arquivo/` como registro da página até 10/12) e passa a ler `docs/arquivo/trajetoria-v02-20261210/COPY_TRAJETORIA_V01_20261210.md`, o texto aprovado (SHA-256 fixado; 12 folhas em vez de 8, com a tabela de fonte de cada fato). Mesma moldura V02, mesmas folhas GVL e `<body class="servicos-v02 trajetoria-v02 gvl">`; a composição local sai do `<style>` e vai para `assets/css/trajetoria-gvl.css` (capa do processo em vidro, linha do tempo, anexos e carimbos em Special Elite). Título, metadados e a Person do JSON-LD (`#marcos-de-mello-silva`) continuam iguais. Anexos em WebP de 480 px (`fundador-*-480.webp`); os PNG/JPG antigos ficam no repositório e na allowlist, sem uso na página. **Vídeo "Os autos":** o bloco só entra quando `VIDEO['youtube_id']` estiver preenchido (publicar é ordem de Marcos); a fachada é um link para o YouTube com miniatura do próprio site, e `assets/js/trajetoria-video.mjs` troca pelo player de `youtube-nocookie.com` no clique. Transcrição em `TRANSCRICAO_VIDEO_V01_20261210.md`. Privacidade: fonte `COPY_PRIVACIDADE_V08_20261210.md` (parágrafo do vídeo). Testes: `scripts/test_trajetoria.py` reescrito para o texto novo (passo novo no `pages.yml`); `commercial_site` recebe os numerais aprovados da página.
 > - **Nenhuma página tem mais a `.topbar`.** O `style.css` fica sem página que o carregue: só os testes antigos o leem.
 > - **Testes ajustados:** `hotfix`, porque a Trajetória entra no menu V02; `contact_clicks`, porque a posição `topbar` não é mais exigida; e `test_empresa`, `test_privacidade` e `test_verificar_404`, pela classe `gvl` e pela fonte.
 
@@ -243,7 +244,7 @@ site/
 | `servicos/regularizacao/` | gerada (perfil `regularizacao`, com `.copy.json`) | rico, composição estática, sem maquete | V02 |
 | `servicos/orcamento-tecnico/` (Orçamento e cronograma) | gerada (perfil `orcamento`, com `.copy.json`) | rico, composição estática, sem maquete | V02 |
 | `avaliar-um-problema/`, `metodologia/`, `empresa/index.html`, `privacidade/` | gerada (`gerar-<página>-v02.py`) | V02 + Grafite, vidro e luz (`institucional-gvl.css`) | V02 |
-| `empresa/trajetoria-do-fundador.html` | gerada (`gerar-trajetoria-v02.py`, fonte HTML congelada) | V02 + Grafite, vidro e luz, com `<style>` local do processo | V02 |
+| `empresa/trajetoria-do-fundador.html` | gerada (`gerar-trajetoria-v02.py`, texto `COPY_TRAJETORIA_V01_20261210.md`) | V02 + Grafite, vidro e luz + `trajetoria-gvl.css` | V02 |
 | `experiencia-tecnica/` | gerada (`gerar-experiencia-v02.py`) | Portfólio V03 (Grafite, vidro e luz) | V02 |
 | `verificar/`, `404.html` | gerada (`gerar-verificar-404-v02.py`) | V02 + Grafite, vidro e luz; 404 com caminhos absolutos | V02 |
 

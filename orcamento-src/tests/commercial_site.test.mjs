@@ -464,6 +464,9 @@ const PAGE_FACTS = {
   // indicador de andamento da maquete ("Andamento 0%"): estado da interface, não afirmação
   'servicos/projeto-terraplanagem/index.html': ['0'],
   'empresa/index.html': ['67.761,78'],
+  // Trajetória V02: texto V01 aprovado por Marcos em 10/12/2026 (docs/arquivo/trajetoria-v02-20261210/COPY_TRAJETORIA_V01_20261210.md),
+  // cada fato com fonte na tabela da própria copy (currículo e Empresa); "Fl. 10", "Fl. 11" e "4D" são numeração e notação.
+  'empresa/trajetoria-do-fundador.html': ['2015', '2016', '2017', '25', '30', '10', '4', '11', '67.761,78'],
 };
 
 test('nenhum número técnico, case ou credencial novo: todo numeral visível existe no conteúdo original (ou é limite/segurança documentado)', () => {
