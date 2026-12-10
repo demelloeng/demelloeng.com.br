@@ -23,7 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 COPY = REPO / 'docs/arquivo/trajetoria-v02-20261210/COPY_TRAJETORIA_V01_20261210.md'
 COPY_SHA256 = '63288dbb0fd35f9c5502f32f857eb601707811b20431501e2398f900f822617a'
-TRANSCRICAO = REPO / 'docs/arquivo/trajetoria-v02-20261210/TRANSCRICAO_VIDEO_V01_20261210.md'
+TRANSCRICAO = REPO / 'docs/arquivo/trajetoria-v02-20261210/TRANSCRICAO_VIDEO_V02_20261210.md'
 SAIDA = REPO / 'empresa/trajetoria-do-fundador.html'
 URL = 'https://demelloeng.com.br/empresa/trajetoria-do-fundador.html'
 TITULO = 'Trajetória do fundador | DEMELLO Engenharia'
