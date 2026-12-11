@@ -125,7 +125,7 @@ test('HOME V02: vitrine com imagens das cinco maquetes V03, cada uma levando à 
   assert.doesNotMatch(html, /three|\.glb|assets\/js\/maquete|<canvas/i, 'a Home não carrega motor 3D nem modelo');
 });
 
-test('HOME V02: clientes do responsável técnico em ordem, com nove logos acessíveis', async () => {
+test('HOME V02: clientes do responsável técnico em ordem, com dez logos acessíveis', async () => {
   const html = await read('index.html');
   const section = html.match(/<section class="section clients-section"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
   assert.match(section, /<p class="section-label">Clientes do responsável técnico<\/p>\s*<h2[^>]*>Quem já trouxe a demanda, pro Marcos\.<\/h2>\s*<ul/);
@@ -139,7 +139,7 @@ test('HOME V02: clientes do responsável técnico em ordem, com nove logos acess
     'Prumo Engenharia', 'Odara Café Lounge', 'Chácara Primavera',
   ]);
   const allowlist = (await read('.github/pages/allowlist.txt')).split(/\r?\n/);
-  for (const li of itens.slice(0, -1)) {
+  for (const li of itens) {
     const src = li.match(/<img src="\.\/([^"]+)" alt="" width="\d+" height="\d+" loading="lazy">/)?.[1];
     assert.ok(src, 'logo com alt vazio, dimensões e carregamento tardio');
     assert.ok(await exists(src), `logo existe: ${src}`);
@@ -150,8 +150,9 @@ test('HOME V02: clientes do responsável técnico em ordem, com nove logos acess
   assert.match(itens[5], /class="client-logo client-logo--geribello"><img src="\.\/assets\/images\/GERIBELLO_logo_branca\.png"/);
   const css = await read('assets/css/home-grafite-vidro-luz.css');
   assert.match(css, /\.client-logo--geribello\s*\{\s*background:#26323e\s*\}/);
-  assert.match(itens[9], /<div class="client-logo client-logo--reservado" aria-hidden="true"><\/div>/);
-  assert.doesNotMatch(itens[9], /<img\b/);
+  assert.match(itens[9], /class="client-logo client-logo--primavera"><img src="\.\/assets\/images\/clientes\/chacara-primavera\.svg" alt="" width="835" height="385" loading="lazy">/);
+  assert.match(css, /\.client-logo--primavera\s*\{\s*background:#5a5a56\s*\}/);
+  assert.doesNotMatch(lista, /client-logo--reservado/);
 });
 
 test('HOME: catálogo de nove frentes não é mais a porta de entrada; nove frentes vivem em /servicos/ (Outros serviços)', async () => {

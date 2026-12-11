@@ -167,6 +167,7 @@ assets/images/EDUCA_PARANA_logo.png
 assets/images/GERIBELLO_logo_branca.png
 assets/images/JHE_logo.png
 assets/images/ODARA_avatar_linktree.jpg
+assets/images/clientes/chacara-primavera.svg
 assets/images/clientes/fundepar.webp
 assets/images/clientes/governo-parana.webp
 assets/images/clientes/ministerio-saude.webp
