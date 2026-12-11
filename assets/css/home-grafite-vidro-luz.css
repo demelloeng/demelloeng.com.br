@@ -286,7 +286,7 @@ body.gvl .client-logo--unicesumar{width:min(100%,248px)}
 body.gvl .client-logo--unicesumar img{max-width:min(100%,224px)}
 body.gvl .client-logo--branco{background:#fff}
 body.gvl .client-logo--geribello{background:#26323e}
-body.gvl .client-logo--reservado{background:var(--wash)}
+body.gvl .client-logo--primavera{background:#5a5a56}
 
 @media (max-width:700px){
   body.gvl .clients-section .section-label{margin-bottom:5px}
