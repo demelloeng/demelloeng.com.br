@@ -69,6 +69,8 @@ function nodesOf(html) {
 }
 
 const legacyBridge = 'servicos/projeto-terraplanagem/index.html'.replace('planagem', 'plenagem');
+// Endereços fixos de QR impressos em prancha: só redirecionam ao portal do projeto (noindex), não são páginas de conteúdo.
+const qrBridges = new Set(['43wqh2nk7/index.html']);
 
 async function staticPages() {
   const out = [];
@@ -78,7 +80,7 @@ async function staticPages() {
       if (e.isDirectory()) {
         if (['orcamento-src', 'node_modules', 'docs', 'orcamento', '.github', '.git', 'assets'].includes(e.name)) continue;
         await walk(rel);
-      } else if (rel !== legacyBridge && e.name.endsWith('.html') && !e.name.startsWith('_') && !/^google[0-9a-f]+\.html$/.test(e.name)) out.push(rel.replace(/^\.\//, '')); // arquivo de verificação do Search Console não é página
+      } else if (rel !== legacyBridge && !qrBridges.has(rel) && e.name.endsWith('.html') && !e.name.startsWith('_') && !/^google[0-9a-f]+\.html$/.test(e.name)) out.push(rel.replace(/^\.\//, '')); // arquivo de verificação do Search Console não é página
     }
   }
   await walk('.');

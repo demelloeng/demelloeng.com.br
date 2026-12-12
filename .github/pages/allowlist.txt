@@ -299,3 +299,6 @@ assets/js/servicos-pagina-gvl.mjs
 
 # Páginas institucionais V02 (Contato, Construir, Avaliar, Empresa, Metodologia, Trajetória, Privacidade, Verificar e 404): camada Grafite, vidro e luz.
 assets/css/institucional-gvl.css
+
+# Endereço fixo do QR impresso em prancha (12/12/2026). Só redireciona para o portal do projeto; noindex.
+43wqh2nk7/index.html
