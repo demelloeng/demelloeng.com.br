@@ -6,6 +6,8 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 12/12/2026 — endereço fixo de QR (ponte para o portal do projeto).** `43wqh2nk7/index.html` é o endereço impresso no QR da prancha PTS-01 da Chácara Primavera. A página é noindex e só redireciona ao portal do projeto (Worker `ifc` do Cloudflare), no padrão da ponte legada de terraplenagem (`location.replace` com `noscript` de refresh, sem rastreador). O QR impresso nunca muda: quando o portal mudar, troca-se só o destino desta página. Entra na allowlist do Pages. `privacy_and_sink.test.mjs` e `contact_clicks.test.mjs` excluem a ponte pelo nome (`qrBridges`), como fazem com a ponte de terraplenagem. Nota dirigida; o Cartographer não foi executado.
+
 > **Atualização de 10/12/2026 — Home: logo da Chácara Primavera.** A caixa reservada da Chácara Primavera na seção de clientes recebe `assets/images/clientes/chacara-primavera.svg` (letreiro vetorial redesenhado a partir da foto do uniforme, 835 × 385, sem fonte nem imagem embutida). A classe `client-logo--reservado` sai e entra `client-logo--primavera`, com o fundo `#5a5a56` (cinza do uniforme), porque o letreiro tem borda creme. O SVG entra na allowlist do Pages. `site_ux.test.mjs` passa a conferir os dez logos. Nota dirigida; o Cartographer não foi executado.
 
 > **Atualização de 10/12/2026 — Grafite, vidro e luz nas 9 páginas que faltavam.** Nota dirigida; o Cartographer não foi executado (a âncora passa à base `d8f89cc`). Decisões de Marcos de 09 e 10/12: só a pele, nível N2, com o mesmo texto e a mesma ordem de blocos; um PR; a Trajetória ganha gerador e o menu V02, e o título fica.
