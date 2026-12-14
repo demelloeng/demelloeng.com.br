@@ -70,7 +70,7 @@ function nodesOf(html) {
 
 const legacyBridge = 'servicos/projeto-terraplanagem/index.html'.replace('planagem', 'plenagem');
 // Endereços fixos de QR impressos em prancha: só redirecionam ao portal do projeto (noindex), não são páginas de conteúdo.
-const qrBridges = new Set(['43wqh2nk7/index.html']);
+const qrBridges = new Set(['43wqh2nk7/index.html', 'omlqvozf4/index.html']);
 
 async function staticPages() {
   const out = [];
