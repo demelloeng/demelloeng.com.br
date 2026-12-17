@@ -10,6 +10,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { SERVICE_DEEPLINKS, routeFromSearch, serviceFromSearch } from '../src/deeplink.mjs';
+import { avaliacoesEditoriais } from '../../assets/js/avaliacoes-google-editoriais.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const siteRoot = path.resolve(appRoot, '..');
@@ -454,7 +455,10 @@ const PAGE_FACTS = {
   // Maquete Luiz Carlos V02 aceita (b52e32d): 171 IDs; 100% é estado do controle.
   'servicos/projeto-prevencao-incendio/index.html': ['171', '100'],
   // referências de preço da tabela DEMELLO V2: Resolução SECID/PR e Credenciamento Fundepar (orcamento-src/src/pricing/pricing-table.v2.json; journey.mjs)
-  'index.html': ['009/2026', '001/2025'],
+  // Bloco estático das avaliações (leitura sem JavaScript): nota, total, estrelas e data vêm da fonte editorial autorizada.
+  'index.html': ['009/2026', '001/2025',
+    ...new Set([avaliacoesEditoriais.nota.toFixed(1).replace('.', ','), String(avaliacoesEditoriais.total),
+      ...avaliacoesEditoriais.avaliacoes.map((a) => String(a.nota)), ...avaliacoesEditoriais.ordem.match(/\d{2}\/\d{2}\/\d{4}/g)])],
   // data das matérias de imprensa citadas (scripts/importar-copy-servico-v02.py, IMPRENSA, aprovadas na Arquitetura V11);
   // "Construir 100%" da maquete V03: estado da interface, não afirmação (como na hidro)
   'servicos/projeto-arquitetura/index.html': ['16/06/2026', '100'],

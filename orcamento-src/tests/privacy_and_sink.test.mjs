@@ -8,6 +8,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { forwardAcquisition } from '../../assets/js/acquisition.mjs';
+import { avaliacoesEditoriais } from '../../assets/js/avaliacoes-google-editoriais.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const siteRoot = path.resolve(appRoot, '..');
@@ -253,7 +254,13 @@ test('SEO: título até 60 e descrição até 160 caracteres; JSON-LD válido e 
   assert.equal(org.legalName, 'Marcos de Mello Silva Engenharia LTDA');
   assert.equal(org.taxID, '65.613.230/0001-71');
   assert.equal(org.address.addressLocality, 'Curitiba');
-  assert.ok(!('aggregateRating' in org) && !('review' in org) && !('priceRange' in org), 'sem avaliações nem faixa de preço inventadas');
+  assert.ok(!('priceRange' in org), 'sem faixa de preço inventada');
+  // Avaliações só da fonte editorial autorizada (conferida em 10/12/2026), nunca da Places API (no-store).
+  assert.equal(org.aggregateRating?.ratingValue, avaliacoesEditoriais.nota, 'nota igual à da fonte editorial');
+  assert.equal(org.aggregateRating?.reviewCount, avaliacoesEditoriais.total, 'total igual ao da fonte editorial');
+  assert.deepEqual(org.review?.map((r) => [r.author.name, r.reviewBody]),
+    avaliacoesEditoriais.avaliacoes.map((a) => [a.autor, a.texto]), 'depoimentos iguais aos autorizados');
+  assert.match(home, /data-avaliacoes-fonte="editorial"/, 'avaliação no JSON-LD só com a fonte editorial');
   for (const slug of ['projeto-estrutural', 'projeto-arquitetura', 'regularizacao']) {
     const h = await read(`servicos/${slug}/index.html`);
     const g = JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
