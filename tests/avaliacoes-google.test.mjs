@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { carregarAvaliacoes, renderizarAvaliacoes } from '../assets/js/avaliacoes-google.mjs';
+import { avaliacoesEditoriais } from '../assets/js/avaliacoes-google-editoriais.mjs';
 
 class Elemento {
   constructor(tagName) {
@@ -108,4 +110,75 @@ test('a fonte Places continua disponível quando selecionada explicitamente', as
   });
   assert.equal(pedidos, 1);
   assert.equal(elementos(destino, 'article').length, 3);
+});
+
+// --- Leitura sem JavaScript (achado da Lupita/Muse, 17/12/2026) ---
+// O HTML servido traz o mesmo bloco que o script desenha; o script só o substitui.
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const PLACE = 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30';
+
+function serializar(elemento) {
+  const escapar = (texto) => texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const atributos = Object.entries(elemento.attributes)
+    .map(([nome, valor]) => ` ${nome}="${escapar(valor).replace(/"/g, '&quot;')}"`).join('');
+  const conteudo = elemento.children.length ? elemento.children.map(serializar).join('') : escapar(elemento.textContent);
+  return `<${elemento.tagName}${atributos}>${conteudo}</${elemento.tagName}>`;
+}
+
+function blocoEstatico() {
+  const secao = html.match(/<div id="avaliacoes-google"[\s\S]*?<\/div><\/div><\/section>/)[0];
+  const bloco = secao.match(/<div data-avaliacoes>\n([\s\S]*?)\n<\/div>\n<\/div><\/div><\/section>/);
+  assert.ok(bloco, 'bloco [data-avaliacoes] presente no HTML servido');
+  return { secao, interno: bloco[1] };
+}
+
+test('sem JavaScript, o HTML servido já traz nota, total, nomes e textos do módulo editorial', () => {
+  const { secao, interno } = blocoEstatico();
+  const texto = interno.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(texto, /5,0 de 5/);
+  assert.match(texto, /10 avaliações no Google/);
+  for (const item of avaliacoesEditoriais.avaliacoes) {
+    assert.ok(texto.includes(item.autor), `nome ${item.autor}`);
+    assert.ok(texto.includes(item.texto), `texto de ${item.autor}`);
+  }
+  assert.equal((interno.match(/<article /g) || []).length, avaliacoesEditoriais.avaliacoes.length);
+  assert.match(texto, /conferidos em 10\/12\/2026/);
+  assert.doesNotMatch(secao, /<noscript/, 'sem <noscript>: a CSS esconderia o bloco sem JavaScript');
+  assert.match(secao, /data-avaliacoes-fonte="editorial"/, 'bloco estático só vale com a fonte editorial (trava da Places API)');
+});
+
+test('o bloco estático é idêntico ao que o script desenha, e o primeiro link é o perfil (place_id)', () => {
+  const { interno } = blocoEstatico();
+  const destino = new Elemento('div');
+  destino.ownerDocument = { createElement: (tag) => new Elemento(tag) };
+  renderizarAvaliacoes(destino, avaliacoesEditoriais, PLACE);
+  const esperado = destino.children.map(serializar).join('\n');
+  assert.equal(interno.replace(/>\s+</g, '><'), esperado.replace(/\n/g, ''),
+    `Bloco estático fora de sincronia com o módulo editorial. Esperado:\n${esperado}`);
+  const primeiroLink = interno.match(/<a href="([^"]+)"/)[1];
+  assert.equal(primeiroLink, PLACE, 'o script lê o perfil de reserva do primeiro <a> do bloco');
+  assert.match(interno, new RegExp(`<a href="${PLACE.replace(/[.?/]/g, '\\$&')}">Ver todas as avaliações no Google</a>$`));
+});
+
+test('JSON-LD: um único ProfessionalService com aggregateRating e uma review por depoimento editorial', () => {
+  const blocos = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  assert.equal(blocos.length, 1);
+  const servicos = blocos[0]['@graph'].filter((no) => no['@type'] === 'ProfessionalService');
+  assert.equal(servicos.length, 1);
+  const [org] = servicos;
+  assert.deepEqual(org.aggregateRating, {
+    '@type': 'AggregateRating', ratingValue: avaliacoesEditoriais.nota, reviewCount: avaliacoesEditoriais.total,
+    bestRating: 5, worstRating: 1,
+  });
+  assert.equal(org.review.length, avaliacoesEditoriais.avaliacoes.length);
+  org.review.forEach((review, i) => {
+    const item = avaliacoesEditoriais.avaliacoes[i];
+    assert.deepEqual(review, {
+      '@type': 'Review', author: { '@type': 'Person', name: item.autor },
+      reviewRating: { '@type': 'Rating', ratingValue: item.nota, bestRating: 5, worstRating: 1 },
+      reviewBody: item.texto,
+    });
+    assert.ok(!('datePublished' in review), 'sem data inventada');
+  });
 });
