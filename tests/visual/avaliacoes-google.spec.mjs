@@ -66,3 +66,30 @@ test.describe('sem JavaScript', () => {
     });
   }
 });
+
+// Depoimento longo: corte em 8 linhas com "Ler tudo" acessível; o texto segue inteiro no HTML.
+test('depoimento longo abre e fecha pelo teclado', async ({ page }) => {
+  await bloquearExterno(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/index.html');
+  const faixa = page.locator('#avaliacoes-google-cartoes');
+  const longo = avaliacoesPerfil.avaliacoes.reduce((a, b) => (b.texto.length > a.texto.length ? b : a));
+  const card = faixa.getByRole('article').filter({ hasText: longo.autor });
+  const botao = card.getByRole('button', { name: 'Ler tudo' });
+  await expect(botao).toHaveAttribute('aria-expanded', 'false');
+  await expect(faixa.getByRole('button', { name: 'Ler tudo' })).toHaveCount(1);
+  const texto = card.locator('.avaliacao-texto');
+  const fechado = await texto.evaluate((el) => el.clientHeight);
+  expect(await texto.evaluate((el) => el.textContent)).toBe(longo.texto);
+  await botao.focus();
+  await page.keyboard.press('Enter');
+  const recolher = card.getByRole('button', { name: 'Recolher' });
+  await expect(recolher).toHaveAttribute('aria-expanded', 'true');
+  expect(await texto.evaluate((el) => el.clientHeight)).toBeGreaterThan(fechado * 2);
+  await page.keyboard.press('Enter');
+  await expect(card.getByRole('button', { name: 'Ler tudo' })).toHaveAttribute('aria-expanded', 'false');
+  if (process.env.CAPTURA_DIR) {
+    await page.locator('#avaliacoes-google').screenshot({ path: `${process.env.CAPTURA_DIR}/avaliacoes-ler-tudo-1440.png` });
+  }
+});

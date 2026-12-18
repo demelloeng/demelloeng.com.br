@@ -99,6 +99,34 @@ export async function carregarAvaliacoes(destino, perfilReserva, fonte, consulta
   }
 }
 
+// Depoimento longo: a CSS corta em 8 linhas; aqui entra o botão que abre e fecha o texto.
+// Corte de menos de 3 linhas não compensa o botão: o texto abre inteiro.
+export function ligarLeiaMais(faixa) {
+  faixa.querySelectorAll('.avaliacao-texto').forEach((texto, i) => {
+    const sobra = texto.scrollHeight - texto.clientHeight;
+    const linha = parseFloat(getComputedStyle(texto).lineHeight) || 24;
+    if (sobra <= 1) return;
+    if (sobra < linha * 3) {
+      texto.dataset.aberto = '';
+      return;
+    }
+    texto.id ||= `avaliacao-texto-${i + 1}`;
+    const botao = faixa.ownerDocument.createElement('button');
+    botao.type = 'button';
+    botao.className = 'avaliacao-mais';
+    botao.setAttribute('aria-controls', texto.id);
+    const marcar = (aberto) => {
+      botao.textContent = aberto ? 'Recolher' : 'Ler tudo';
+      botao.setAttribute('aria-expanded', String(aberto));
+      if (aberto) texto.dataset.aberto = '';
+      else delete texto.dataset.aberto;
+    };
+    botao.addEventListener('click', () => marcar(!('aberto' in texto.dataset)));
+    marcar(false);
+    texto.after(botao);
+  });
+}
+
 function iniciarCarrossel(bloco, faixa) {
   const controles = bloco.querySelector('.avaliacoes-controles');
   faixa.before(controles);
@@ -178,6 +206,7 @@ if (bloco) {
   const carregar = async () => {
     await carregarAvaliacoes(destino, perfilReserva, fonte);
     const faixa = destino.querySelector('.avaliacoes-grade');
+    if (faixa) ligarLeiaMais(faixa);
     if (faixa?.children.length > 1) iniciarCarrossel(bloco, faixa);
   };
   if (fonte === 'perfil') {
