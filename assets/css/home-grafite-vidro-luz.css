@@ -387,6 +387,31 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
 .avaliacao-estrelas{color:var(--g-light);letter-spacing:.08em}
 .avaliacao-card .avaliacao-texto{margin:0;white-space:pre-wrap}
 .avaliacao-card > a{justify-self:start}
+/* Depoimento longo: com JavaScript, 8 linhas e "Ler tudo"; sem JavaScript, o texto inteiro. */
+@media (scripting: enabled){
+  .avaliacoes-painel .avaliacao-card .avaliacao-texto:not([data-aberto]){
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:8;
+    line-clamp:8;
+    overflow:hidden;
+  }
+}
+/* Home: links soltos com área de toque de 44 px, sem mudar o desenho. */
+body.gvl #projetos-e-servicos p > a[href="./servicos/"],
+.avaliacoes-painel [data-avaliacoes] > a{display:inline-block;padding-block:11px;margin-block:-11px}
+.avaliacoes-painel .avaliacao-mais{
+  justify-self:start;
+  min-height:44px;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--g-light);
+  font:inherit;
+  text-decoration:underline;
+  text-underline-offset:.15em;
+  cursor:pointer;
+}
 .avaliacoes-painel .avaliacoes-ordem{margin:18px 0 4px;font-size:.875rem}
 .avaliacoes-painel .avaliacoes-atribuicao{
   margin:0 0 12px;

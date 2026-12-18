@@ -24,3 +24,24 @@ test.describe('sem WebGL', () => {
     });
   }
 });
+
+// Maquetes do topo da Home em modo vídeo (sem WebGL, celular, avaliador headless):
+// a legenda acompanha a maquete que está na tela e o poster do sobrado não fica exposto.
+test('maquetes do topo em vídeo: legenda acompanha a imagem', async ({ page }) => {
+  await bloquearExterno(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/index.html?hero-maquetes=video');
+  const figura = page.locator('[data-hero-maquetes]');
+  const legenda = figura.locator('.hero-maquetes-title');
+  const video = figura.locator('video');
+  await expect(figura).toHaveAttribute('data-mode', 'video', { timeout: 30_000 });
+  await expect(video).toBeVisible({ timeout: 30_000 });
+  await expect(figura.getByRole('img', { name: /Sobrado/ })).toHaveCount(0);
+  // o vídeo começa no fim do ciclo do sobrado; o prédio entra a 0,46 s (o servidor local não aceita salto)
+  await video.evaluate((v) => new Promise((ok) => {
+    const ver = () => (v.currentTime > 0.9 ? ok() : requestAnimationFrame(ver));
+    ver();
+  }));
+  await expect(legenda).toHaveText('Prédio · 8 pavimentos');
+  await expect(figura.getByRole('img', { name: 'Maquetes de prédio e sobrado em montagem.' })).toHaveCount(1);
+});

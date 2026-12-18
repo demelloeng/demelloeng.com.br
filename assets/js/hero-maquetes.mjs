@@ -30,6 +30,33 @@ function announce(index) {
   readout.textContent = ROTULOS[index];
 }
 
+// Qual maquete o vídeo mostra num instante (o vídeo começa em INICIO_VIDEO do ciclo).
+const indiceDoVideo = tempo => (tempo + INICIO_VIDEO) % DURACAO < MEIO ? 0 : 1;
+
+// Poster do sobrado fora da tela e da leitura enquanto o vídeo toca; a figura descreve as duas maquetes.
+function posterOculto(oculto) {
+  if (oculto) {
+    poster.setAttribute('aria-hidden', 'true');
+    stage.setAttribute('role', 'img');
+    stage.setAttribute('aria-label', 'Maquetes de prédio e sobrado em montagem.');
+  } else {
+    poster.removeAttribute('aria-hidden');
+    stage.removeAttribute('role');
+    stage.removeAttribute('aria-label');
+  }
+}
+
+function seguirVideo() {
+  video.ontimeupdate = () => announce(indiceDoVideo(video.currentTime));
+  if (!('requestVideoFrameCallback' in video)) return;
+  const quadro = (_, meta) => {
+    if (mode !== 'video') return;
+    announce(indiceDoVideo(meta.mediaTime));
+    video.requestVideoFrameCallback(quadro);
+  };
+  video.requestVideoFrameCallback(quadro);
+}
+
 function tick(now) {
   const interval = start === null ? 0 : Math.max(0, now - start);
   elapsed += interval / 1000;
@@ -85,15 +112,21 @@ function showVideo() {
   mode = 'video';
   video.muted = true;
   figure.dataset.mode = mode;
-  video.addEventListener('playing', () => { video.hidden = false; }, { once: true });
+  announce(1); // até o vídeo tocar, a tela mostra o poster do sobrado
+  video.addEventListener('playing', () => {
+    video.hidden = false;
+    posterOculto(true);
+    announce(indiceDoVideo(video.currentTime));
+  }, { once: true });
   video.addEventListener('error', () => {
     video.hidden = true;
     button.hidden = true;
+    posterOculto(false);
     announce(1);
     mode = 'poster';
     figure.dataset.mode = mode;
   }, { once: true });
-  video.ontimeupdate = () => announce((video.currentTime + INICIO_VIDEO) % DURACAO < MEIO ? 0 : 1);
+  seguirVideo();
   for (const source of video.querySelectorAll('source')) source.src = source.dataset.src;
   if (handoff) video.addEventListener('loadedmetadata', () => {
     video.currentTime = ((elapsed - INICIO_VIDEO) % DURACAO + DURACAO) % DURACAO;
@@ -164,6 +197,7 @@ function ready() {
       activeScene = null;
       video.pause();
       video.hidden = true;
+      posterOculto(false);
       elapsed = INICIO_VIDEO;
       stage.tabIndex = -1;
       stage.removeAttribute('aria-label');
