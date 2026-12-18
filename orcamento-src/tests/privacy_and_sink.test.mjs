@@ -8,7 +8,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { forwardAcquisition } from '../../assets/js/acquisition.mjs';
-import { avaliacoesEditoriais } from '../../assets/js/avaliacoes-google-editoriais.mjs';
+import { avaliacoesPerfil } from '../../assets/js/avaliacoes-google-perfil.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const siteRoot = path.resolve(appRoot, '..');
@@ -255,12 +255,12 @@ test('SEO: título até 60 e descrição até 160 caracteres; JSON-LD válido e 
   assert.equal(org.taxID, '65.613.230/0001-71');
   assert.equal(org.address.addressLocality, 'Curitiba');
   assert.ok(!('priceRange' in org), 'sem faixa de preço inventada');
-  // Avaliações só da fonte editorial autorizada (conferida em 10/12/2026), nunca da Places API (no-store).
-  assert.equal(org.aggregateRating?.ratingValue, avaliacoesEditoriais.nota, 'nota igual à da fonte editorial');
-  assert.equal(org.aggregateRating?.reviewCount, avaliacoesEditoriais.total, 'total igual ao da fonte editorial');
+  // Avaliações só da foto da API Business Profile (assets/js/avaliacoes-google-perfil.mjs), nunca da Places API (no-store).
+  assert.equal(org.aggregateRating?.ratingValue, avaliacoesPerfil.nota, 'nota igual à da foto do Perfil');
+  assert.equal(org.aggregateRating?.reviewCount, avaliacoesPerfil.total, 'total igual ao da foto do Perfil');
   assert.deepEqual(org.review?.map((r) => [r.author.name, r.reviewBody]),
-    avaliacoesEditoriais.avaliacoes.map((a) => [a.autor, a.texto]), 'depoimentos iguais aos autorizados');
-  assert.match(home, /data-avaliacoes-fonte="editorial"/, 'avaliação no JSON-LD só com a fonte editorial');
+    avaliacoesPerfil.avaliacoes.map((a) => [a.autor, a.texto]), 'avaliações iguais às da foto do Perfil');
+  assert.match(home, /data-avaliacoes-fonte="perfil"/, 'avaliação no JSON-LD só com a fonte perfil (API Business Profile)');
   for (const slug of ['projeto-estrutural', 'projeto-arquitetura', 'regularizacao']) {
     const h = await read(`servicos/${slug}/index.html`);
     const g = JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];

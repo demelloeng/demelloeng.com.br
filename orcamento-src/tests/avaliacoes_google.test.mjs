@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { carregarAvaliacoes, renderizarAvaliacoes } from '../assets/js/avaliacoes-google.mjs';
-import { avaliacoesEditoriais } from '../assets/js/avaliacoes-google-editoriais.mjs';
+import { carregarAvaliacoes, renderizarAvaliacoes } from '../../assets/js/avaliacoes-google.mjs';
+import { avaliacoesPerfil } from '../../assets/js/avaliacoes-google-perfil.mjs';
+import { PLACE, blocoEsperado, gerar, jsonLdEsperado } from '../../scripts/gerar-avaliacoes-estaticas.mjs';
 
 class Elemento {
   constructor(tagName) {
@@ -71,32 +72,45 @@ test('preserva script como texto literal e descarta URLs sem HTTPS', () => {
   assert.ok(elementos(resultado, 'p').some((p) => p.textContent === texto));
 });
 
-test('carrega os seis depoimentos editoriais sem consultar o Worker', async () => {
+
+// --- Fonte "perfil": API Business Profile ao vivo pelo Worker, com a foto estática de reserva ---
+
+const WORKER_PERFIL = 'https://demello-avaliacoes-perfil.ma-demello.workers.dev';
+const nomes = (destino) => elementos(destino, 'article').map((card) => elementos(card, 'header')[0].children[1].textContent);
+
+function destinoVazio() {
   const destino = new Elemento('div');
   destino.ownerDocument = { createElement: (tag) => new Elemento(tag) };
-  const consultar = () => assert.fail('A fonte editorial não pode consultar a Places API');
-  const perfilGoogle = 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30';
-  await carregarAvaliacoes(destino, perfilGoogle, 'editorial', consultar);
+  return destino;
+}
 
-  const cards = elementos(destino, 'article');
-  assert.deepEqual(cards.map((card) => elementos(card, 'header')[0].children[1].textContent),
-    ['André Casarin', 'Saulo Freitas', 'Roberto de Moraes', 'Allan Prado', 'Jumar Silva', 'Renan Fernandes']);
-  assert.equal(elementos(destino, 'img').length, 0);
-  for (const card of cards) {
-    const [avatar] = elementos(card, 'header')[0].children;
-    assert.equal(avatar.attributes['aria-hidden'], 'true');
-    assert.ok(elementos(card, 'span').some((span) => span.textContent === '5 estrelas'));
-    assert.ok(elementos(card, 'span').some((span) =>
-      span.textContent === '★★★★★' && span.attributes['aria-hidden'] === 'true'));
-    assert.equal(elementos(card, 'a')[0].attributes.href, perfilGoogle);
-  }
-  const resumo = elementos(destino, 'p')[0];
-  assert.equal(resumo.children[0].textContent, '5,0 de 5');
-  assert.equal(resumo.children[1].textContent, '★★★★★');
-  assert.equal(resumo.children[2].textContent, '10 avaliações no Google');
-  assert.match(elementos(destino, 'p').at(-2).textContent, /10\/12\/2026/);
-  assert.equal(elementos(destino, 'a').at(-1).textContent, 'Ver todas as avaliações no Google');
+test('fonte perfil: desenha o que o Worker devolve ao vivo', async () => {
+  const destino = destinoVazio();
+  const vivo = { ...avaliacoesPerfil, total: 12, avaliacoes: [{ autor: 'Pessoa Nova', nota: 5, texto: 'Ótimo.', data: '2026-12-19' }] };
+  let chamada;
+  await carregarAvaliacoes(destino, PLACE, 'perfil', async (url, opcoes) => {
+    chamada = { url, opcoes };
+    return { ok: true, json: async () => vivo };
+  });
+  assert.equal(chamada.url, WORKER_PERFIL);
+  assert.equal(chamada.opcoes.credentials, 'omit');
+  assert.ok(chamada.opcoes.signal, 'a consulta tem prazo (AbortSignal.timeout)');
+  assert.deepEqual(nomes(destino), ['Pessoa Nova']);
+  assert.equal(elementos(destino, 'p')[0].children[2].textContent, '12 avaliações no Google');
 });
+
+for (const [caso, consultar] of [
+  ['Worker fora do ar', async () => { throw new Error('rede'); }],
+  ['Worker com erro HTTP', async () => ({ ok: false })],
+  ['Worker sem avaliações', async () => ({ ok: true, json: async () => ({ disponivel: false }) })],
+]) {
+  test(`fonte perfil: ${caso} mantém a foto estática`, async () => {
+    const destino = destinoVazio();
+    await carregarAvaliacoes(destino, PLACE, 'perfil', consultar);
+    assert.deepEqual(nomes(destino), avaliacoesPerfil.avaliacoes.map((a) => a.autor));
+    assert.equal(elementos(destino, 'a').at(-1).attributes.href, PLACE);
+  });
+}
 
 test('a fonte Places continua disponível quando selecionada explicitamente', async () => {
   const destino = new Elemento('div');
@@ -112,19 +126,9 @@ test('a fonte Places continua disponível quando selecionada explicitamente', as
   assert.equal(elementos(destino, 'article').length, 3);
 });
 
-// --- Leitura sem JavaScript (achado da Lupita/Muse, 17/12/2026) ---
-// O HTML servido traz o mesmo bloco que o script desenha; o script só o substitui.
+// --- Leitura sem JavaScript (achado da Lupita/Muse, 17/12/2026; fonte API Business Profile desde 18/12) ---
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const PLACE = 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30';
-
-function serializar(elemento) {
-  const escapar = (texto) => texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const atributos = Object.entries(elemento.attributes)
-    .map(([nome, valor]) => ` ${nome}="${escapar(valor).replace(/"/g, '&quot;')}"`).join('');
-  const conteudo = elemento.children.length ? elemento.children.map(serializar).join('') : escapar(elemento.textContent);
-  return `<${elemento.tagName}${atributos}>${conteudo}</${elemento.tagName}>`;
-}
+const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 
 function blocoEstatico() {
   const secao = html.match(/<div id="avaliacoes-google"[\s\S]*?<\/div><\/div><\/section>/)[0];
@@ -133,52 +137,53 @@ function blocoEstatico() {
   return { secao, interno: bloco[1] };
 }
 
-test('sem JavaScript, o HTML servido já traz nota, total, nomes e textos do módulo editorial', () => {
+test('a foto estática é do Perfil, completa e só com campos públicos', () => {
+  assert.equal(avaliacoesPerfil.origem, 'perfil');
+  assert.ok(Number.isInteger(avaliacoesPerfil.total) && avaliacoesPerfil.total >= avaliacoesPerfil.avaliacoes.length);
+  assert.ok(avaliacoesPerfil.nota >= 1 && avaliacoesPerfil.nota <= 5);
+  assert.ok(avaliacoesPerfil.avaliacoes.length > 0);
+  for (const item of avaliacoesPerfil.avaliacoes) {
+    assert.deepEqual(Object.keys(item).sort(), ['autor', 'data', 'nota', 'texto']);
+    assert.match(item.data, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(item.autor.trim() && item.texto.trim());
+    assert.doesNotMatch(item.texto, /\((Translated by Google|Original)\)/, 'só o texto original, sem a tradução automática');
+  }
+});
+
+test('sem JavaScript, o HTML servido já traz nota, total, nomes e textos da foto', () => {
   const { secao, interno } = blocoEstatico();
   const texto = interno.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(texto, /5,0 de 5/);
-  assert.match(texto, /10 avaliações no Google/);
-  for (const item of avaliacoesEditoriais.avaliacoes) {
+  const nota = avaliacoesPerfil.nota.toFixed(1).replace('.', ',');
+  assert.ok(texto.includes(`${nota} de 5`), `nota ${nota}`);
+  assert.ok(texto.includes(`${avaliacoesPerfil.total} avaliações no Google`), 'total');
+  for (const item of avaliacoesPerfil.avaliacoes) {
     assert.ok(texto.includes(item.autor), `nome ${item.autor}`);
-    assert.ok(texto.includes(item.texto), `texto de ${item.autor}`);
+    assert.ok(texto.includes(item.texto.replace(/\s+/g, ' ')), `texto de ${item.autor}`);
   }
-  assert.equal((interno.match(/<article /g) || []).length, avaliacoesEditoriais.avaliacoes.length);
-  assert.match(texto, /conferidos em 10\/12\/2026/);
+  assert.equal((interno.match(/<article /g) || []).length, avaliacoesPerfil.avaliacoes.length);
+  assert.ok(texto.includes(avaliacoesPerfil.ordem));
   assert.doesNotMatch(secao, /<noscript/, 'sem <noscript>: a CSS esconderia o bloco sem JavaScript');
-  assert.match(secao, /data-avaliacoes-fonte="editorial"/, 'bloco estático só vale com a fonte editorial (trava da Places API)');
+  assert.match(secao, /data-avaliacoes-fonte="perfil"/, 'fonte perfil (API Business Profile); nunca a Places, que não pode ser guardada');
 });
 
-test('o bloco estático é idêntico ao que o script desenha, e o primeiro link é o perfil (place_id)', () => {
+test('o bloco estático e o JSON-LD são os que o gerador produz da foto, e o primeiro link é o perfil (place_id)', () => {
+  assert.equal(gerar(html), html, 'index.html fora de sincronia: rode node scripts/gerar-avaliacoes-estaticas.mjs');
   const { interno } = blocoEstatico();
-  const destino = new Elemento('div');
-  destino.ownerDocument = { createElement: (tag) => new Elemento(tag) };
-  renderizarAvaliacoes(destino, avaliacoesEditoriais, PLACE);
-  const esperado = destino.children.map(serializar).join('\n');
-  assert.equal(interno.replace(/>\s+</g, '><'), esperado.replace(/\n/g, ''),
-    `Bloco estático fora de sincronia com o módulo editorial. Esperado:\n${esperado}`);
-  const primeiroLink = interno.match(/<a href="([^"]+)"/)[1];
-  assert.equal(primeiroLink, PLACE, 'o script lê o perfil de reserva do primeiro <a> do bloco');
-  assert.match(interno, new RegExp(`<a href="${PLACE.replace(/[.?/]/g, '\\$&')}">Ver todas as avaliações no Google</a>$`));
+  assert.equal(interno, blocoEsperado());
+  assert.equal(interno.match(/<a href="([^"]+)"/)[1], PLACE, 'o script lê o perfil de reserva do primeiro <a> do bloco');
+  assert.ok(interno.endsWith(`<a href="${PLACE}">Ver todas as avaliações no Google</a>`));
 });
 
-test('JSON-LD: um único ProfessionalService com aggregateRating e uma review por depoimento editorial', () => {
+test('JSON-LD: um único ProfessionalService com aggregateRating e uma review por avaliação com texto', () => {
   const blocos = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
   assert.equal(blocos.length, 1);
   const servicos = blocos[0]['@graph'].filter((no) => no['@type'] === 'ProfessionalService');
   assert.equal(servicos.length, 1);
   const [org] = servicos;
-  assert.deepEqual(org.aggregateRating, {
-    '@type': 'AggregateRating', ratingValue: avaliacoesEditoriais.nota, reviewCount: avaliacoesEditoriais.total,
-    bestRating: 5, worstRating: 1,
-  });
-  assert.equal(org.review.length, avaliacoesEditoriais.avaliacoes.length);
-  org.review.forEach((review, i) => {
-    const item = avaliacoesEditoriais.avaliacoes[i];
-    assert.deepEqual(review, {
-      '@type': 'Review', author: { '@type': 'Person', name: item.autor },
-      reviewRating: { '@type': 'Rating', ratingValue: item.nota, bestRating: 5, worstRating: 1 },
-      reviewBody: item.texto,
-    });
-    assert.ok(!('datePublished' in review), 'sem data inventada');
-  });
+  const esperado = jsonLdEsperado();
+  assert.deepEqual(org.aggregateRating, esperado.aggregateRating);
+  assert.equal(org.aggregateRating.reviewCount, avaliacoesPerfil.total);
+  assert.equal(org.review.length, avaliacoesPerfil.avaliacoes.length);
+  assert.deepEqual(org.review, esperado.review);
+  org.review.forEach((review, i) => assert.equal(review.datePublished, avaliacoesPerfil.avaliacoes[i].data));
 });
