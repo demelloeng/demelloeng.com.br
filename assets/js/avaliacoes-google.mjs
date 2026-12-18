@@ -1,6 +1,8 @@
-import { avaliacoesEditoriais } from './avaliacoes-google-editoriais.mjs';
+import { avaliacoesPerfil } from './avaliacoes-google-perfil.mjs';
 
 const WORKER = 'https://demello-avaliacoes-google.ma-demello.workers.dev';
+// API Business Profile ao vivo; a foto estática do mesmo formato fica no HTML e no módulo acima.
+const WORKER_PERFIL = 'https://demello-avaliacoes-perfil.ma-demello.workers.dev';
 const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const inteiro = new Intl.NumberFormat('pt-BR');
 
@@ -21,7 +23,7 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
     return elemento;
   };
   const perfil = urlHttps(dados?.perfil) ?? perfilReserva;
-  const editorial = dados?.origem === 'editorial';
+  const editorial = dados?.origem === 'editorial' || dados?.origem === 'perfil';
   if (dados?.disponivel !== true || !Array.isArray(dados.avaliacoes) ||
       !Number.isFinite(dados.nota) || !Number.isInteger(dados.total)) {
     destino.replaceChildren(criar('a', 'Ver as avaliações no Google', { href: perfil }));
@@ -76,8 +78,16 @@ export function renderizarAvaliacoes(destino, dados, perfilReserva) {
 }
 
 export async function carregarAvaliacoes(destino, perfilReserva, fonte, consultar = globalThis.fetch) {
-  if (fonte === 'editorial') {
-    renderizarAvaliacoes(destino, avaliacoesEditoriais, perfilReserva);
+  if (fonte === 'perfil') {
+    let dados = avaliacoesPerfil;
+    try {
+      const resposta = await consultar(WORKER_PERFIL, { credentials: 'omit', signal: AbortSignal.timeout(4000) });
+      const vivo = resposta.ok ? await resposta.json() : null;
+      if (vivo?.disponivel === true && vivo.avaliacoes?.length) dados = vivo;
+    } catch {
+      // Sem resposta ao vivo: fica a foto estática, a mesma do HTML.
+    }
+    renderizarAvaliacoes(destino, dados, perfilReserva);
   }
   if (fonte === 'places') {
     try {
@@ -170,7 +180,7 @@ if (bloco) {
     const faixa = destino.querySelector('.avaliacoes-grade');
     if (faixa?.children.length > 1) iniciarCarrossel(bloco, faixa);
   };
-  if (fonte === 'editorial') {
+  if (fonte === 'perfil') {
     carregar();
   } else if (fonte === 'places' && 'IntersectionObserver' in globalThis) {
     const observador = new IntersectionObserver((entradas) => {
