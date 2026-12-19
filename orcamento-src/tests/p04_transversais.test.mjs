@@ -231,7 +231,19 @@ test('botão (execução): some enquanto o teclado do celular está em campo de 
 
 test('páginas: o botão não muda o visual das páginas V02 (nenhum CSS de página foi alterado)', async () => {
   const css = (await readdir(path.join(ROOT, 'assets', 'css'))).filter((f) => f.endsWith('.css'));
-  for (const f of css) assert.ok(!/dm-fab|sa-badge/.test(await read(`assets/css/${f}`)), `${f}: sem regra do botão ou da badge`);
+  // Exceção única (triagem da Home, 19/12/2026, pedido de Marcos): na Home a badge oficial fica mais discreta
+  // no rodapé escuro só por opacidade, com a imagem, o link e o tamanho intactos.
+  const HOME_BADGE = /body\.home-opcao3\.gvl \.sa-badge[^{]*\{[^}]*\}/g;
+  for (const f of css) {
+    let texto = await read(`assets/css/${f}`);
+    if (f === 'home-grafite-vidro-luz.css') {
+      const regras = texto.match(HOME_BADGE) || [];
+      assert.equal(regras.length, 4, 'as quatro regras da badge na Home');
+      for (const r of regras) assert.doesNotMatch(r, /width|height|filter|background|content|visibility|display:none/, `regra da badge só ajusta opacidade e foco: ${r}`);
+      texto = texto.replace(HOME_BADGE, '');
+    }
+    assert.ok(!/dm-fab|sa-badge/.test(texto), `${f}: sem regra do botão ou da badge`);
+  }
 });
 
 test('botão: símbolo e texto brancos também nas páginas que pintam todo link de azul (cascata do CSS)', async () => {

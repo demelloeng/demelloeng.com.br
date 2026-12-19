@@ -126,6 +126,45 @@ test('a fonte Places continua disponível quando selecionada explicitamente', as
   assert.equal(elementos(destino, 'article').length, 3);
 });
 
+test('fonte perfil: iniciais sempre; a foto do Worker cobre o círculo com alt vazio', () => {
+  const foto = `${WORKER_PERFIL}/foto/pessoa-nova`;
+  const resultado = renderizar({
+    ...avaliacoesPerfil,
+    avaliacoes: [{ autor: 'Pessoa Nova', autorFoto: foto, nota: 5, texto: 'Ótimo.', data: '2026-12-19' },
+      { autor: 'Ana', nota: 5, texto: 'Bom.', data: '2026-12-19' },
+      { autor: 'Rui', autorFoto: 'http://inseguro.example/foto', nota: 5, texto: 'Bom.', data: '2026-12-19' }],
+  });
+  const avatares = elementos(resultado, 'span').filter((e) => e.attributes.class === 'avaliacao-avatar');
+  assert.deepEqual(avatares.map((a) => a.children[0].textContent), ['PN', 'A', 'R']);
+  assert.deepEqual(avatares.map((a) => a.attributes['aria-hidden']), ['true', 'true', 'true']);
+  assert.deepEqual(elementos(avatares[0], 'img')[0].attributes, {
+    src: foto, width: '40', height: '40', alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer',
+  });
+  assert.equal(elementos(avatares[1], 'img').length, 0, 'sem foto: só as iniciais');
+  assert.equal(elementos(avatares[2], 'img').length, 0, 'foto sem HTTPS é descartada');
+});
+
+test('fonte perfil: controles e "Ler tudo" já no HTML, com o texto inteiro', () => {
+  const longo = 'Linha longa. '.repeat(30).trim();
+  const resultado = renderizar({
+    ...avaliacoesPerfil,
+    avaliacoes: [{ autor: 'A B', nota: 5, texto: longo, data: '2026-12-19' }, { autor: 'C D', nota: 5, texto: 'Curto.', data: '2026-12-19' }],
+  });
+  const [, controles, grade] = resultado.children;
+  assert.equal(controles.attributes.class, 'avaliacoes-controles');
+  assert.equal(controles.attributes['aria-label'], 'Navegação dos depoimentos');
+  assert.deepEqual(controles.children.map((b) => b.textContent), ['', 'Anterior', 'Próximo']);
+  assert.equal(grade.attributes.id, 'avaliacoes-google-cartoes');
+  const botoes = elementos(resultado, 'button').filter((b) => b.attributes.class === 'avaliacao-mais');
+  assert.equal(botoes.length, 1, 'só o depoimento longo ganha "Ler tudo"');
+  assert.deepEqual(botoes[0].attributes, { type: 'button', class: 'avaliacao-mais', 'aria-controls': 'avaliacao-texto-1', 'aria-expanded': 'false' });
+  const texto = elementos(resultado, 'p').find((e) => e.attributes.id === 'avaliacao-texto-1');
+  assert.equal(texto.textContent, longo, 'o texto segue inteiro no HTML');
+  // um depoimento só: nada para navegar
+  const um = renderizar({ ...avaliacoesPerfil, avaliacoes: [{ autor: 'A B', nota: 5, texto: 'x', data: '2026-12-19' }] });
+  assert.equal(elementos(um, 'div').filter((e) => e.attributes.class === 'avaliacoes-controles').length, 0);
+});
+
 // --- Leitura sem JavaScript (achado da Lupita/Muse, 17/12/2026; fonte API Business Profile desde 18/12) ---
 
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');

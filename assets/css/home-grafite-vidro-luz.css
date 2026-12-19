@@ -118,6 +118,9 @@ body.gvl .site-header{
 body.gvl .nav a{font-family:var(--f-text);font-weight:500;color:#e3ebf3}
 body.gvl .nav a:hover{color:#fff}
 body.gvl .nav a[aria-current="page"]{color:#fff;box-shadow:inset 0 -2px 0 var(--g-light)}
+/* Home: os links do menu levam a outras páginas, não a seções desta. O "Início" segue marcado
+   para leitor de tela (aria-current), sem o sublinhado que ficava aceso até o rodapé. */
+body.home-opcao3.gvl .nav a[href="./"][aria-current="page"]{box-shadow:none}
 
 /* ---------- Hero -------------------------------------------------------- */
 body.gvl .hero{position:relative;isolation:isolate;background:transparent;overflow:hidden}
@@ -241,6 +244,8 @@ body.gvl .case-copy .note{color:#8fa3b8}
 /* ---------- Clientes ---------------------------------------------------- */
 body.gvl .clients-section{padding-block:20px clamp(48px,7vw,90px)}
 body.gvl .clients-section h2{font-size:28px}
+/* Grade regular: todo card com a mesma largura e altura, fileiras alinhadas.
+   O logo cabe dentro do card pela proporção dele (object-fit), sem esticar nem estourar. */
 body.gvl .client-logos{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -252,56 +257,49 @@ body.gvl .client-logos{
 body.gvl .client-logos li{
   display:grid;
   grid-template-rows:auto 1fr;
-  justify-items:center;
   gap:9px;
+  min-width:0;
   color:var(--g-muted);
   font-size:16px;
   line-height:1.35;
   text-align:center;
 }
-body.gvl .client-logos__item--ministerio,
-body.gvl .client-logos__item--unicesumar{grid-column:1 / -1}
 body.gvl .client-logo{
   display:grid;
   grid-template:minmax(0,1fr) / minmax(0,1fr);
   place-items:center;
   box-sizing:border-box;
-  width:min(100%,180px);
+  width:100%;
   height:94px;
-  padding:9px;
+  padding:12px 16px;
   border:1px solid var(--glass-line);
   border-radius:16px;
   background:#eef2f6;
 }
 body.gvl .client-logo img{
-  width:auto;
-  height:auto;
-  max-width:min(100%,144px);
-  max-height:min(74px,100%);
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
   object-fit:contain;
 }
-body.gvl .client-logo--ministerio{width:min(100%,280px)}
-body.gvl .client-logo--ministerio img{width:min(100%,256px);min-width:235px;max-width:none}
-body.gvl .client-logo--unicesumar{width:min(100%,248px)}
-body.gvl .client-logo--unicesumar img{max-width:min(100%,224px)}
 body.gvl .client-logo--branco{background:#fff}
 body.gvl .client-logo--geribello{background:#26323e}
 body.gvl .client-logo--primavera{background:#5a5a56}
 
 @media (max-width:700px){
   body.gvl .clients-section .section-label{margin-bottom:5px}
-  body.gvl .client-logos{gap:8px 12px;margin-top:10px}
+  body.gvl .client-logos{gap:12px;margin-top:10px}
   body.gvl .client-logos li{gap:5px;font-size:15px}
-  body.gvl .client-logo{height:65px;padding:5px}
+  body.gvl .client-logo{height:72px;padding:8px 10px}
 }
 
-@media (min-width:1051px){
-  body.gvl .client-logos{
-    grid-template-columns:minmax(259px,1.4fr) repeat(2,minmax(0,1fr)) minmax(188px,1.2fr) minmax(0,1fr);
-    gap:24px 16px;
-  }
-  body.gvl .client-logos__item--ministerio,
-  body.gvl .client-logos__item--unicesumar{grid-column:auto}
+@media (min-width:701px){
+  body.gvl .client-logos{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 16px}
+}
+@media (min-width:701px) and (max-width:1050px){
+  body.gvl .client-logo{height:84px;padding:10px 12px}
 }
 body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
 .avaliacoes-painel{
@@ -318,7 +316,11 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
 .avaliacoes-resumo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font-weight:600}
 .avaliacoes-total::before{content:"· "}
 .avaliacoes-controles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.avaliacoes-controles[hidden],.avaliacoes-controles button[hidden]{display:none}
+.avaliacoes-controles button[hidden]{display:none}
+/* Controles e "Ler tudo" vêm no HTML com o espaço reservado: aparecem quando o script os liga
+   (data-pronto); sem JavaScript não há o que clicar e o texto já está inteiro. */
+.avaliacoes-controles:not([data-pronto]){visibility:hidden}
+@media (scripting: none){.avaliacoes-controles,.avaliacoes-painel .avaliacao-mais{display:none}}
 .avaliacoes-controles button{
   min-height:44px;
   padding:6px 14px;
@@ -357,6 +359,13 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
   scroll-snap-type:x mandatory;
   scrollbar-color:var(--g-muted) var(--g-graphite);
   padding-bottom:8px;
+  align-items:start;
+}
+/* Com JavaScript a navegação é por Anterior/Próximo, teclado e toque: a barra de rolagem sai.
+   Sem JavaScript ela fica, porque é o único sinal de que há mais depoimentos ao lado. */
+@media (scripting: enabled){
+  .avaliacoes-grade{scrollbar-width:none;padding-bottom:0}
+  .avaliacoes-grade::-webkit-scrollbar{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.avaliacoes-grade{scroll-behavior:smooth}}
 .avaliacao-card{
@@ -373,6 +382,9 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
 .avaliacao-autor,.avaliacao-detalhes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .avaliacao-autor img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .avaliacao-avatar{
+  position:relative;
+  overflow:hidden;
+  flex:none;
   display:grid;
   place-items:center;
   width:40px;
@@ -382,18 +394,27 @@ body.gvl .avaliacoes-section{padding-block:0 clamp(48px,7vw,90px)}
   background:var(--wash);
   color:var(--g-light);
 }
+.avaliacao-avatar img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  color:transparent;
+}
 .avaliacao-autor a,.avaliacao-autor span{font-weight:600}
 .avaliacao-detalhes{color:var(--g-muted);font-size:.875rem}
 .avaliacao-estrelas{color:var(--g-light);letter-spacing:.08em}
 .avaliacao-card .avaliacao-texto{margin:0;white-space:pre-wrap}
 .avaliacao-card > a{justify-self:start}
-/* Depoimento longo: com JavaScript, 8 linhas e "Ler tudo"; sem JavaScript, o texto inteiro. */
+/* Depoimento longo: com JavaScript, 6 linhas e "Ler tudo"; sem JavaScript, o texto inteiro. */
 @media (scripting: enabled){
   .avaliacoes-painel .avaliacao-card .avaliacao-texto:not([data-aberto]){
     display:-webkit-box;
     -webkit-box-orient:vertical;
-    -webkit-line-clamp:8;
-    line-clamp:8;
+    -webkit-line-clamp:6;
+    line-clamp:6;
     overflow:hidden;
   }
 }
@@ -743,3 +764,10 @@ body.gvl .hero-maquetes-bands span{
   body.gvl .hero-model[data-hero-maquetes]{margin:18px 0 0}
   body.gvl .entry-section{margin-top:12px}
 }
+
+/* Home: selo do Simple Analytics (imagem oficial, inalterada) mais discreto no rodapé escuro.
+   Volta à cor cheia no foco e no apontar; a atribuição continua no lugar. */
+body.home-opcao3.gvl .sa-badge{display:inline-block;border-radius:4px}
+body.home-opcao3.gvl .sa-badge img{display:block;opacity:.55;transition:opacity .2s}
+body.home-opcao3.gvl .sa-badge:is(:hover,:focus-visible) img{opacity:1}
+body.home-opcao3.gvl .sa-badge:focus-visible{outline:2px solid var(--g-light);outline-offset:3px}

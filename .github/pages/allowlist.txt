@@ -188,6 +188,7 @@ assets/js/hero-maquetes-cena.bundle.mjs
 assets/js/vendor/craftbot/LICENSE
 assets/images/home-opcao3-hidro.webp
 assets/images/home-opcao3-incendio.webp
+assets/images/home-integracao-bim-prumada-v1.webp
 assets/images/home-opcao3-integracao.webp
 assets/images/home-maquete-arquitetura-1240.webp
 assets/images/home-maquete-arquitetura-640.webp
