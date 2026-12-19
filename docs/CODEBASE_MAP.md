@@ -6,6 +6,8 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 19/12/2026 — terceira ponte de QR.** `24hnan6jf/index.html` é o endereço impresso no QR das folhas do estudo preliminar do LIVI PARK (Luziânia/GO, Paulo Renato Santos Ribeiro). Mesmo padrão das pontes de 12/12 e 14/12: noindex, só redireciona ao portal do projeto (Worker `ifc`), excluída das varreduras pela lista `qrBridges`.
+
 > **Atualização de 14/12/2026 — segunda ponte de QR.** `omlqvozf4/index.html` é o endereço impresso no QR das folhas EP-01 e EP-02 do edifício de 8 apartamentos (Paulo Renatto). Mesmo padrão da ponte de 12/12: noindex, só redireciona ao portal do projeto (Worker `ifc`), excluída das varreduras de páginas pela mesma lista `qrBridges`.
 
 > **Atualização de 12/12/2026 — endereço fixo de QR (ponte para o portal do projeto).** `43wqh2nk7/index.html` é o endereço impresso no QR da prancha PTS-01 da Chácara Primavera. A página é noindex e só redireciona ao portal do projeto (Worker `ifc` do Cloudflare), no padrão da ponte legada de terraplenagem (`location.replace` com `noscript` de refresh, sem rastreador). O QR impresso nunca muda: quando o portal mudar, troca-se só o destino desta página. Entra na allowlist do Pages. `privacy_and_sink.test.mjs` e `contact_clicks.test.mjs` excluem a ponte pelo nome (`qrBridges`), como fazem com a ponte de terraplenagem. Nota dirigida; o Cartographer não foi executado.

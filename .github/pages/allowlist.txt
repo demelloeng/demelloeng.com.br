@@ -304,3 +304,4 @@ assets/css/institucional-gvl.css
 # Endereço fixo do QR impresso em prancha (12/12/2026). Só redireciona para o portal do projeto; noindex.
 43wqh2nk7/index.html
 omlqvozf4/index.html
+24hnan6jf/index.html
