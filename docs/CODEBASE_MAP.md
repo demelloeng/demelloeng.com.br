@@ -656,3 +656,11 @@ A evidência fica em `.git/…/capacidades/evidencias.jsonl` da worktree (não v
 - `assets/js/acquisition.mjs` guarda aliases fechados de UTM de IA. O link para a calculadora conserva o alias original e `withAcquisition` converte o valor só no envio ao Worker. O módulo também concentra os caminhos reconhecidos da calculadora e o mapa de referrers de IA.
 - `site-analytics.mjs` mede a ativação dos links para a calculadora, e `orcamento-src/src/tracking.mjs` mede a chegada ao contato X4, a falha final de envio e o clique de download da prévia. `analytics.mjs` e `analytics-sink.js` validam os parâmetros. O contrato está em [`MENSURACAO_FUNIL.md`](MENSURACAO_FUNIL.md).
 - A ponte de `projeto-terraplenagem` é gerada por `scripts/gerar-paginas-servico-v02.py`. Seu redirecionamento JS mantém query e fragmento. O fallback HTML redireciona ao mesmo slug canônico com endereço fixo.
+
+## Triagem visual da Home (19/12/2026)
+
+- Clientes: `.client-logos` é uma grade regular (2 colunas até 700 px, 5 acima), com todo `.client-logo` na mesma largura e altura. O logo cabe pela proporção (`object-fit: contain`), sem largura especial por cliente.
+- Avaliações: `renderizarAvaliacoes` (fonte `perfil`) já desenha no HTML os controles Anterior/Próximo e o "Ler tudo" dos depoimentos longos (`textoLongo`). O espaço fica reservado, e o script só os liga (`data-pronto`). Sem JavaScript a CSS esconde os dois e o texto fica inteiro. O corte é de 6 linhas, cada card tem a altura do próprio texto (`align-items: start`), e com JavaScript a barra de rolagem some.
+- Foto de quem avaliou: o círculo das iniciais vem sempre. A foto (`autorFoto`) cobre o círculo com `alt=""`, e foto que não carrega deixa as iniciais à mostra. Ela só chega pelo Worker `demello-avaliacoes-perfil` (rota `/foto/<nome>`, que repassa a imagem atual do Google). O HTML estático não carrega recurso de outro host (teste de privacidade), então sem JavaScript aparecem as iniciais.
+- Menu: na Home o "Início" mantém `aria-current="page"` sem o sublinhado. Os links levam a outras páginas, não a seções.
+- Rodapé da Home: a badge oficial do Simple Analytics fica com opacidade 0,55 e volta cheia no foco. É a única exceção à guarda de `p04_transversais`.
