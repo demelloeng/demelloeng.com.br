@@ -9,6 +9,7 @@ export const PAGINAS = fs.readFileSync(ALLOWLIST, 'utf8').split(/\r?\n/)
   .map((l) => l.trim()).filter((l) => l.endsWith('.html') && !l.startsWith('google')
     && l !== 'servicos/projeto-terraplanagem/index.html'.replace('planagem', 'plenagem')
     && l !== '43wqh2nk7/index.html'
+    && l !== '24hnan6jf/index.html'
     && l !== 'omlqvozf4/index.html'); // ponte do QR da prancha: só redireciona ao portal, não é página de conteúdo
 
 export const nome = (p) => p.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\//g, '_') || 'home';
