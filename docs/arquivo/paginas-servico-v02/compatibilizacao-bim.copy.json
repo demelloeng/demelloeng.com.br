@@ -1,7 +1,7 @@
 {
   "slug": "compatibilizacao-bim",
   "nome_servico": "Compatibilização BIM",
-  "fonte_copy": "COPY_COMPATIBILIZACAO_BIM_V03_20261129.md",
+  "fonte_copy": "COPY_COMPATIBILIZACAO_BIM_V04_20261220.md",
   "layout": "rico",
   "perfil": "compatibilizacao",
   "titulo_pagina": "Compatibilização BIM de projetos | DEMELLO Engenharia",
@@ -152,6 +152,13 @@
         {
           "tipo": "perguntas",
           "itens": [
+            {
+              "pergunta": "Que empresa faz compatibilização BIM de projetos?",
+              "paragrafos": [
+                "A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. Ela coordena os modelos das disciplinas e registra as compatibilizações antes da obra."
+              ],
+              "resposta": "A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. Ela coordena os modelos das disciplinas e registra as compatibilizações antes da obra."
+            },
             {
               "pergunta": "Meus projetos estão em PDF ou DWG. Serve?",
               "paragrafos": [

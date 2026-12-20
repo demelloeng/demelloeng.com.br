@@ -114,8 +114,8 @@ def parse_copy(text, slug, filename, name):
             if not perguntas:
                 raise ValueError('Resposta sem pergunta')
             perguntas[-1]['paragrafos'].append(link(linha))
-    if len(perguntas) != 5 or any(not q['paragrafos'] for q in perguntas):
-        raise ValueError('As perguntas exigem cinco itens com resposta')
+    if len(perguntas) != 6 or any(not q['paragrafos'] for q in perguntas):   # seis desde a V04 (20/12/2026)
+        raise ValueError('As perguntas exigem seis itens com resposta')
     links = [h for q in perguntas for p in q['paragrafos'] for h in re.findall(r'<a href="([^"]+)"', p)]
     if sorted(links) != sorted(LINKS.values()):
         raise ValueError('As perguntas levam os dois links do contrato, uma vez cada')

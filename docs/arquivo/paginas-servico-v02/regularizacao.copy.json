@@ -1,7 +1,7 @@
 {
   "slug": "regularizacao",
   "nome_servico": "Regularização de imóvel",
-  "fonte_copy": "COPY_REGULARIZACAO_V03_20261129.md",
+  "fonte_copy": "COPY_REGULARIZACAO_V04_20261220.md",
   "layout": "rico",
   "perfil": "regularizacao",
   "titulo_pagina": "Regularização de imóvel e Habite-se | DEMELLO Engenharia",
@@ -178,11 +178,11 @@
               "resposta": "Primeiro se confere a casa existente contra o que a prefeitura tem registrado. Se há diferença, o projeto legal mostra a casa como ela é e segue para a análise. Alguns municípios têm regras próprias para construções antigas. A DEMELLO confere a do seu município."
             },
             {
-              "pergunta": "Construí ou ampliei sem aprovação. Como regularizar?",
+              "pergunta": "Ampliei a casa sem aprovação em Curitiba. Com quem falo para regularizar?",
               "paragrafos": [
-                "A prefeitura analisa a construção existente conforme as regras do município. A DEMELLO confere essas regras antes de protocolar e mostra o que o seu caso permite."
+                "Com a DEMELLO Engenharia, que tem sede em Curitiba. A prefeitura analisa a construção existente conforme as regras do município. A DEMELLO confere essas regras antes de protocolar e mostra o que o seu caso permite."
               ],
-              "resposta": "A prefeitura analisa a construção existente conforme as regras do município. A DEMELLO confere essas regras antes de protocolar e mostra o que o seu caso permite."
+              "resposta": "Com a DEMELLO Engenharia, que tem sede em Curitiba. A prefeitura analisa a construção existente conforme as regras do município. A DEMELLO confere essas regras antes de protocolar e mostra o que o seu caso permite."
             },
             {
               "pergunta": "Qual a diferença entre Habite-se e averbação?",

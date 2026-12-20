@@ -6,6 +6,13 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 20/12/2026 — GEO/AEO do painel da Iaiá (quatro ações aprovadas por Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`llms.txt` na raiz** (arquivo novo, à mão): quem é a DEMELLO, CNPJ, CREA da empresa e do responsável técnico, telefone 44, serviços com links (terraplanagem primeiro) e a linha de desambiguação de domínio. Entra na allowlist e no smoke positivo de `build_artifact.py` (`SMOKE_POSITIVE` e `SMOKE_POSITIVE_URLS`). Fora do sitemap. O teste `Telefone 41` já o varre (é `.txt` da allowlist). Preço não entra no arquivo: ele sai do motor e mudaria sem aviso.
+> - **Copies novas, perguntas na voz da busca:** Infraestrutura V04, Estrutural V09, Hidrossanitário V20, Compatibilização BIM V04 e Regularização V04 (`docs/arquivo/paginas-servico-v02/copy/`). O `FAQPage` de cada página continua saindo das perguntas renderizadas (`schema_servico`).
+> - **`publicar_preco` (terraplanagem):** o preço do projeto abre a resposta e o parágrafo da execução vem depois (a pergunta passou a ser "Quanto custa um projeto de terraplanagem? E a execução?").
+> - **Compatibilização:** o contrato de `copy_compatibilizacao.py` passa de cinco a seis perguntas na copy (sete na página, com a do preço); `test_compatibilizacao.py` e `site_ux` acompanham. `test_regularizacao.py` e `test_compatibilizacao.py` apontam para as copies V04.
+> - **Home (à mão):** pergunta nova no FAQ ("Procuro engenheiro civil em Curitiba para projetos de casa. Com quem falo?"); o JSON-LD ganha um `FAQPage` com o texto visível das dez perguntas (mesma regra de `texto_visivel`) e a `disambiguatingDescription` da `ProfessionalService` (CNPJ e CREA-PR 146906/D). `sameAs` conferido, sem mudança. `gerar-avaliacoes-estaticas.mjs --check` preserva os dois.
+
 > **Atualização de 19/12/2026 — terceira ponte de QR.** `24hnan6jf/index.html` é o endereço impresso no QR das folhas do estudo preliminar do LIVI PARK. Mesmo padrão das pontes de 12/12 e 14/12: noindex, só redireciona ao portal do projeto (Worker `ifc`), excluída das varreduras pela lista `qrBridges`.
 
 > **Atualização de 14/12/2026 — segunda ponte de QR.** `omlqvozf4/index.html` é o endereço impresso no QR das folhas EP-01 e EP-02 do edifício de 8 apartamentos (Paulo Renatto). Mesmo padrão da ponte de 12/12: noindex, só redireciona ao portal do projeto (Worker `ifc`), excluída das varreduras de páginas pela mesma lista `qrBridges`.

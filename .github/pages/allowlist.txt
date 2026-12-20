@@ -12,6 +12,8 @@ CNAME
 index.html
 robots.txt
 sitemap.xml
+# 20/12/2026 — resumo do site para assistentes de IA (GEO/AEO, painel da Iaiá).
+llms.txt
 verificar/index.html
 
 # --- páginas institucionais ---

@@ -1,7 +1,7 @@
 {
   "slug": "projeto-hidrossanitario",
   "nome_servico": "Projeto hidrossanitário",
-  "fonte_copy": "COPY_HIDROSSANITARIO_V19_20261129.md",
+  "fonte_copy": "COPY_HIDROSSANITARIO_V20_20261220.md",
   "titulo_pagina": "Hidrossanitário em BIM: água, esgoto e drenagem | DEMELLO",
   "descricao": "Projeto hidrossanitário para casa, sobrado, ampliação ou escola. Água, esgoto e drenagem na mesma disciplina, em BIM. Veja a estimativa antes do contato.",
   "h1": "Projeto hidrossanitário: água, esgoto e drenagem",
@@ -125,6 +125,10 @@
             {
               "pergunta": "Quanto custa um projeto hidrossanitário?",
               "resposta": "Depende da área, do tipo de obra e do nível contratado. Não sabe tudo isso? Conte o que você imagina: a estimativa usa uma área de referência. O valor inicial aparece nesta página, antes de qualquer contato. Não é proposta, contrato nem garantia de preço."
+            },
+            {
+              "pergunta": "Quem faz projeto hidrossanitário residencial à distância?",
+              "resposta": "A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. O projeto da casa, do sobrado ou da ampliação pode ser feito à distância, a partir da planta que você envia."
             },
             {
               "pergunta": "Já tenho a arquitetura pronta. Serve?",
