@@ -48,7 +48,7 @@ SMOKE_POSITIVE = [
     "index.html", "servicos/index.html", "orcamento/index.html",
     "empresa/index.html", "empresa/trajetoria-do-fundador.html",
     "metodologia/index.html", "experiencia-tecnica/index.html",
-    "contato/index.html", "sitemap.xml", "robots.txt",
+    "contato/index.html", "sitemap.xml", "robots.txt", "llms.txt",
     "construir-ou-ampliar/index.html", "avaliar-um-problema/index.html",
     "assets/css/style.css", "assets/js/nav.js", "assets/js/three-d-stage.js",
     "assets/js/analytics.mjs", "assets/js/site-analytics.mjs", "assets/js/analytics-sink.js", "assets/js/contact-clicks.mjs", "assets/js/contato-flutuante.js",
@@ -59,7 +59,7 @@ SMOKE_POSITIVE = [
 SMOKE_POSITIVE_URLS = [
     "/", "/servicos/", "/orcamento/", "/empresa/",
     "/empresa/trajetoria-do-fundador.html", "/metodologia/",
-    "/experiencia-tecnica/", "/contato/", "/sitemap.xml", "/robots.txt",
+    "/experiencia-tecnica/", "/contato/", "/sitemap.xml", "/robots.txt", "/llms.txt",
     "/construir-ou-ampliar/", "/avaliar-um-problema/",
     "/assets/css/style.css", "/assets/js/nav.js", "/assets/js/three-d-stage.js",
     "/assets/js/analytics.mjs", "/assets/js/site-analytics.mjs", "/assets/js/analytics-sink.js", "/assets/js/contact-clicks.mjs", "/assets/js/contato-flutuante.js",

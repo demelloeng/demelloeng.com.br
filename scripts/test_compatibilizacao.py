@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'docs/arquivo/paginas-servico-v02'
 SLUG = 'compatibilizacao-bim'
-COPY = 'COPY_COMPATIBILIZACAO_BIM_V03_20261129.md'
+COPY = 'COPY_COMPATIBILIZACAO_BIM_V04_20261220.md'
 NOME = 'Compatibilização BIM'
 PAGINA = ROOT / f'servicos/{SLUG}/index.html'
 
@@ -64,7 +64,7 @@ class Compatibilizacao(unittest.TestCase):
         self.assertEqual([c['titulo'] for c in nv['faz']['conteudo'][2]['itens']],
                          ['Projeto de outro profissional:', 'Projeto sob responsabilidade técnica da DEMELLO:'])
         self.assertEqual(len(nv['etapas']['conteudo'][0]['itens']), 4)
-        self.assertEqual(len(nv['perguntas']['conteudo'][0]['itens']), 5)
+        self.assertEqual(len(nv['perguntas']['conteudo'][0]['itens']), 6)
         self.assertEqual(len(nv['escopo']['conteudo'][1]['itens']), 6)
         self.assertLessEqual(len(d['titulo_pagina']), 60)
         self.assertTrue(70 <= len(d['descricao']) <= 160)

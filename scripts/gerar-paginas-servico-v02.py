@@ -176,8 +176,9 @@ def publicar_preco(slug, copia, cta_original):
     resposta = (f"A partir de R$ {valor} por m² de {preco['base_m2']}. "
                 f"O valor do seu caso depende da área, do tipo de obra e do nível contratado. {frase}")
     if slug == 'projeto-terraplanagem':
+        # Copy V04 (20/12/2026): a pergunta é o preço do projeto; o preço abre a resposta e a execução vem depois.
         execucao = pergunta['resposta'].split('</p><p>', 1)[0]
-        resposta = execucao + '</p><p>' + resposta
+        resposta = resposta + '</p><p>' + execucao
     pergunta['resposta'] = resposta
 
 

@@ -1,7 +1,7 @@
 {
   "slug": "projeto-estrutural",
   "nome_servico": "Projeto estrutural",
-  "fonte_copy": "COPY_ESTRUTURAL_V08_20261129.md",
+  "fonte_copy": "COPY_ESTRUTURAL_V09_20261220.md",
   "titulo_pagina": "Projeto estrutural residencial em BIM | DEMELLO",
   "descricao": "Projeto estrutural para casa, sobrado e ampliação, em BIM, em nível básico ou executivo. Veja a estimativa antes do contato.",
   "h1": "Projeto estrutural pensado junto com a arquitetura e as instalações",
@@ -176,8 +176,12 @@
           "tipo": "perguntas",
           "itens": [
             {
-              "pergunta": "Quanto custa um projeto estrutural?",
+              "pergunta": "Quanto custa um projeto estrutural de casa ou sobrado?",
               "resposta": "Depende da área, do número de pavimentos, do sistema estrutural e do nível contratado. Não sabe tudo isso? Conte o que você imagina para a obra: a estimativa usa uma área de referência. O valor inicial aparece nesta página, antes de qualquer contato. Não é proposta, contrato nem garantia de preço."
+            },
+            {
+              "pergunta": "Quem faz projeto estrutural de casa online?",
+              "resposta": "A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. O projeto da casa pode ser feito online."
             },
             {
               "pergunta": "Preciso de projeto estrutural para construir uma casa?",
