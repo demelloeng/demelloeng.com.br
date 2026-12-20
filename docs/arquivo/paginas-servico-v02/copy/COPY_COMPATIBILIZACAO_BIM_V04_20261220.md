@@ -50,7 +50,7 @@ Nota: Colégio Estadual Cívico Militar Djalma Marinho, Campo Largo/PR. Acervo p
 
 PERGUNTAS:
 Que empresa faz compatibilização BIM de projetos?
-A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. Ela coordena os modelos das disciplinas e registra as compatibilizações antes da obra.
+A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. Ela reúne os modelos das disciplinas e acerta os conflitos ainda no projeto.
 Meus projetos estão em PDF ou DWG. Serve?
 Podem servir como ponto de partida. A DEMELLO recebe projetos em PDF, DWG, DXF ou IFC. A forma de utilizar esses arquivos e a eventual necessidade de modelagem dependem das condições do material e do escopo contratado.
 Preciso ter todos os projetos prontos?

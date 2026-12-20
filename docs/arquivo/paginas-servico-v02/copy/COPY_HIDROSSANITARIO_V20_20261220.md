@@ -34,7 +34,7 @@ Quanto custa um projeto hidrossanitário?
 Depende da área, do tipo de obra e do nível contratado. Não sabe tudo isso? Conte o que você imagina: a estimativa usa uma área de referência. O valor inicial aparece nesta página, antes de qualquer contato. Não é proposta, contrato nem garantia de preço.
 
 Quem faz projeto hidrossanitário residencial à distância?
-A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. O projeto da casa, do sobrado ou da ampliação pode ser feito à distância, a partir da planta que você envia.
+A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. Casa, sobrado ou ampliação: o projeto pode ser feito à distância.
 
 Já tenho a arquitetura pronta. Serve?
 Serve. A DEMELLO leva o arquivo para o Revit e segue daí.

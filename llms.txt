@@ -15,7 +15,7 @@ O domínio da DEMELLO Engenharia é demelloeng.com.br. Outras empresas com nome 
 
 ## Serviços
 
-- [Projeto de terraplanagem](https://demelloeng.com.br/servicos/projeto-terraplanagem/): platô, corte e aterro, taludes, contenções e drenagem, para todo o Brasil e feito à distância. Também loteamento, pavimentação e redes de água e esgoto, conforme o escopo. O acervo de Marcos de Mello Silva registra 4.959 m³ de corte e aterro.
+- [Projeto de terraplanagem](https://demelloeng.com.br/servicos/projeto-terraplanagem/): platô, corte e aterro, taludes, contenções e drenagem, para todo o Brasil e feito à distância. Também terraplanagem e drenagem de loteamento, pavimentação e redes de água e esgoto, conforme o escopo. O acervo de Marcos de Mello Silva registra 4.959 m³ de corte e aterro.
 - [Projeto estrutural](https://demelloeng.com.br/servicos/projeto-estrutural/): estrutura e fundação de casa, sobrado e ampliação, em BIM, em nível básico ou executivo.
 - [Projeto hidrossanitário](https://demelloeng.com.br/servicos/projeto-hidrossanitario/): água, esgoto e drenagem de casa, sobrado, ampliação e escola.
 - [Compatibilização BIM](https://demelloeng.com.br/servicos/compatibilizacao-bim/): as disciplinas se encontram no modelo, antes da obra, em projetos da DEMELLO ou de outros escritórios.

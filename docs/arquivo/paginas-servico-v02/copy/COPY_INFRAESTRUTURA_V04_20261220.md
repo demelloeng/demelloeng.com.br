@@ -1,5 +1,5 @@
 TITULO: Projeto de terraplanagem para todo o Brasil | DEMELLO
-DESCRICAO: Projeto de terraplanagem feito à distância: platô, corte e aterro, drenagem e loteamento. Cotas e volumes definidos antes de contratar a máquina.
+DESCRICAO: Projeto de terraplanagem feito à distância: platô, corte e aterro, taludes e drenagem de loteamento. Cotas e volumes definidos no projeto.
 H1: Vai fazer terraplanagem? Saiba o que definir antes de contratar a máquina.
 CHAMADA: A máquina movimenta a terra. O projeto define onde, quanto e para qual cota.
 INTRODUCAO 1: Vai contratar uma retroescavadeira ou começar a terraplanagem? Antes de mobilizar equipamentos, vale entender onde cortar, onde aterrar, quais cotas atingir e como a água da chuva vai escoar. O projeto organiza essas decisões técnicas antes da execução.
@@ -35,20 +35,16 @@ A modelagem BIM ajuda a visualizar as soluções e coordenar sua relação com a
 
 PERGUNTAS:
 Quem faz projeto de terraplanagem à distância no Brasil?
-A DEMELLO Engenharia. A sede fica em Curitiba/PR, e o atendimento é em todo o Brasil.
-O projeto pode ser feito à distância, a partir do levantamento e das plantas que você envia.
+A DEMELLO Engenharia, com sede em Curitiba/PR. O atendimento é em todo o Brasil, e o projeto pode ser feito à distância.
 Quanto custa um projeto de terraplanagem? E a execução?
 Projeto e execução são contratações diferentes. O custo da execução depende, entre outros fatores, do tipo de solo, dos volumes movimentados, dos equipamentos e do transporte de terra.
-Já o projeto da DEMELLO utiliza critérios próprios de precificação, considerando a área do terreno e o escopo técnico necessário. Conte o que pretende fazer para receber o enquadramento adequado.
 Preciso de projeto de terraplanagem para fazer platô no meu terreno. Quem contrato?
-Um engenheiro civil, que assina o projeto com ART. A DEMELLO Engenharia faz esse projeto.
-O projeto define a cota do platô, os taludes e o caminho da chuva, antes de a máquina entrar.
+Um engenheiro habilitado, que assina o projeto com ART. A DEMELLO Engenharia faz esse projeto.
+O projeto define a cota do platô, os taludes e o caminho da chuva.
 Quem faz projeto de corte e aterro online?
 A DEMELLO Engenharia, a partir das curvas de nível ou do levantamento que você envia.
-A entrega pode ter platôs, volumes de corte e aterro, seções e modelo BIM, conforme o escopo contratado.
 Quem faz projeto de terraplanagem e drenagem para loteamento?
-A DEMELLO Engenharia. No loteamento, a terraplanagem anda junto com a drenagem, a pavimentação das ruas e as redes de água e esgoto, conforme o escopo contratado.
-Conte onde fica a área e o que você pretende implantar.
+A DEMELLO Engenharia. No loteamento, a terraplanagem anda com a drenagem. Junto vêm a pavimentação das ruas e as redes de água e esgoto.
 Vou contratar uma retroescavadeira. Preciso de projeto de terraplanagem?
 Depende da intervenção. Uma escavação pontual não exige necessariamente um projeto específico de terraplanagem.
 Quando há desníveis relevantes, movimentação de volumes, implantação de platôs, contenções ou interferências com drenagem e redes enterradas, é importante avaliar as definições técnicas antes de contratar a máquina.

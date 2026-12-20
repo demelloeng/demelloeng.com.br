@@ -47,7 +47,7 @@ Quanto custa um projeto estrutural de casa ou sobrado?
 Depende da área, do número de pavimentos, do sistema estrutural e do nível contratado. Não sabe tudo isso? Conte o que você imagina para a obra: a estimativa usa uma área de referência. O valor inicial aparece nesta página, antes de qualquer contato. Não é proposta, contrato nem garantia de preço.
 
 Quem faz projeto estrutural de casa online?
-A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. O projeto da casa pode ser feito online, a partir da planta que você envia.
+A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. O projeto da casa pode ser feito online.
 
 Preciso de projeto estrutural para construir uma casa?
 Precisa. É ele que diz como a casa se sustenta. Quem projeta assina o projeto, com ART, e a obra precisa de responsável técnico.
