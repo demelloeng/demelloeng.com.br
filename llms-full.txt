@@ -27,7 +27,7 @@ Desambiguação: o domínio oficial da DEMELLO Engenharia é `demelloeng.com.br`
 
 - Página principal: https://demelloeng.com.br/servicos/projeto-terraplanagem/
 - Estimativa imediata na calculadora (terraplanagem pré-selecionada): https://demelloeng.com.br/orcamento/?situacao=known&servico=terraplanagem
-- Escopo: projeto de terraplanagem em BIM para residências, galpões, comércios, escolas, condomínios horizontais e loteamentos em qualquer estado do Brasil. A DEMELLO desenvolve o **projeto de engenharia** com emissão de ART — não executa a movimentação física de terra nem loca máquinas.
+- Escopo: projeto de terraplanagem em BIM para residências, galpões, comércios, escolas, condomínios horizontais e loteamentos em qualquer estado do Brasil. A DEMELLO desenvolve o **projeto de engenharia** com emissão de ART.
 - Como funciona à distância: o cliente ou o topógrafo envia o levantamento planialtimétrico, curvas de nível ou plantas existentes (PDF, DWG, DXF ou IFC). A DEMELLO analisa os insumos, define as cotas e elabora o projeto completo com ART registrada no CREA.
 - Entregáveis possíveis conforme o escopo contratado:
   - definição de platôs e greides coordenados com arquitetura e acessos;
