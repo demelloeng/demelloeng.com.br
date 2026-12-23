@@ -197,12 +197,12 @@ function serviceCtas(html) {
 
 test('nove páginas individuais: H1 único, canonical, hero com CTA específico e seções exigidas', async () => {
   // Páginas V02 (estrutural, hidrossanitário, arquitetura, terraplanagem): CTA `a.cta` com seta; seções do corpo em <h2>; Entregáveis, Como funciona e Escopo e limites
-  // ficam em "Detalhes do escopo" (<h3>). A Infraestrutura não leva estimativa (decisão 97) e seu CTA vai a /contato/.
+  // ficam em "Detalhes do escopo" (<h3>). Revisão da decisão 97 (23/12/2026): Terraplanagem abre a calculadora com o serviço pré-selecionado.
   const V02 = {
     'projeto-estrutural': ['Ver a estimativa do meu projeto estrutural', '../../orcamento/?situacao=known&amp;servico=estrutural'],
     'projeto-hidrossanitario': ['Ver a estimativa do meu projeto hidrossanitário', '../../orcamento/?situacao=known&amp;servico=hidrossanitario'],
     'projeto-arquitetura': ['Ver a estimativa do meu projeto de casa', '../../orcamento/?situacao=known&amp;servico=arquitetura'],
-    'projeto-terraplanagem': ['Conversar sobre meu projeto de terraplanagem', '../../contato/'],
+    'projeto-terraplanagem': ['Conversar sobre meu projeto de terraplanagem', '../../orcamento/?situacao=known&amp;servico=terraplanagem'],
   };
   const CTA = {
     'projeto-estrutural': ['Ver uma estimativa para meu projeto', 'known&amp;servico=estrutural'],
