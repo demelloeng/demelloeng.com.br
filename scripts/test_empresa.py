@@ -13,10 +13,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / 'scripts/gerar-empresa-v02.py'
 COPY = ROOT / 'docs/arquivo/empresa-v02-20261107/COPY_EMPRESA_V01_20261107.md'
-# JSON-LD vigente antes da migração: precisa permanecer idêntico.
-JSONLD = ('{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":['
-          '{"@type":"ListItem","position":1,"name":"Início","item":"https://demelloeng.com.br/"},'
-          '{"@type":"ListItem","position":2,"name":"Empresa","item":"https://demelloeng.com.br/empresa/"}]}]}')
+# JSON-LD vigente (Onda 1, 23/12/2026): AboutPage conectado a #organization e #marcos-de-mello-silva + BreadcrumbList.
+JSONLD = '{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","@id":"https://demelloeng.com.br/empresa/#about","url":"https://demelloeng.com.br/empresa/","name":"Empresa | DEMELLO Engenharia","description":"Conheça a DEMELLO Engenharia: projetos e serviços de engenharia civil, responsabilidade técnica, sede em Curitiba e atendimento em todo o Brasil.","inLanguage":"pt-BR","mainEntity":{"@id":"https://demelloeng.com.br/#organization"},"about":{"@id":"https://demelloeng.com.br/#marcos-de-mello-silva"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://demelloeng.com.br/"},{"@type":"ListItem","position":2,"name":"Empresa","item":"https://demelloeng.com.br/empresa/"}]}]}'
 DESCRIPTION = ('Conheça a DEMELLO Engenharia: projetos e serviços de engenharia civil, '
                'responsabilidade técnica, sede em Curitiba e atendimento em todo o Brasil.')
 # Botões aprovados por bloco: (rótulo, destino relativo à página, principal?).

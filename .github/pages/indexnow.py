@@ -1,4 +1,4 @@
-"""Notifica IndexNow com as URLs alteradas entre dois sitemaps publicados."""
+"""Notifica IndexNow com as URLs alteradas entre duas revisões publicadas."""
 import json
 import re
 import subprocess
@@ -39,10 +39,37 @@ def previous_dates(before):
         return {}
 
 
-def payload(current, prior, key):
+def path_to_url(path):
+    rel = path.strip().replace('\\', '/').lstrip('/')
+    if not rel.endswith('.html'):
+        return None
+    if rel == 'index.html':
+        return f'https://{HOST}/'
+    if rel.endswith('/index.html'):
+        return f'https://{HOST}/{rel[:-len("index.html")]}'
+    return f'https://{HOST}/{rel}'
+
+
+def changed_files_urls(before, current_urls):
+    if not re.fullmatch('[0-9a-f]{40}', before) or before == '0' * 40:
+        return set()
+    diff = subprocess.run(['git', 'diff', '--name-only', before, 'HEAD'], cwd=ROOT,
+                          capture_output=True, text=True, encoding='utf-8', check=False)
+    if diff.returncode:
+        return set()
+    urls = set()
+    for line in diff.stdout.splitlines():
+        url = path_to_url(line)
+        if url and url in current_urls:
+            urls.add(url)
+    return urls
+
+
+def payload(current, prior, key, extra_urls=()):
+    extras = set(extra_urls)
     return {
         'host': HOST, 'key': key, 'keyLocation': f'https://{HOST}/{key}.txt',
-        'urlList': [url for url, lastmod in current.items() if prior.get(url) != lastmod],
+        'urlList': [url for url, lastmod in current.items() if prior.get(url) != lastmod or url in extras],
     }
 
 
@@ -51,9 +78,12 @@ def main(before, key):
         raise ValueError('Chave IndexNow inválida')
     if (ROOT / f'{key}.txt').read_text(encoding='utf-8').strip() != key:
         raise ValueError('Chave IndexNow difere do arquivo publicado')
-    data = payload(sitemap_dates((ROOT / 'sitemap.xml').read_bytes()), previous_dates(before), key)
+    current = sitemap_dates((ROOT / 'sitemap.xml').read_bytes())
+    prior = previous_dates(before)
+    extra = changed_files_urls(before, current)
+    data = payload(current, prior, key, extra_urls=extra)
     if not data['urlList']:
-        print('IndexNow: nenhum lastmod mudou')
+        print('IndexNow: nenhuma URL do sitemap mudou')
         return
     request = Request(ENDPOINT, json.dumps(data).encode('utf-8'),
                       headers={'Content-Type': 'application/json; charset=utf-8'}, method='POST')

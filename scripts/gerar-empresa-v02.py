@@ -45,10 +45,22 @@ SHAPE = (
 BASE = runpy.run_path(str(REPO / 'scripts/gerar-construir-ou-ampliar-v02.py'))
 MENU = BASE['MENU'].replace(' aria-current="page"', '')
 RODAPE = BASE['RODAPE']
-JSONLD = {'@context': 'https://schema.org', '@graph': [{'@type': 'BreadcrumbList', 'itemListElement': [
-    {'@type': 'ListItem', 'position': 1, 'name': 'Início', 'item': 'https://demelloeng.com.br/'},
-    {'@type': 'ListItem', 'position': 2, 'name': 'Empresa', 'item': URL},
-]}]}
+JSONLD = {'@context': 'https://schema.org', '@graph': [
+    {
+        '@type': 'AboutPage',
+        '@id': f'{URL}#about',
+        'url': URL,
+        'name': 'Empresa | DEMELLO Engenharia',
+        'description': 'Conheça a DEMELLO Engenharia: projetos e serviços de engenharia civil, responsabilidade técnica, sede em Curitiba e atendimento em todo o Brasil.',
+        'inLanguage': 'pt-BR',
+        'mainEntity': {'@id': 'https://demelloeng.com.br/#organization'},
+        'about': {'@id': 'https://demelloeng.com.br/#marcos-de-mello-silva'},
+    },
+    {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Início', 'item': 'https://demelloeng.com.br/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Empresa', 'item': URL},
+    ]},
+]}
 
 # Estilo local: tipografia, cabeçalho e rodapé continuam nas folhas V02 existentes.
 STYLE = '''.empresa-v02 main{overflow-wrap:break-word}

@@ -38,3 +38,4 @@ O domínio da DEMELLO Engenharia é demelloeng.com.br. Outras empresas com nome 
 - [Trajetória do fundador](https://demelloeng.com.br/empresa/trajetoria-do-fundador.html)
 - [Portfólio](https://demelloeng.com.br/experiencia-tecnica/)
 - [Como trabalhamos](https://demelloeng.com.br/metodologia/)
+- [Referência técnica completa (llms-full.txt)](https://demelloeng.com.br/llms-full.txt)

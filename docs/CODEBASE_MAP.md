@@ -6,6 +6,13 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 23/12/2026 — Onda 1 SEO/AEO/GEO Terraplanagem (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **Terraplanagem → calculadora (revisão da decisão 97):** `docs/arquivo/paginas-servico-v02/projeto-terraplanagem.copy.json`, `scripts/importar-copy-servico-v02.py` e `servicos/projeto-terraplanagem/index.html` apontam o CTA do hero e o CTA final para `../../orcamento/?situacao=known&amp;servico=terraplanagem`, mantendo rótulo e visual intactos. `orcamento-src/tests/native_services.test.mjs` acompanha.
+> - **JSON-LD enriquecido (Terraplanagem e Empresa):** `scripts/gerar-paginas-servico-v02.py` (`schema_servico`) acrescenta `knowsAbout` e `offers`/`UnitPriceSpecification` (valor dinâmico do motor) ao `Service` de `projeto-terraplanagem`; `scripts/gerar-empresa-v02.py` e `scripts/test_empresa.py` acrescentam `AboutPage` ligado a `#organization` e `#marcos-de-mello-silva` em `empresa/index.html`. `scripts/validar-jsonld.py` amplia `TYPES` (`AboutPage`, `Article`, `HowTo`, `HowToStep`, `UnitPriceSpecification`, `VideoObject`) e flexibiliza a contagem de URLs do sitemap para `>= 20` (preparando `/guias/`); `scripts/test_seo_servicos.py` acompanha.
+> - **`llms-full.txt` na raiz:** referência técnica completa para LLMs (sem preço fixo e sem telefone 41), linkada em `llms.txt`, adicionada à `.github/pages/allowlist.txt` e aos smokes positivos de `.github/pages/build_artifact.py`.
+> - **`IndexNow` incremental real (`.github/pages/indexnow.py`):** além da troca de `lastmod` no sitemap, detecta arquivos HTML alterados via `git diff --name-only <before> HEAD`, garantindo notificação em redeploys no mesmo dia.
+> - **`sitemap.xml`:** `lastmod` de `/servicos/projeto-terraplanagem/` e `/empresa/` atualizados para `2026-12-23`.
+
 > **Atualização de 20/12/2026 — GEO/AEO do painel da Iaiá (quatro ações aprovadas por Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`llms.txt` na raiz** (arquivo novo, à mão): quem é a DEMELLO, CNPJ, CREA da empresa e do responsável técnico, telefone 44, serviços com links (terraplanagem primeiro) e a linha de desambiguação de domínio. Entra na allowlist e no smoke positivo de `build_artifact.py` (`SMOKE_POSITIVE` e `SMOKE_POSITIVE_URLS`). Fora do sitemap. O teste `Telefone 41` já o varre (é `.txt` da allowlist). Preço não entra no arquivo: ele sai do motor e mudaria sem aviso.
 > - **Copies novas, perguntas na voz da busca:** Infraestrutura V04, Estrutural V09, Hidrossanitário V20, Compatibilização BIM V04 e Regularização V04 (`docs/arquivo/paginas-servico-v02/copy/`). O `FAQPage` de cada página continua saindo das perguntas renderizadas (`schema_servico`).

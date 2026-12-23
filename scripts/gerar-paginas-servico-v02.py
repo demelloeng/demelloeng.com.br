@@ -128,9 +128,26 @@ def texto_visivel(fragmento):
 
 def schema_servico(jsonld, principal, slug):
     graph = json.loads(re.search(r'<script[^>]*>(.*?)</script>', jsonld, re.S).group(1))
-    if slug in AREA_LOCAL:  # área atendida Curitiba, Paraná e Brasil (seo_servicos.AREA_LOCAL)
-        service = next(node for node in graph['@graph'] if node.get('@type') == 'Service')
+    service = next((node for node in graph['@graph'] if node.get('@type') == 'Service'), None)
+    if service is not None and slug in AREA_LOCAL:  # área atendida Curitiba, Paraná e Brasil (seo_servicos.AREA_LOCAL)
         service['areaServed'] = AREAS_LOCAIS
+    if service is not None and slug == 'projeto-terraplanagem':
+        preco = precos()[slug]
+        service['knowsAbout'] = [
+            'Projeto de terraplanagem', 'Corte e aterro', 'Platô', 'Cubagem de terraplanagem',
+            'Taludes e contenções', 'Drenagem pluvial', 'Loteamento', 'BIM',
+        ]
+        service['offers'] = {
+            '@type': 'Offer',
+            'url': 'https://demelloeng.com.br/orcamento/?situacao=known&servico=terraplanagem',
+            'priceCurrency': 'BRL',
+            'priceSpecification': {
+                '@type': 'UnitPriceSpecification',
+                'minPrice': preco['valor'],
+                'priceCurrency': 'BRL',
+                'unitText': f"m² de {preco['base_m2']}",
+            },
+        }
     perguntas = [
         {'@type': 'Question', 'name': texto_visivel(pergunta),
          'acceptedAnswer': {'@type': 'Answer', 'text': texto_visivel(resposta)}}

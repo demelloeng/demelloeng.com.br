@@ -164,7 +164,7 @@ def main(slug, arquivo, nome_servico):
         'h1': s['H1'],
         'chamada': s['CHAMADA'],
         'introducao': [s['INTRODUCAO 1'], s['INTRODUCAO 2']],
-        'cta': {'rotulo': s['CTA (rotulo)'], 'micro': s['CTA (micro, mantido)'], **({'href': '../../contato/'} if PERFIS.get(slug) == 'infra' else {})},   # infraestrutura: conversa, não estimativa
+        'cta': {'rotulo': s['CTA (rotulo)'], 'micro': s['CTA (micro, mantido)'], **({'href': '../../orcamento/?situacao=known&amp;servico=terraplanagem'} if PERFIS.get(slug) == 'infra' else {})},   # revisão decisão 97 (23/12/2026): terraplanagem abre a calculadora
         'jsonld_nomes': ({'Projeto de terraplanagem': nome_servico} if PERFIS.get(slug) == 'infra' else {}),
         'blocos_novos': {
             'para_quem': {'titulo': 'Para quem é', 'conteudo': [{'tipo': 'paragrafo', 'texto': t} for t in lead] + [{'tipo': 'lista', 'itens': itens}]},

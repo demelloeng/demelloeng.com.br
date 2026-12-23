@@ -365,11 +365,12 @@ test('páginas de serviço de Arquitetura e Orçamento técnico descrevem a esti
   assert.doesNotMatch(arq, /município|legislação do/i);
 });
 
-test('Terraplanagem: CTA principal de contato e calculadora no FAQ de preço', async () => {
+test('Terraplanagem: CTA principal e FAQ de preço abrem a calculadora com serviço selecionado', async () => {
   const html = await readFile(path.join(siteRoot, 'servicos/projeto-terraplanagem/index.html'), 'utf8');
   const principal = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   assert.match(principal, /orcamento\/\?situacao=known&amp;servico=terraplanagem">calculadora/);
-  assert.match(principal, /<a class="cta" href="\.\.\/\.\.\/contato\/">Conversar sobre meu projeto de terraplanagem/);
+  assert.match(principal, /<a class="cta" href="\.\.\/\.\.\/orcamento\/\?situacao=known&amp;servico=terraplanagem">Conversar sobre meu projeto de terraplanagem/);
+  assert.match(principal, /<a class="cta gvl-neon" href="\.\.\/\.\.\/orcamento\/\?situacao=known&amp;servico=terraplanagem">/);
   assert.doesNotMatch(principal, /terraplenagem/i, 'a grafia correta é terraplanagem; a antiga só pode aparecer em endereços');
 });
 
