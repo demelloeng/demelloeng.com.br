@@ -54,6 +54,13 @@ SMOKE_POSITIVE = [
     "assets/js/analytics.mjs", "assets/js/site-analytics.mjs", "assets/js/analytics-sink.js", "assets/js/contact-clicks.mjs", "assets/js/contato-flutuante.js",
     "assets/models/guatupe.obj",
     "privacidade/index.html", "404.html", "assets/fonts/montserrat-var-latin.woff2",
+    "guias/index.html",
+    "guias/projeto-terraplanagem-a-distancia/index.html",
+    "guias/projeto-terraplanagem-plato-terreno/index.html",
+    "guias/quanto-custa-projeto-terraplanagem/index.html",
+    "guias/projeto-corte-e-aterro-online/index.html",
+    "guias/terraplanagem-e-drenagem-para-loteamento/index.html",
+    "assets/css/guias-v01.css",
     RUNTIME_BUNDLE, RUNTIME_CSS, TERRAPLANAGEM, TERRAPLANAGEM_BRIDGE,
 ]
 SMOKE_POSITIVE_URLS = [
@@ -65,6 +72,13 @@ SMOKE_POSITIVE_URLS = [
     "/assets/js/analytics.mjs", "/assets/js/site-analytics.mjs", "/assets/js/analytics-sink.js", "/assets/js/contact-clicks.mjs", "/assets/js/contato-flutuante.js",
     "/assets/models/guatupe.obj",
     "/privacidade/", "/assets/fonts/montserrat-var-latin.woff2",
+    "/guias/",
+    "/guias/projeto-terraplanagem-a-distancia/",
+    "/guias/projeto-terraplanagem-plato-terreno/",
+    "/guias/quanto-custa-projeto-terraplanagem/",
+    "/guias/projeto-corte-e-aterro-online/",
+    "/guias/terraplanagem-e-drenagem-para-loteamento/",
+    "/assets/css/guias-v01.css",
     "/orcamento/assets/index-CW6kxktI.js", "/orcamento/assets/index-DDFeCJg3.css",
 ]
 

@@ -308,3 +308,12 @@ assets/css/institucional-gvl.css
 43wqh2nk7/index.html
 omlqvozf4/index.html
 24hnan6jf/index.html
+
+# 23/12/2026 — Onda 2: camada /guias/ (hub + 5 guias técnicos de Terraplanagem SM01–SM05).
+assets/css/guias-v01.css
+guias/index.html
+guias/projeto-terraplanagem-a-distancia/index.html
+guias/projeto-terraplanagem-plato-terreno/index.html
+guias/quanto-custa-projeto-terraplanagem/index.html
+guias/projeto-corte-e-aterro-online/index.html
+guias/terraplanagem-e-drenagem-para-loteamento/index.html

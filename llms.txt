@@ -26,6 +26,15 @@ O domínio da DEMELLO Engenharia é demelloeng.com.br. Outras empresas com nome 
 - [Orçamento e cronograma](https://demelloeng.com.br/servicos/orcamento-tecnico/): planilha orçamentária e cronograma da obra.
 - [Todos os serviços](https://demelloeng.com.br/servicos/)
 
+## Guias técnicos de terraplanagem
+
+- [Índice de guias técnicos](https://demelloeng.com.br/guias/): guias elaborados por Marcos de Mello Silva sobre projeto de terraplanagem à distância, platôs, corte e aterro, custos e loteamentos.
+- [Projeto de terraplanagem à distância no Brasil](https://demelloeng.com.br/guias/projeto-terraplanagem-a-distancia/)
+- [Projeto de terraplanagem para platô em terreno](https://demelloeng.com.br/guias/projeto-terraplanagem-plato-terreno/)
+- [Quanto custa um projeto de terraplanagem](https://demelloeng.com.br/guias/quanto-custa-projeto-terraplanagem/)
+- [Projeto de corte e aterro online com cubagem](https://demelloeng.com.br/guias/projeto-corte-e-aterro-online/)
+- [Projeto de terraplanagem e drenagem para loteamento](https://demelloeng.com.br/guias/terraplanagem-e-drenagem-para-loteamento/)
+
 ## Como contratar
 
 - [Calculadora de estimativa](https://demelloeng.com.br/orcamento/): o valor dos projetos aparece na página, antes do contato. Não é proposta, contrato nem garantia de preço.
