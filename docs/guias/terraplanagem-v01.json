@@ -1,0 +1,441 @@
+{
+  "versao": "V01",
+  "data_publicacao": "2026-12-23",
+  "data_atualizacao": "2026-12-23",
+  "hub": {
+    "slug": "",
+    "url": "https://demelloeng.com.br/guias/",
+    "title": "Guias técnicos de terraplanagem | DEMELLO",
+    "description": "Guias técnicos da DEMELLO Engenharia sobre projeto de terraplanagem à distância, platôs, corte e aterro, custos e drenagem de loteamentos no Brasil.",
+    "eyebrow": "Guias técnicos · Engenharia em BIM",
+    "h1": "Guias técnicos de projeto de terraplanagem",
+    "lead": "Orientações objetivas elaboradas pelo engenheiro civil Marcos de Mello Silva (CREA-PR 146906/D) sobre o que definir em projeto antes de mobilizar máquinas na obra.",
+    "intro": "Cada guia responde a uma dúvida real de proprietários, construtoras, arquitetos e loteadores sobre terraplanagem à distância, implantação de platôs, cálculo de corte e aterro, critérios de custo e integração com drenagem pluvial."
+  },
+  "guias": [
+    {
+      "id": "SM01",
+      "slug": "projeto-terraplanagem-a-distancia",
+      "title": "Projeto de terraplanagem à distância no Brasil | DEMELLO",
+      "description": "Quem faz projeto de terraplanagem à distância no Brasil, quais arquivos enviar e como funciona o desenvolvimento técnico com ART para qualquer estado.",
+      "eyebrow": "Guia técnico · Atendimento nacional",
+      "h1": "Projeto de terraplanagem à distância no Brasil: quem faz e como funciona",
+      "pergunta_alvo": "Quem faz projeto de terraplanagem à distância no Brasil?",
+      "resumo_card": "Como contratar projeto de terraplanagem remoto com ART em qualquer estado do Brasil a partir do levantamento topográfico.",
+      "resposta_direta": [
+        "A DEMELLO Engenharia, escritório de engenharia civil com sede em Curitiba/PR (CREA-PR PJ nº 92585), elabora projetos de terraplanagem à distância para obras em todo o Brasil, sob responsabilidade técnica do engenheiro civil Marcos de Mello Silva (CREA-PR 146906/D).",
+        "O desenvolvimento remoto funciona a partir dos dados geométricos do terreno — levantamento planialtimétrico, curvas de nível ou plantas em DWG, DXF, PDF ou IFC — e é entregue com pranchas técnicas, modelo em BIM, notas de serviço para locação em campo e ART registrada no CREA."
+      ],
+      "secoes": [
+        {
+          "h2": "Por que o projeto de terraplanagem pode ser feito à distância com precisão",
+          "paragrafos": [
+            "A engenharia de terraplanagem trabalha sobre a geometria medida do terreno natural (superfície topográfica), a implantação prevista da edificação ou do empreendimento e as condicionantes locais de drenagem e acessos. Quando o levantamento topográfico está bem georreferenciado ou amarrado a referências de nível em campo, o projetista opera sobre o modelo digital do terreno com a mesma precisão do levantamento, independentemente da distância física até a obra.",
+            "É importante separar os papéis: a DEMELLO desenvolve o projeto de engenharia e a documentação técnica com ART; o levantamento topográfico em campo é feito por topógrafo local, e a movimentação física de terra é contratada junto a uma empresa de terraplanagem da região da obra."
+          ]
+        },
+        {
+          "h2": "Quais documentos e arquivos você precisa enviar",
+          "paragrafos": [
+            "Para iniciar a avaliação técnica à distância, envie o que já tiver disponível:"
+          ],
+          "lista": [
+            "levantamento planialtimétrico ou curvas de nível em DWG, DXF ou arquivo de pontos do topógrafo;",
+            "estudo ou planta de arquitetura, implantação prevista ou croqui do que será construído (PDF, DWG ou IFC);",
+            "endereço ou localização do terreno, fotos do entorno e informação sobre vias de acesso e drenagem existente;",
+            "restrições conhecidas do lote ou condomínio, como recuos, divisas, redes enterradas ou muros vizinhos."
+          ],
+          "nota": "Ainda não tem levantamento topográfico completo? Você pode enviar o que já possui para a DEMELLO orientar exatamente o que solicitar ao topógrafo da sua cidade antes de iniciar o projeto."
+        },
+        {
+          "h2": "O que a DEMELLO entrega no projeto remoto",
+          "paragrafos": [
+            "Os entregáveis variam conforme o escopo contratado e o porte da intervenção, podendo incluir:"
+          ],
+          "lista": [
+            "definição de cotas de platôs, rampas de acesso e greides coordenados com a arquitetura;",
+            "cálculo de volumes de corte e aterro (cubagem), considerando empolamento e compactação;",
+            "plantas de terraplanagem, perfis longitudinais e seções transversais com taludes e caimentos;",
+            "indicação de necessidade de contenções e coordenação com drenagem pluvial;",
+            "notas de serviço para locação topográfica e arquivos DWG, modelo BIM e IFC;",
+            "ART registrada no CREA pelo responsável técnico."
+          ]
+        }
+      ],
+      "howto": {
+        "nome": "Como contratar um projeto de terraplanagem à distância",
+        "descricao": "Etapas para contratar e receber um projeto de terraplanagem à distância em qualquer estado do Brasil.",
+        "passos": [
+          {
+            "titulo": "Simule a estimativa inicial no site",
+            "texto": "Informe a área do terreno na calculadora da DEMELLO para ver a estimativa inicial do projeto antes mesmo do contato comercial."
+          },
+          {
+            "titulo": "Envie o levantamento e a implantação",
+            "texto": "Compartilhe as curvas de nível, o levantamento planialtimétrico e a planta ou ideia de implantação em DWG, DXF, PDF ou IFC."
+          },
+          {
+            "titulo": "Valide o escopo e a proposta técnica",
+            "texto": "A DEMELLO analisa os insumos, aponta se falta algum dado de campo e define o escopo exato, os entregáveis e a proposta formal."
+          },
+          {
+            "titulo": "Acompanhe a definição de cotas em BIM",
+            "texto": "As cotas dos platôs, os volumes de corte e aterro, os taludes e o escoamento de chuva são modelados e revisados antes da emissão final."
+          },
+          {
+            "titulo": "Receba os arquivos executivos e a ART",
+            "texto": "Com o projeto aprovado, você recebe pranchas, DWG, modelo BIM/IFC, notas de serviço para o topógrafo locar em campo e a ART registrada."
+          }
+        ]
+      },
+      "prova_tecnica": "O acervo profissional de Marcos de Mello Silva registra 4.959 m³ de experiência técnica documentada em corte e aterro (2.447 m³ de corte e 2.512 m³ de aterro), incluindo o projeto de terraplanagem do Colégio Estadual Cívico Militar Djalma Marinho em terreno com aproximadamente 16 metros de desnível.",
+      "faq": [
+        {
+          "q": "Quem faz projeto de terraplanagem à distância no Brasil?",
+          "a": "A DEMELLO Engenharia, com sede em Curitiba/PR e atendimento em todo o Brasil. O projeto é desenvolvido remotamente sob responsabilidade técnica de Marcos de Mello Silva (CREA-PR 146906/D), com emissão de ART."
+        },
+        {
+          "q": "A ART emitida por engenheiro do Paraná vale em outro estado?",
+          "a": "Sim, observando o registro ou visto profissional no CREA do estado da obra conforme as regras do sistema CONFEA/CREA para cada contratação."
+        },
+        {
+          "q": "Quem executa a terraplanagem depois do projeto?",
+          "a": "Com o projeto e os quantitativos em mãos, você pede orçamentos comparáveis a empresas de terraplanagem da sua região. As cotas, os volumes e as notas de serviço orientam a execução em campo."
+        },
+        {
+          "q": "Preciso já ter levantamento topográfico para pedir a estimativa?",
+          "a": "Para a estimativa inicial na calculadora do site, basta informar a área do terreno. Para o desenvolvimento do projeto executivo, o levantamento planialtimétrico é necessário para garantir cotas e volumes confiáveis."
+        }
+      ]
+    },
+    {
+      "id": "SM02",
+      "slug": "projeto-terraplanagem-plato-terreno",
+      "title": "Projeto de terraplanagem para platô em terreno | DEMELLO",
+      "description": "Vai fazer platô no terreno? Entenda quem contratar, o que o projeto de terraplanagem define em cotas, taludes, contenções e drenagem antes da máquina.",
+      "eyebrow": "Guia técnico · Implantação de platô",
+      "h1": "Projeto de terraplanagem para fazer platô no terreno: quem contratar e o que definir",
+      "pergunta_alvo": "Preciso de projeto de terraplanagem para fazer platô no meu terreno. Quem contrato?",
+      "resumo_card": "Quem contratar para projetar platô em terreno em aclive ou declive, definindo cota, taludes, contenções e escoamento de chuva.",
+      "resposta_direta": [
+        "Para fazer um platô com segurança e previsibilidade, contrate um engenheiro civil habilitado com registro no CREA que emita ART do projeto de terraplanagem — antes de contratar o operador da retroescavadeira ou escavadeira.",
+        "A DEMELLO Engenharia desenvolve projetos de terraplanagem para platôs residenciais, comerciais, galpões e edificações institucionais em todo o Brasil, definindo a cota ideal do platô, os volumes de corte e aterro, os taludes, a necessidade de contenções e o caminho da água da chuva."
+      ],
+      "secoes": [
+        {
+          "h2": "Por que definir a cota do platô no olho costuma sair mais caro",
+          "paragrafos": [
+            "Quando a altura do platô é escolhida direto na obra com a máquina ligada, pequenos erros de nível geram consequências grandes: excesso de terra para bota-fora, necessidade inesperada de importar aterro, rampas de garagem íngremes demais, taludes instáveis junto às divisas ou muro de arrimo mais alto do que o necessário.",
+            "O projeto de terraplanagem compara diferentes cenários de cota de platô no modelo digital do terreno antes de escavar o primeiro metro cúbico. Assim, você enxerga onde cortar, onde aterrar e como equilibrar movimentação de terra, contenção e acessos."
+          ]
+        },
+        {
+          "h2": "Os cinco pontos que o projeto de platô resolve antes da obra",
+          "paragrafos": [
+            "Um projeto bem resolvido de platô coordena cinco decisões interdependentes:"
+          ],
+          "lista": [
+            "cota do platô em relação à rua, à calçada e à planta de arquitetura;",
+            "acessos de veículos e pedestres, evitando rampas fora de condição confortável ou interferências com a guia;",
+            "equilíbrio entre corte e aterro, quantificando sobra para bota-fora ou necessidade de empréstimo de solo;",
+            "geometria de taludes e definição de onde o desnível exige muro de contenção junto às divisas;",
+            "caimentos e drenagem superficial para que a água da chuva não empoce no platô nem escorra para o terreno vizinho."
+          ]
+        },
+        {
+          "h2": "Quando um terreno precisa de projeto de terraplanagem e quando não precisa",
+          "paragrafos": [
+            "Uma limpeza leve ou regularização superficial em terreno praticamente plano nem sempre exige projeto específico de terraplanagem. Já terrenos em aclive ou declive acentuado, platôs em múltiplos níveis, obras com muro de arrimo, risco de instabilidade junto a vizinhos ou necessidade de contratar máquina por volume fechado justificam fortemente o projeto técnico com ART.",
+            "Além de proteger o terreno e as divisas, o projeto entrega ao operador da máquina e ao topógrafo as cotas exatas de corte e aterro, eliminando retrabalho em campo."
+          ]
+        }
+      ],
+      "howto": {
+        "nome": "Como planejar o platô do terreno com projeto técnico",
+        "descricao": "Sequência técnica para definir um platô seguro e econômico antes de mobilizar máquinas.",
+        "passos": [
+          {
+            "titulo": "Faça o levantamento planialtimétrico do lote",
+            "texto": "Meça as curvas de nível reais, as divisas, a cota da rua, a rede de drenagem existente e eventuais construções vizinhas."
+          },
+          {
+            "titulo": "Integre com o estudo de arquitetura",
+            "texto": "Cruze a área ocupada pela edificação, garagem e acessos com o relevo do terreno para testar qual cota de platô faz mais sentido."
+          },
+          {
+            "titulo": "Modele corte, aterro, taludes e contenções",
+            "texto": "O engenheiro civil projeta o platô em BIM, calcula a cubagem de movimentação de terra e indica os pontos onde haverá talude ou arrimo."
+          },
+          {
+            "titulo": "Resolva o caminho da água da chuva",
+            "texto": "Defina caimentos, canaletas e destino da drenagem pluvial compatíveis com a cota da rua ou da galeria pública."
+          },
+          {
+            "titulo": "Loque o projeto antes da entrada da máquina",
+            "texto": "Com as notas de serviço e pranchas em mãos, o topógrafo marca as cotas de corte e aterro para a empresa executora trabalhar com precisão."
+          }
+        ]
+      },
+      "prova_tecnica": "No acervo profissional de Marcos de Mello Silva constam 4.959 m³ de corte e aterro documentados e a experiência aplicada do Colégio Estadual Cívico Militar Djalma Marinho, onde platôs de blocos, taludes e contenções foram coordenados em BIM em um terreno com cerca de 16 metros de desnível.",
+      "faq": [
+        {
+          "q": "Preciso de projeto de terraplanagem para fazer platô no meu terreno. Quem contrato?",
+          "a": "Um engenheiro civil habilitado com registro no CREA que emita ART do projeto. A DEMELLO Engenharia elabora esse projeto à distância para todo o Brasil, definindo cota do platô, corte e aterro, taludes, contenções e drenagem."
+        },
+        {
+          "q": "Posso contratar o operador da retroescavadeira direto sem projeto?",
+          "a": "Em desníveis relevantes, obras com muro de arrimo ou necessidade de compatibilizar garagem, arquitetura e drenagem, executar sem projeto aumenta o risco de retrabalho, excesso de bota-fora e problemas nas divisas. O projeto organiza as decisões técnicas antes da máquina entrar."
+        },
+        {
+          "q": "O projeto de platô já considera a casa ou galpão que vou construir?",
+          "a": "Sim. A DEMELLO coordena o platô em BIM com a implantação arquitetônica, os acessos e a drenagem, evitando conflitos futuros na fundação e nas instalações."
+        },
+        {
+          "q": "Como sei quanto custa o projeto do meu platô?",
+          "a": "Você pode obter a estimativa inicial diretamente na calculadora de terraplanagem da DEMELLO informando a área do terreno, antes do contato."
+        }
+      ]
+    },
+    {
+      "id": "SM03",
+      "slug": "quanto-custa-projeto-terraplanagem",
+      "title": "Quanto custa um projeto de terraplanagem? | DEMELLO",
+      "description": "Entenda quanto custa um projeto de terraplanagem, o que muda o valor, a diferença entre projeto e execução de máquinas e como simular sua estimativa online.",
+      "eyebrow": "Guia técnico · Custos e estimativa",
+      "h1": "Quanto custa um projeto de terraplanagem? Critérios, referências e diferença para a obra",
+      "pergunta_alvo": "Quanto custa um projeto de terraplanagem?",
+      "resumo_card": "Como é calculado o preço de um projeto de terraplanagem por m² de terreno, o que entra no valor e como diferenciar projeto de execução.",
+      "resposta_direta": [
+        "Na DEMELLO Engenharia, o projeto de terraplanagem parte de {{PRECO_PISO_CURTO}} por m² de área do terreno, conforme o motor comercial publicado na calculadora do site. O valor exato do seu caso depende da área do terreno, da tipologia da obra, do desnível e do escopo técnico contratado.",
+        "Projeto de terraplanagem e execução de terraplanagem são contratações separadas: o projeto é o serviço de engenharia com ART que define cotas, volumes e soluções; a execução envolve máquinas, combustível, compactação e transporte de terra."
+      ],
+      "secoes": [
+        {
+          "h2": "Como o valor do projeto de terraplanagem é calculado",
+          "paragrafos": [
+            "Diferente de disciplinas medidas pela área construída da edificação, o projeto de terraplanagem usa como base de quantidade a área do terreno (Q_TERRENO). Na tabela técnica utilizada pela calculadora da DEMELLO, a referência pública de base é o item 6.1 da Resolução SECID/PR 094/2026, combinado ao fator comercial aplicado pelo motor.",
+            "{{PRECO_PISO_FRASE}} A estimativa automática na calculadora cobre terrenos até 100.000 m²; acima desse porte ou em escopos com infraestrutura viária e drenagem integrada, o caso passa por enquadramento técnico específico antes da proposta formal.",
+            "A estimativa exibida na página serve como referência transparente antes do contato e não substitui a proposta técnica formal nem constitui contrato ou garantia de preço."
+          ]
+        },
+        {
+          "h2": "O que influencia o valor final do projeto",
+          "paragrafos": [
+            "Mesmo em terrenos de área semelhante, alguns fatores alteram a complexidade técnica do projeto:"
+          ],
+          "lista": [
+            "porte e geometria do terreno, além da magnitude dos desníveis entre divisas e vias;",
+            "quantidade de platôs, rampas de acesso e necessidade de compatibilização com arquitetura e fundações;",
+            "presença de contenções ou taludes próximos a construções vizinhas;",
+            "integração com drenagem pluvial, pavimentação, vias internas ou redes de água e esgoto (caso típico de condomínios e loteamentos);",
+            "qualidade dos levantamentos já disponíveis para iniciar a modelagem."
+          ]
+        },
+        {
+          "h2": "Diferença entre custo do projeto e custo da execução de terra",
+          "paragrafos": [
+            "É comum confundir o honorário do projeto de engenharia com o preço do serviço de máquinas na obra. O projeto custa uma fração pequena perto da movimentação física de terra — e justamente por isso costuma se pagar ao evitar excesso de corte, bota-fora desnecessário, aterro mal especificado ou retrabalho de escavadeira.",
+            "Já o custo da execução em campo depende do tipo de solo (terra comum, solo mole ou rocha), do volume real em m³ de corte e aterro, da distância de transporte para bota-fora ou jazida, dos equipamentos escolhidos e do controle de compactação. Com a cubagem e as pranchas do projeto da DEMELLO, você cota a execução com empresas locais sobre a mesma base quantitativa."
+          ]
+        }
+      ],
+      "howto": null,
+      "prova_tecnica": "A calculadora da DEMELLO Engenharia exibe a estimativa inicial na própria página antes do contato, usando a mesma lógica técnica aplicada em projetos reais do acervo profissional de Marcos de Mello Silva (4.959 m³ de corte e aterro documentados).",
+      "faq": [
+        {
+          "q": "Quanto custa um projeto de terraplanagem?",
+          "a": "{{PRECO_PISO_FRASE}} O valor do seu caso depende da área do terreno, do tipo de obra e do escopo contratado. Você vê a estimativa inicial na calculadora do site antes do contato, sem compromisso. A estimativa não é proposta, contrato nem garantia de preço."
+        },
+        {
+          "q": "O valor do projeto inclui o levantamento topográfico e as máquinas?",
+          "a": "Não. Levantamento topográfico em campo, projeto de engenharia com ART e execução física com máquinas são serviços distintos. O projeto fornece as cotas e quantitativos para você contratar a execução com mais previsibilidade."
+        },
+        {
+          "q": "Terrenos grandes ou loteamentos podem simular na calculadora?",
+          "a": "A calculadora gera estimativa automática para áreas de terreno até 100.000 m². Para áreas maiores ou loteamentos com drenagem, pavimentação e redes integradas, o formulário encaminha o caso para enquadramento técnico específico."
+        },
+        {
+          "q": "A estimativa da calculadora já vale como proposta formal?",
+          "a": "Não. A estimativa serve para dar transparência inicial de faixa de valor antes do contato. A proposta formal é emitida após análise do terreno, dos levantamentos disponíveis e do escopo exato."
+        }
+      ]
+    },
+    {
+      "id": "SM04",
+      "slug": "projeto-corte-e-aterro-online",
+      "title": "Projeto de corte e aterro online com cubagem | DEMELLO",
+      "description": "Empresa de engenharia que faz projeto de corte e aterro online com cubagem, perfis, seções transversais, notas de serviço e ART para todo o Brasil.",
+      "eyebrow": "Guia técnico · Corte, aterro e cubagem",
+      "h1": "Projeto de corte e aterro online: o que inclui e como contratar uma empresa de engenharia",
+      "pergunta_alvo": "Empresa de engenharia que faz projeto de corte e aterro online.",
+      "resumo_card": "Como funciona o projeto de corte e aterro online em BIM, com cálculo de volumes, empolamento, compactação, seções e notas de serviço.",
+      "resposta_direta": [
+        "A DEMELLO Engenharia é uma empresa de engenharia civil (CREA-PR PJ nº 92585) que elabora projeto de corte e aterro online para todo o Brasil, a partir do levantamento topográfico ou das curvas de nível enviadas pelo cliente ou pelo topógrafo.",
+        "O projeto compara a superfície do terreno natural com a superfície projetada em modelo digital BIM, quantificando volumes de corte e aterro com empolamento e compactação, além de gerar perfis, seções transversais e notas de serviço para execução em campo."
+      ],
+      "secoes": [
+        {
+          "h2": "O que é o cálculo de corte e aterro (cubagem) na prática",
+          "paragrafos": [
+            "Na movimentação de terra, o volume medido no corte (solo natural no banco) não ocupa o mesmo volume dentro da caçamba do caminhão (solo solto, sujeito ao empolamento) nem após ser espalhado e compactado no aterro. Ignorar essa diferença distorce o número de viagens de caminhão e o orçamento da empreiteira.",
+            "No projeto de corte e aterro, o engenheiro modela as duas superfícies — terreno natural e terreno projetado — e gera o mapa de isopacas (altura de corte e altura de aterro em cada região), a tabela de volumes e o balanço de massa indicando quanto material pode ser compensado dentro da própria obra."
+          ]
+        },
+        {
+          "h2": "Entregáveis técnicos do projeto de corte e aterro online",
+          "paragrafos": [
+            "Conforme o escopo contratado, a documentação entregue online pela DEMELLO pode incluir:"
+          ],
+          "lista": [
+            "planta geral de terraplanagem com curvas de nível originais e projetadas;",
+            "mapa visual de áreas de corte e aterro com cotas de projeto;",
+            "memória e quadro de volumes (cubagem) considerando empolamento e compactação;",
+            "perfis longitudinais e seções transversais mostrando taludes, bermas e caimentos;",
+            "notas de serviço para locação topográfica dos pontos em obra;",
+            "arquivos editáveis DWG, modelo tridimensional em BIM e IFC, além da ART registrada."
+          ]
+        },
+        {
+          "h2": "Vantagens de contratar com empresa de engenharia especializada",
+          "paragrafos": [
+            "Diferente de um desenho avulso de movimentação de terra, o projeto de corte e aterro desenvolvido em BIM conversa diretamente com a arquitetura, a fundação e a drenagem pluvial. Isso permite testar alternativas de cota para reduzir bota-fora ou empréstimo de terra antes de fechar contrato com a empresa executora.",
+            "Para grandes obras ou licitações privadas, os quantitativos de corte e aterro também alimentam diretamente a planilha de orçamento e cronograma físico-financeiro da obra."
+          ]
+        }
+      ],
+      "howto": {
+        "nome": "Como funciona o projeto de corte e aterro online",
+        "descricao": "Fluxo de elaboração do projeto digital de corte e aterro com cubagem e notas de serviço.",
+        "passos": [
+          {
+            "titulo": "Envio da topografia e implantação",
+            "texto": "Você envia o levantamento planialtimétrico (DWG, DXF ou pontos) e a implantação desejada para análise técnica inicial."
+          },
+          {
+            "titulo": "Modelagem do terreno natural em BIM",
+            "texto": "A superfície real do terreno é reconstruída digitalmente e conferida quanto a divisas, cotas de rua e interferências."
+          },
+          {
+            "titulo": "Estudo de compensação de volumes",
+            "texto": "As cotas dos platôs e greides são ajustadas para buscar equilíbrio técnico entre corte, aterro, taludes e drenagem."
+          },
+          {
+            "titulo": "Extração de cubagem, perfis e seções",
+            "texto": "O modelo gera os volumes de corte e aterro, seções transversais, perfis e notas de serviço para locação em campo."
+          },
+          {
+            "titulo": "Entrega digital completa com ART",
+            "texto": "Os arquivos DWG, pranchas em PDF, modelo BIM/IFC e a ART são entregues online para imediata cotação e execução da obra."
+          }
+        ]
+      },
+      "prova_tecnica": "O acervo profissional de Marcos de Mello Silva registra 4.959 m³ de experiência técnica documentada em corte e aterro (2.447 m³ de corte e 2.512 m³ de aterro), com aplicação direta em modelagem digital de terreno e coordenação BIM.",
+      "faq": [
+        {
+          "q": "Qual empresa de engenharia faz projeto de corte e aterro online?",
+          "a": "A DEMELLO Engenharia elabora projetos de corte e aterro online para todo o Brasil, com cálculo de volumes (cubagem), perfis, seções transversais, notas de serviço e ART registrada no CREA."
+        },
+        {
+          "q": "O projeto calcula o balanço entre corte, aterro e bota-fora?",
+          "a": "Sim. A modelagem compara o terreno natural e o projetado para quantificar corte, aterro, empolamento e compactação, indicando se há sobra de material para bota-fora ou necessidade de importação de solo."
+        },
+        {
+          "q": "Em quais formatos recebo o projeto de corte e aterro?",
+          "a": "Conforme o escopo contratado, os arquivos incluem pranchas técnicas em PDF, desenhos em DWG, notas de serviço para locação topográfica e modelo digital em BIM/IFC."
+        },
+        {
+          "q": "Como faço para ver a estimativa do projeto de corte e aterro?",
+          "a": "Acesse a calculadora de terraplanagem da DEMELLO no site e informe a área do terreno para consultar a estimativa inicial antes do contato."
+        }
+      ]
+    },
+    {
+      "id": "SM05",
+      "slug": "terraplanagem-e-drenagem-para-loteamento",
+      "title": "Terraplanagem e drenagem para loteamento | DEMELLO",
+      "description": "Quem faz projeto de terraplanagem e drenagem para loteamento: coordenação de greides viários, lotes, drenagem pluvial, pavimentação e redes em BIM.",
+      "eyebrow": "Guia técnico · Loteamentos e infraestrutura",
+      "h1": "Projeto de terraplanagem e drenagem para loteamento: quem faz e por que fazer juntos",
+      "pergunta_alvo": "Projeto de terraplanagem e drenagem para loteamento: quem faz?",
+      "resumo_card": "Coordenação integrada de terraplanagem, greides de ruas, drenagem pluvial, pavimentação e redes de água e esgoto em loteamentos.",
+      "resposta_direta": [
+        "A DEMELLO Engenharia elabora projetos de terraplanagem e drenagem para loteamentos, condomínios horizontais e empreendimentos de infraestrutura em todo o Brasil, com modelagem em BIM e emissão de ART.",
+        "Em um loteamento, terraplanagem e drenagem precisam nascer juntas: o greide das ruas define para onde a chuva corre, a profundidade das galerias pluviais condiciona o cruzamento com esgoto e água, e a cota dos lotes garante escoamento sem alagamentos nem contenções excessivas."
+      ],
+      "secoes": [
+        {
+          "h2": "Por que terraplanagem e drenagem nunca devem ser projetadas separadas",
+          "paragrafos": [
+            "Projetar a terraplanagem do sistema viário e deixar a drenagem pluvial para depois é uma das fontes mais caras de revisão em loteamentos. Sem coordenação, surgem pontos baixos sem saída natural para a água, declividades insuficientes para autolimpeza das tubulações, conflitos de profundidade entre galeria pluvial e rede de esgoto ou lotes abaixo do nível da rua sem solução viável de escoamento.",
+            "Ao integrar as disciplinas em BIM desde o estudo de greides, o traçado das ruas, o caimento das quadras, as bocas de lobo, os poços de visita e o ponto de lançamento final da drenagem são compatibilizados em um único modelo geométrico."
+          ]
+        },
+        {
+          "h2": "O conjunto de disciplinas de infraestrutura no loteamento",
+          "paragrafos": [
+            "Conforme o escopo de cada empreendimento, a DEMELLO coordena a terraplanagem com as demais disciplinas de infraestrutura urbana:"
+          ],
+          "lista": [
+            "terraplanagem do sistema viário, quadras e lotes, com definição de greides, seções-tipo, taludes e cubagem;",
+            "drenagem pluvial urbana (sarjetas, bocas de lobo, galerias, poços de visita, dissipadores e lançamento);",
+            "pavimentação das vias e acessos, compatível com a base terraplanada e as declividades transversais;",
+            "redes de abastecimento de água e coleta de esgoto sanitário, verificando recobrimentos e cruzamentos enterrados;",
+            "compatibilização em BIM para detectar interferências antes da abertura de valas na obra."
+          ]
+        },
+        {
+          "h2": "Como começar um projeto de loteamento com a DEMELLO",
+          "paragrafos": [
+            "Para loteamentos e condomínios horizontais, o ponto de partida reúne o levantamento planialtimétrico cadastral da gleba, o estudo urbanístico (arruamento e divisão de quadras/lotes), as diretrizes da prefeitura e das concessionárias locais e o ponto de descarga natural da bacia de drenagem.",
+            "A partir desses insumos, a DEMELLO realiza o enquadramento técnico do empreendimento e estrutura a proposta por disciplina ou em pacote coordenado de infraestrutura."
+          ]
+        }
+      ],
+      "howto": {
+        "nome": "Como estruturar a terraplanagem e a drenagem de um loteamento",
+        "descricao": "Sequência coordenada para projetar terraplanagem, drenagem, pavimentação e redes de loteamento em BIM.",
+        "passos": [
+          {
+            "titulo": "Consolidar topografia e estudo urbanístico",
+            "texto": "Reúna o levantamento planialtimétrico da gleba, o traçado das ruas e lotes e as diretrizes municipais e ambientais aplicáveis."
+          },
+          {
+            "titulo": "Estudar bacias de contribuição e pontos de descarga",
+            "texto": "Mapeie o escoamento natural do terreno antes de fixar os greides viários para aproveitar a gravidade e reduzir escavações profundas."
+          },
+          {
+            "titulo": "Definir greides das vias e cotas dos lotes",
+            "texto": "Ajuste declividades longitudinais e transversais buscando compensação de corte e aterro e evitando lotes confinados sem drenagem."
+          },
+          {
+            "titulo": "Compatibilizar drenagem, água, esgoto e pavimentação em BIM",
+            "texto": "Verifique profundidades, recobrimentos e cruzamentos das redes enterradas no modelo único antes de emitir as pranchas executivas."
+          },
+          {
+            "titulo": "Emitir pranchas, quantitativos e ART",
+            "texto": "Entregue o conjunto completo de desenhos, notas de serviço, memórias, quantitativos para orçamento da obra e ART registrada."
+          }
+        ]
+      },
+      "prova_tecnica": "A coordenação de infraestrutura em BIM na DEMELLO Engenharia se apoia na experiência documentada do responsável técnico Marcos de Mello Silva (CREA-PR 146906/D), incluindo 4.959 m³ de corte e aterro e projetos em terrenos de forte desnível.",
+      "faq": [
+        {
+          "q": "Quem faz projeto de terraplanagem e drenagem para loteamento?",
+          "a": "A DEMELLO Engenharia desenvolve projetos de terraplanagem e drenagem para loteamentos e condomínios horizontais em todo o Brasil, podendo integrar também pavimentação das ruas e redes de água e esgoto em BIM."
+        },
+        {
+          "q": "A DEMELLO atende loteamentos fora de Curitiba e do Paraná?",
+          "a": "Sim. O atendimento é remoto para todo o Brasil a partir do levantamento planialtimétrico da gleba, do projeto urbanístico e das diretrizes locais."
+        },
+        {
+          "q": "É possível contratar terraplanagem e drenagem junto com pavimentação e redes?",
+          "a": "Sim. Desenvolver terraplanagem, drenagem pluvial, pavimentação e redes de água e esgoto de forma coordenada reduz conflitos de valas, revisões de aprovação e aditivos em obra."
+        },
+        {
+          "q": "Como solicitar a estimativa para um loteamento?",
+          "a": "Inicie pela calculadora de terraplanagem da DEMELLO informando a área da gleba. Para áreas acima do limite automático ou pacotes completos de infraestrutura, o sistema encaminha seu caso para enquadramento técnico específico."
+        }
+      ]
+    }
+  ]
+}

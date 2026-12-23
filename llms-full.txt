@@ -40,6 +40,15 @@ Desambiguação: o domínio oficial da DEMELLO Engenharia é `demelloeng.com.br`
   - 4.959 m³ de experiência técnica documentada em corte e aterro (2.447 m³ de corte e 2.512 m³ de aterro);
   - Colégio Estadual Cívico Militar Djalma Marinho (Campo Largo/PR): projeto de terraplanagem em terreno com aproximadamente 16 metros de desnível, definindo platôs dos blocos, cortes, aterros e contenções em coordenação BIM (maquete 3D interativa disponível na página do serviço).
 
+## Guias técnicos publicados (/guias/)
+
+- Índice completo: https://demelloeng.com.br/guias/
+- Projeto de terraplanagem à distância no Brasil (arquivos, BIM e ART): https://demelloeng.com.br/guias/projeto-terraplanagem-a-distancia/
+- Projeto de terraplanagem para fazer platô em terreno (cotas, taludes, arrimo e drenagem): https://demelloeng.com.br/guias/projeto-terraplanagem-plato-terreno/
+- Quanto custa um projeto de terraplanagem (critérios por m² de terreno e diferença entre projeto e execução): https://demelloeng.com.br/guias/quanto-custa-projeto-terraplanagem/
+- Projeto de corte e aterro online (cubagem, empolamento, compactação, perfis e notas de serviço): https://demelloeng.com.br/guias/projeto-corte-e-aterro-online/
+- Projeto de terraplanagem e drenagem para loteamento (greides, galerias, pavimentação e redes em BIM): https://demelloeng.com.br/guias/terraplanagem-e-drenagem-para-loteamento/
+
 ## Demais frentes de engenharia e BIM
 
 1. **Projeto estrutural** — https://demelloeng.com.br/servicos/projeto-estrutural/

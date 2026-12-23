@@ -1,0 +1,122 @@
+/* =========================================================================
+   Camada /guias/ — Guias técnicos DEMELLO Engenharia (V01).
+   Baseada integralmente nos tokens Grafite, Vidro e Luz (GVL) aprovados:
+   servicos-v02.css + rodape-v02.css + home-grafite-vidro-luz.css + institucional-gvl.css.
+   ========================================================================= */
+
+body.gvl.guias-v01 main{overflow-wrap:break-word}
+body.gvl.guias-v01 main p{max-width:68ch;font-size:19px;line-height:1.6;color:#dbe5ef}
+body.gvl.guias-v01 main p+p{margin-top:16px}
+body.gvl.guias-v01 main h2{font-size:clamp(26px,2.8vw,36px);line-height:1.18;letter-spacing:-.02em;color:#fff;margin:0 0 18px}
+body.gvl.guias-v01 main h3{font-size:clamp(20px,2vw,24px);line-height:1.25;color:#fff;margin:0 0 10px}
+
+/* ---------- Hero e breadcrumb -------------------------------------------- */
+body.gvl.guias-v01 .guia-hero{position:relative;padding:48px 0 56px;overflow:hidden}
+body.gvl.guias-v01 .guia-hero .wrap{position:relative;z-index:1}
+body.gvl.guias-v01 .guia-crumb{margin:0 0 20px;font-size:15px;line-height:1.4;color:var(--g-muted)}
+body.gvl.guias-v01 .guia-crumb a{color:var(--g-light);text-decoration:underline;text-underline-offset:3px}
+body.gvl.guias-v01 .guia-eyebrow{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g-light)}
+body.gvl.guias-v01 .guia-hero h1{margin:0;max-width:22ch;font-family:var(--f-display);font-size:clamp(34px,4.5vw,56px);font-weight:600;line-height:1.06;letter-spacing:-.03em;color:#fff}
+body.gvl.guias-v01 .guia-lead{margin:20px 0 0;max-width:62ch;font-size:21px;line-height:1.45;color:#dbe5ef}
+body.gvl.guias-v01 .guia-meta{margin:18px 0 0;font-size:15px;line-height:1.5;color:var(--g-muted)}
+body.gvl.guias-v01 .guia-meta a{color:var(--g-light);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Caixa de resposta direta (AEO / GEO) ------------------------- */
+body.gvl.guias-v01 .guia-resposta{
+  margin-top:28px;max-width:74ch;padding:24px 28px;border-radius:20px;
+  background:linear-gradient(135deg,#ffffff12 0%,#ffffff06 100%);
+  border:1px solid var(--glass-line-hi);border-left:4px solid var(--g-light);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)
+}
+body.gvl.guias-v01 .guia-resposta-rotulo{
+  margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g-light)
+}
+body.gvl.guias-v01 .guia-resposta p{max-width:none;font-size:18px;line-height:1.58;color:#eef4fa}
+body.gvl.guias-v01 .guia-acoes{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+body.gvl.guias-v01 .guia-acoes .acao{
+  display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 24px;
+  font-size:17px;line-height:1.25;text-align:center
+}
+body.gvl.guias-v01 .guia-micro{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--g-muted)}
+
+/* ---------- Faixas de conteúdo ------------------------------------------- */
+body.gvl.guias-v01 .guia-sec{padding:44px 0;border-top:1px solid var(--line)}
+body.gvl.guias-v01 .guia-sec-alt{background:var(--pale)}
+body.gvl.guias-v01 .guia-lista{list-style:none;margin:18px 0 0;padding:0;max-width:68ch}
+body.gvl.guias-v01 .guia-lista li{position:relative;padding-left:22px;font-size:18px;line-height:1.55;color:#dbe5ef}
+body.gvl.guias-v01 .guia-lista li+li{margin-top:10px}
+body.gvl.guias-v01 .guia-lista li::before{
+  content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--g-light)
+}
+body.gvl.guias-v01 .guia-nota{
+  margin:22px 0 0;max-width:68ch;padding:16px 20px;border-radius:14px;
+  background:#ffffff08;border:1px solid var(--line);border-left:3px solid var(--g-light);
+  font-size:16px;line-height:1.55;color:#c7d7e8
+}
+
+/* ---------- Passo a passo (HowTo) ---------------------------------------- */
+body.gvl.guias-v01 .guia-passos{
+  list-style:none;margin:24px 0 0;padding:0;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:20px
+}
+body.gvl.guias-v01 .guia-passo{
+  padding:22px 24px;border-radius:18px;background:#ffffff0a;border:1px solid var(--line);min-width:0
+}
+body.gvl.guias-v01 .guia-passo-num{
+  display:inline-block;margin-bottom:8px;font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--g-light)
+}
+body.gvl.guias-v01 .guia-passo p{margin:0;font-size:17px;line-height:1.52;color:#cfdbe8}
+
+/* ---------- Grade de cards (Hub /guias/ e guias relacionados) ------------ */
+body.gvl.guias-v01 .guia-grade{
+  margin:28px 0 0;padding:0;list-style:none;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:22px
+}
+body.gvl.guias-v01 .guia-card{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  padding:26px;border-radius:20px;background:#ffffff0a;border:1px solid var(--line);min-width:0;
+  transition:border-color .25s,background .25s
+}
+body.gvl.guias-v01 .guia-card:hover{border-color:var(--g-light);background:#ffffff12}
+body.gvl.guias-v01 .guia-card-tag{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g-light)}
+body.gvl.guias-v01 .guia-card h2,
+body.gvl.guias-v01 .guia-card h3{margin:0 0 10px;font-size:22px;line-height:1.25}
+body.gvl.guias-v01 .guia-card h2 a,
+body.gvl.guias-v01 .guia-card h3 a{color:#fff;text-decoration:none}
+body.gvl.guias-v01 .guia-card h2 a:hover,
+body.gvl.guias-v01 .guia-card h3 a:hover{color:var(--g-light);text-decoration:underline}
+body.gvl.guias-v01 .guia-card p{margin:0;font-size:17px;line-height:1.5;color:#cfdbe8}
+body.gvl.guias-v01 .guia-card-link{font-size:16px;font-weight:600;color:var(--g-light);text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- FAQ (acordeão acessível) ------------------------------------- */
+body.gvl.guias-v01 .guia-faq{margin-top:20px;max-width:74ch;border-top:1px solid var(--line)}
+body.gvl.guias-v01 .rico-pergunta{border-bottom:1px solid var(--line)}
+body.gvl.guias-v01 .rico-pergunta summary{
+  padding:20px 0;font-size:19px;font-weight:600;line-height:1.35;color:#fff;
+  cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px
+}
+body.gvl.guias-v01 .rico-pergunta summary::-webkit-details-marker{display:none}
+body.gvl.guias-v01 .rico-pergunta summary::after{content:"+";flex:none;font-size:22px;font-weight:700;color:var(--g-light)}
+body.gvl.guias-v01 .rico-pergunta[open] summary::after{content:"−"}
+body.gvl.guias-v01 .rico-pergunta p{margin:0 0 18px;font-size:17px;line-height:1.55;color:#cfdbe8}
+
+/* ---------- Prova técnica ------------------------------------------------ */
+body.gvl.guias-v01 .guia-prova{
+  max-width:74ch;padding:22px 26px;border-radius:18px;
+  background:#ffffff08;border:1px solid var(--line)
+}
+body.gvl.guias-v01 .guia-prova p{margin:0;font-size:18px;line-height:1.55;color:#dbe5ef}
+
+@media(max-width:860px){
+  body.gvl.guias-v01 .guia-passos,
+  body.gvl.guias-v01 .guia-grade{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  body.gvl.guias-v01 .guia-hero{padding:32px 0 40px}
+  body.gvl.guias-v01 .guia-lead{font-size:19px}
+  body.gvl.guias-v01 .guia-resposta{padding:20px}
+  body.gvl.guias-v01 .guia-sec{padding:34px 0}
+  body.gvl.guias-v01 .guia-acoes{flex-direction:column;align-items:stretch}
+  body.gvl.guias-v01 .guia-acoes .acao{width:100%}
+  body.gvl.guias-v01 main .cta-final>.wrap{padding:36px 24px;border-radius:24px}
+}

@@ -71,8 +71,16 @@ const COMMERCIAL = [
   ...SERVICE_SLUGS.map((s) => `servicos/${s}/index.html`),
   'metodologia/index.html', 'experiencia-tecnica/index.html', 'contato/index.html',
 ];
+const GUIDE_SLUGS = [
+  'projeto-terraplanagem-a-distancia',
+  'projeto-terraplanagem-plato-terreno',
+  'quanto-custa-projeto-terraplanagem',
+  'projeto-corte-e-aterro-online',
+  'terraplanagem-e-drenagem-para-loteamento',
+];
+const GUIDES = ['guias/index.html', ...GUIDE_SLUGS.map((s) => `guias/${s}/index.html`)];
 const OTHER = ['empresa/index.html', 'empresa/trajetoria-do-fundador.html', 'privacidade/index.html', 'verificar/index.html'];
-const ALL = [...COMMERCIAL, ...OTHER];
+const ALL = [...COMMERCIAL, ...GUIDES, ...OTHER];
 const INDEXABLE = ALL.filter((p) => p !== 'verificar/index.html');
 // Páginas no visual V02 (menu e rodapé novos). As páginas antigas ficam fora deste conjunto.
 const PAGINAS_V02 = [
@@ -81,6 +89,7 @@ const PAGINAS_V02 = [
   'avaliar-um-problema/index.html',
   'index.html', 'servicos/index.html', 'contato/index.html', 'construir-ou-ampliar/index.html',
   ...['projeto-arquitetura', 'projeto-estrutural', 'projeto-hidrossanitario', 'projeto-terraplanagem', 'projeto-prevencao-incendio', 'projeto-gas-glp', 'regularizacao', 'orcamento-tecnico', 'compatibilizacao-bim'].map((s) => `servicos/${s}/index.html`),
+  ...GUIDES,
 ];
 
 const pageUrl = (file) => `${ORIGIN}/${file.replace(/index\.html$/, '')}`;
@@ -473,6 +482,8 @@ const PAGE_FACTS = {
   // Trajetória V02: texto V01 aprovado por Marcos em 10/12/2026 (docs/arquivo/trajetoria-v02-20261210/COPY_TRAJETORIA_V01_20261210.md),
   // cada fato com fonte na tabela da própria copy (currículo e Empresa); "Fl. 10", "Fl. 11" e "4D" são numeração e notação.
   'empresa/trajetoria-do-fundador.html': ['2015', '2016', '2017', '25', '30', '10', '4', '11', '67.761,78', '010'],
+  // Guia SM03: referências documentadas em orcamento-src/src/pricing/pricing-table.v2.json (Resolução SECID/PR 094/2026 item 6.1 e limite automático Q_TERRENO 100.000 m²).
+  'guias/quanto-custa-projeto-terraplanagem/index.html': ['094/2026', '6.1', '100.000'],
 };
 
 test('nenhum número técnico, case ou credencial novo: todo numeral visível existe no conteúdo original (ou é limite/segurança documentado)', () => {
@@ -483,9 +494,9 @@ test('nenhum número técnico, case ou credencial novo: todo numeral visível ex
     // A lista aprovada no rodapé tem exclusivamente os identificadores das normas.
     const html = HTML[file].replace(/(<footer\b[\s\S]*?<p class="rodape-normas">[^<]*<br>)NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650(?=<\/p>)/, '$1');
     let text = visibleText(html).replace(/\b3D\b/g, ' ');
-    if (SERVICE_SLUGS.some((slug) => file === 'servicos/' + slug + '/index.html')) {
-      // O teste Python de SEO recalcula e confere este preço no HTML e no FAQPage.
-      text = text.replace(/A partir de R\$ \d+,\d{2} por m²/, '');
+    if (SERVICE_SLUGS.some((slug) => file === 'servicos/' + slug + '/index.html') || GUIDES.includes(file)) {
+      // Os testes Python de SEO/guias recalculam e conferem este preço no HTML e no FAQPage.
+      text = text.replace(/(?:A partir de |parte de )R\$ \d+,\d{2} por m²/g, '');
     }
     for (const m of text.matchAll(/\d[\d.,/-]*\d|\d/g)) if (!NUMERIC_FACTS.has(m[0]) && !(PAGE_FACTS[file] ?? []).includes(m[0])) unexpected.push(`${file}: ${m[0]}`);
   }
