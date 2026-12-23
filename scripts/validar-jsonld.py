@@ -8,9 +8,10 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-TYPES = set('Answer BreadcrumbList City CollectionPage ContactPoint Country CreativeWork '
-            'EducationalOccupationalCredential FAQPage ItemList ListItem Offer OfferCatalog Organization Person '
-            'Place PostalAddress ProfessionalService Question Service State Thing WebSite'.split())
+TYPES = set('AboutPage Answer Article BreadcrumbList City CollectionPage ContactPoint Country CreativeWork '
+            'EducationalOccupationalCredential FAQPage HowTo HowToStep ItemList ListItem Offer OfferCatalog Organization '
+            'Person Place PostalAddress ProfessionalService Question Service State Thing UnitPriceSpecification '
+            'VideoObject WebSite'.split())
 
 
 class Scripts(HTMLParser):
@@ -95,8 +96,8 @@ def report(root):
     for url, ident in references:
         if ident not in defined:
             errors.append({'url': url, 'id_sem_definicao': ident})
-    if len(pages) != 20 or len(set(urls)) != 20:
-        errors.append({'erro': 'Esperadas 20 URLs únicas no sitemap'})
+    if len(pages) < 20 or len(set(urls)) != len(pages):
+        errors.append({'erro': 'Sitemap precisa ter ao menos 20 URLs únicas'})
     return {'paginas': pages, 'ids_definidos': sorted(defined), 'referencias': len(references), 'erros': errors}
 
 

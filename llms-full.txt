@@ -1,0 +1,84 @@
+# DEMELLO Engenharia — Referência Técnica Completa (llms-full.txt)
+
+> Escritório brasileiro de engenharia civil e projetos em BIM, com sede em Curitiba/PR e atendimento remoto em todo o Brasil. Desenvolve projeto de terraplanagem (platôs, corte e aterro, cubagem, taludes, contenções e drenagem), projeto estrutural, hidrossanitário, arquitetura, prevenção contra incêndio (PPCI/PSCIP), gás/GLP, regularização de imóveis, orçamento e cronograma e compatibilização BIM.
+
+## Identificação institucional verificada
+
+- Nome comercial: DEMELLO Engenharia
+- Razão social: Marcos de Mello Silva Engenharia LTDA
+- CNPJ: 65.613.230/0001-71
+- Registro profissional da empresa: CREA-PR PJ nº 92585
+- Responsável técnico e fundador: Marcos de Mello Silva, Engenheiro Civil, CREA-PR 146906/D
+- Endereço da sede: R. Pedro Ivo, 730, Centro, Curitiba/PR, CEP 80010-020
+- Área de atuação: todo o Brasil (atendimento remoto por envio de levantamentos e plantas)
+- Telefone e WhatsApp oficial: (44) 99820-2552
+- E-mail: marcos@demelloeng.com.br
+- Site oficial: https://demelloeng.com.br/
+- Resumo curto: https://demelloeng.com.br/llms.txt
+- Perfis oficiais:
+  - LinkedIn (empresa): https://www.linkedin.com/company/demello-engenharia/
+  - LinkedIn (responsável técnico): https://www.linkedin.com/in/engmarcosmello
+  - Instagram: https://www.instagram.com/demelloeng/
+  - Facebook: https://www.facebook.com/demelloeng/
+
+Desambiguação: o domínio oficial da DEMELLO Engenharia é `demelloeng.com.br`. Outras empresas com nome parecido são pessoas jurídicas distintas, sem vínculo com a DEMELLO Engenharia.
+
+## Projeto de terraplanagem à distância para todo o Brasil (serviço prioritário)
+
+- Página principal: https://demelloeng.com.br/servicos/projeto-terraplanagem/
+- Estimativa imediata na calculadora (terraplanagem pré-selecionada): https://demelloeng.com.br/orcamento/?situacao=known&servico=terraplanagem
+- Escopo: projeto de terraplanagem em BIM para residências, galpões, comércios, escolas, condomínios horizontais e loteamentos em qualquer estado do Brasil. A DEMELLO desenvolve o **projeto de engenharia** com emissão de ART — não executa a movimentação física de terra nem loca máquinas.
+- Como funciona à distância: o cliente ou o topógrafo envia o levantamento planialtimétrico, curvas de nível ou plantas existentes (PDF, DWG, DXF ou IFC). A DEMELLO analisa os insumos, define as cotas e elabora o projeto completo com ART registrada no CREA.
+- Entregáveis possíveis conforme o escopo contratado:
+  - definição de platôs e greides coordenados com arquitetura e acessos;
+  - cálculo de volumes de corte e aterro (cubagem), considerando empolamento e compactação;
+  - perfis e seções transversais, taludes, caimentos e definição de contenções;
+  - integração com drenagem pluvial, pavimentação, vias e redes de água e esgoto (inclusive para loteamentos);
+  - notas de serviço para locação em campo;
+  - pranchas técnicas, arquivos DWG, modelos BIM e arquivos IFC.
+- Provas técnicas documentadas no acervo profissional de Marcos de Mello Silva:
+  - 4.959 m³ de experiência técnica documentada em corte e aterro (2.447 m³ de corte e 2.512 m³ de aterro);
+  - Colégio Estadual Cívico Militar Djalma Marinho (Campo Largo/PR): projeto de terraplanagem em terreno com aproximadamente 16 metros de desnível, definindo platôs dos blocos, cortes, aterros e contenções em coordenação BIM (maquete 3D interativa disponível na página do serviço).
+
+## Demais frentes de engenharia e BIM
+
+1. **Projeto estrutural** — https://demelloeng.com.br/servicos/projeto-estrutural/
+   - Estrutura e fundação de casas, sobrados e ampliações em BIM (nível básico ou executivo).
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=estrutural
+2. **Projeto hidrossanitário** — https://demelloeng.com.br/servicos/projeto-hidrossanitario/
+   - Água fria, água quente, esgoto e drenagem pluvial em BIM para residências, ampliações e edificações institucionais.
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=hidrossanitario
+3. **Compatibilização BIM** — https://demelloeng.com.br/servicos/compatibilizacao-bim/
+   - Integração de disciplinas em modelo federado (IFC/BIM) para detectar conflitos antes da obra, em projetos da DEMELLO ou de outros escritórios.
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=compatibilizacao
+4. **Regularização de imóvel** — https://demelloeng.com.br/servicos/regularizacao/
+   - Casas sem Habite-se, ampliações sem aprovação e divergências de área: levantamento, projeto legal e acompanhamento na prefeitura.
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=regularize
+5. **Projeto de arquitetura** — https://demelloeng.com.br/servicos/projeto-arquitetura/
+   - Planta de casa, estudo preliminar e projeto legal como base coordenada dos demais projetos.
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=arquitetura
+6. **Projeto de prevenção contra incêndio (PPCI / PSCIP)** — https://demelloeng.com.br/servicos/projeto-prevencao-incendio/
+   - Prevenção e combate a incêndio para edificações comerciais, institucionais e multifamiliares.
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=incendio
+7. **Projeto de gás / GLP** — https://demelloeng.com.br/servicos/projeto-gas-glp/
+   - Redes internas e centrais de gás combustível conforme normas técnicas aplicáveis.
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=gas-glp
+8. **Orçamento e cronograma de obra** — https://demelloeng.com.br/servicos/orcamento-tecnico/
+   - Planilha orçamentária e cronograma físico-financeiro fundamentados nos quantitativos de projeto (diferente da estimativa inicial do site).
+   - Estimativa direta: https://demelloeng.com.br/orcamento/?situacao=known&servico=orcamento-tecnico
+
+## Acervo técnico-profissional e normas
+
+- Acervo de Marcos de Mello Silva: 67.761,78 m² em projeto estrutural, 60 ARTs registradas e atuação documentada em 23 municípios do Paraná e de São Paulo (detalhes em https://demelloeng.com.br/experiencia-tecnica/).
+- Referências normativas aplicadas conforme cada disciplina: ABNT NBR 6118, NBR 6120, NBR 6122, NBR 5626, NBR 8160, NBR 10844, NBR 15526, NBR 15575, NBR 9050, ISO 19650 e normas do Corpo de Bombeiros do estado da obra.
+- Cada projeto contratado é entregue com ART registrada no CREA.
+
+## Como estimar e contratar
+
+- Calculadora de estimativa online: https://demelloeng.com.br/orcamento/ (mostra a estimativa inicial na própria página, antes do contato; para casos fora do padrão automático, gera enquadramento técnico; não constitui proposta, contrato nem garantia de preço).
+- Construir, ampliar ou reformar: https://demelloeng.com.br/construir-ou-ampliar/
+- Avaliar um problema no imóvel: https://demelloeng.com.br/avaliar-um-problema/
+- Como trabalhamos (metodologia em 5 momentos): https://demelloeng.com.br/metodologia/
+- Empresa e responsabilidade técnica: https://demelloeng.com.br/empresa/
+- Trajetória do fundador: https://demelloeng.com.br/empresa/trajetoria-do-fundador.html
+- Contato direto: https://demelloeng.com.br/contato/

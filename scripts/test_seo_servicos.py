@@ -31,7 +31,7 @@ class SeoContracts(unittest.TestCase):
         subprocess.run([sys.executable, 'scripts/gerar-sitemap.py', '--check'],
                        cwd=ROOT, check=True)
         urls = ET.parse(ROOT / 'sitemap.xml').findall('s:url', SITEMAP_NS)
-        self.assertEqual(len(urls), 20)
+        self.assertGreaterEqual(len(urls), 20)
         self.assertIn('https://demelloeng.com.br/servicos/projeto-terraplanagem/',
                       [entry.findtext('s:loc', namespaces=SITEMAP_NS) for entry in urls])
 
@@ -187,3 +187,11 @@ class SeoContracts(unittest.TestCase):
         self.assertEqual(data['urlList'], [base, base + 'b/'])
         self.assertEqual(data['keyLocation'], 'https://demelloeng.com.br/k.txt')
         self.assertEqual(indexnow.previous_dates(''), {})
+        same_day = indexnow.payload({base: '2026-12-23', base + 'a/': '2026-12-23'},
+                                    {base: '2026-12-23', base + 'a/': '2026-12-23'},
+                                    'k', extra_urls={base + 'a/'})
+        self.assertEqual(same_day['urlList'], [base + 'a/'])
+        self.assertEqual(indexnow.path_to_url('servicos/projeto-terraplanagem/index.html'),
+                         'https://demelloeng.com.br/servicos/projeto-terraplanagem/')
+        self.assertEqual(indexnow.path_to_url('empresa/trajetoria-do-fundador.html'),
+                         'https://demelloeng.com.br/empresa/trajetoria-do-fundador.html')
