@@ -30,7 +30,7 @@
         {
           "h2": "Por que o projeto de terraplanagem pode ser feito à distância com precisão",
           "paragrafos": [
-            "A engenharia de terraplanagem trabalha sobre a geometria medida do terreno natural (superfície topográfica), a implantação prevista da edificação ou do empreendimento e as condicionantes locais de drenagem e acessos. Quando o levantamento topográfico está bem georreferenciado ou amarrado a referências de nível em campo, o projetista opera sobre o modelo digital do terreno com exatidão milimétrica, independentemente da distância física até a obra.",
+            "A engenharia de terraplanagem trabalha sobre a geometria medida do terreno natural (superfície topográfica), a implantação prevista da edificação ou do empreendimento e as condicionantes locais de drenagem e acessos. Quando o levantamento topográfico está bem georreferenciado ou amarrado a referências de nível em campo, o projetista opera sobre o modelo digital do terreno com a mesma precisão do levantamento, independentemente da distância física até a obra.",
             "É importante separar os papéis: a DEMELLO desenvolve o projeto de engenharia e a documentação técnica com ART; o levantamento topográfico em campo é feito por topógrafo local, e a movimentação física de terra é contratada junto a uma empresa de terraplanagem da região da obra."
           ]
         },
@@ -99,8 +99,8 @@
           "a": "Sim, observando o registro ou visto profissional no CREA do estado da obra conforme as regras do sistema CONFEA/CREA para cada contratação."
         },
         {
-          "q": "A DEMELLO também executa a terraplanagem com máquinas?",
-          "a": "Não. A DEMELLO Engenharia atua exclusivamente com projetos e engenharia em BIM. Com o projeto e os quantitativos em mãos, você solicita orçamentos comparáveis a empresas executoras da sua região."
+          "q": "Quem executa a terraplanagem depois do projeto?",
+          "a": "Com o projeto e os quantitativos em mãos, você pede orçamentos comparáveis a empresas de terraplanagem da sua região. As cotas, os volumes e as notas de serviço orientam a execução em campo."
         },
         {
           "q": "Preciso já ter levantamento topográfico para pedir a estimativa?",

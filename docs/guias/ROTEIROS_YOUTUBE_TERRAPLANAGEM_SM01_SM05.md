@@ -6,7 +6,7 @@
 **Regras editoriais obrigatórias em todos os vídeos e descrições:**
 - Grafia sempre **terraplanagem** (título, descrição, legenda e tags).
 - Telefone/WhatsApp oficial na descrição: **(44) 99820-2552** (nunca expor telefone pessoal `(41)`).
-- Deixar claro que a DEMELLO desenvolve o **projeto de engenharia com ART** (não loca máquinas nem executa movimentação de terra).
+- Deixar claro que a DEMELLO desenvolve o **projeto de engenharia com ART**.
 - Sempre falar em **"estimativa inicial na calculadora"** (nunca prometer preço fechado sem análise do terreno).
 
 ---
@@ -33,7 +33,7 @@
   🏗️ Página do serviço (com maquete 3D): https://demelloeng.com.br/servicos/projeto-terraplanagem/
   📲 WhatsApp oficial: (44) 99820-2552
 
-  A DEMELLO Engenharia (CREA-PR PJ nº 92585) desenvolve o projeto de engenharia com ART em todo o Brasil — não executa movimentação física de terra nem loca máquinas.
+  A DEMELLO Engenharia (CREA-PR PJ nº 92585) desenvolve o projeto de engenharia com ART em todo o Brasil.
 
   #terraplanagem #projetodeterraplanagem #engenhariacivil #BIM #corteeaterro #demelloengenharia
   ```
