@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fitBox, scaleBar } from '../../assets/js/maquetes/enquadrar.mjs';
 import * as R4 from '../src/maquete5_building.mjs';
 import { caixasDosElementos, uniao, niveisPorTopo, alturasHorizontais, nomePavimento, aplicarRotulos, bordasReais, juntarCasca, verticesQueCruzam, isolarFundo, focoDeVolta, giroFechado, semMaqueteAtalhos } from '../../assets/js/maquetes/dados.mjs';
-import { pecas, juntarVizinhas, separarPlanas, medida, degrausDoSolo } from '../../assets/js/maquetes/casa.mjs';
+import { inteiros, malhaArvore, plantar } from '../../assets/js/maquetes/arvores.mjs';
 import { blocoTerreno, curvasDeNivel, linhaDe, fatorLinha, corTerreno, secao, TERRA } from '../../assets/js/maquetes/terreno.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -31,8 +31,9 @@ const MODELOS = {
   // terraplanagem: o GLB V5 publicado em 02/11/2026 continua o mesmo; o JSON V03 (identidade para a ficha) é novo
   'assets/models/terraplanagem-djalma.glb': 'b1ac311f016b23f5c316dc253e2f24053f260724c06fa670ad704b87990c66a9',
   'assets/models/terraplanagem-djalma-v03.json': 'd37665244b4243d1806eb6e4c4a90bd6a2802c867c5d2f1a925769714103f493',
-  // arquitetura: casa-exemplo.glb (acima) é o mesmo da casca da hidrossanitária e não muda; o JSON V03 só traz textos
-  'assets/models/casa-exemplo-v03.json': '9d69ab6ef5a7957f7d14432e25bbd67e55feb800dcefca21749537e87b69f89d',
+  // arquitetura (24/12/2026): Chácara Primavera, convertida do modelo BIM; casa-exemplo.glb (acima) segue só na hidrossanitária
+  'assets/models/chacara-primavera.glb': 'f2e00edcdadcfd899c8832794e60ca95caaf31c33eb41dab597f09fc674dc224',
+  'assets/models/chacara-primavera.json': 'cdda04713fd8cdd34dfd2135688369c51eb239c4a6235c2ea99b5c27552a9a06',
 };
 
 // Páginas com maquete V03: página, capa e módulo de configuração em assets/js/maquetes/.
@@ -167,14 +168,14 @@ test('publicação: tudo o que as maquetes V03 carregam está na allowlist', asy
   const precisa = ['assets/js/maquetes/motor.mjs', 'assets/js/maquetes/enquadrar.mjs', 'assets/js/maquetes/dados.mjs', ...PAGINAS_V03.map((c) => `assets/js/maquetes/${c.config}.mjs`), 'assets/css/maquete-v03.css',
     'assets/models/casa-exemplo.glb', 'assets/models/hidrantes-luiz-carlos-casca.glb', 'assets/css/maquete-incendio-v03.css',
     'assets/js/maquetes/terreno.mjs', 'assets/css/maquete-terraplanagem-v03.css',
-    'assets/js/maquetes/casa.mjs', 'assets/css/maquete-arquitetura-v03.css', ...Object.keys(MODELOS)];
+    'assets/js/maquetes/arvores.mjs', 'assets/css/maquete-arquitetura-v03.css', ...Object.keys(MODELOS)];
   for (const p of precisa) assert.ok(allow.has(p), p);
   // o motor carrega o Three só depois, por import() dinâmico, e só do próprio site
   const motor = await texto('assets/js/maquetes/motor.mjs');
   assert.doesNotMatch(motor, /^import .* from ['"]three/m);
   assert.match(motor, /await import\('three'\)/);
   assert.doesNotMatch(motor, /https?:\/\//);
-  for (const f of ['motor', 'dados', 'enquadrar', 'terreno', 'casa', ...PAGINAS_V03.map((c) => c.config)]) {   // nenhum import do código da calculadora (não é publicado)
+  for (const f of ['motor', 'dados', 'enquadrar', 'terreno', 'arvores', ...PAGINAS_V03.map((c) => c.config)]) {   // nenhum import do código da calculadora (não é publicado)
     assert.doesNotMatch(await texto(`assets/js/maquetes/${f}.mjs`), /import[^;\n]*orcamento-src/);
   }
 });
@@ -456,70 +457,63 @@ test('terraplanagem: página, configuração e ficha (texto da V5, nenhum volume
   }
 });
 
-// ---- arquitetura V03 (17/11/2026): casa-exemplo.glb intacto; peças, vidros, solo e níveis saem da geometria dele ----
-const CASA_GLB = 'assets/models/casa-exemplo.glb';
+// ---- arquitetura V03 (24/12/2026): Chácara Primavera, do modelo BIM ----
+const CHACARA = 'assets/models/chacara-primavera';
+const rgb = (h) => [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16));
 
-test('arquitetura: cada camada vira peças contíguas que cobrem todas as faces (a ficha acha a peça pelo índice da face)', async () => {
-  const { malhas } = await glb(CASA_GLB);
-  const esperado = { paredes: 28, portas: 40, janelas: 22, piso: 7, cobertura: 1, piscina: 1, pilares: 6, deck: 14, muros: 19, gradil: 4 };
-  for (const [nome, n] of Object.entries(esperado)) {
-    const m = malhas[nome]; const l = pecas(m.pos, m.idx); assert.equal(l.length, n, nome);
-    let f = 0; for (const p of l) { assert.equal(p.ini, f, nome); f += p.n; }
-    assert.equal(f, m.idx.length / 3, `${nome}: todas as faces`);
+test('arquitetura: ficha e cor cobrem todas as faces de cada camada, em trechos contíguos', async () => {
+  const { malhas } = await glb(`${CHACARA}.glb`); const meta = JSON.parse(await texto(`${CHACARA}.json`));
+  assert.deepEqual(Object.keys(malhas).sort(), Object.keys(meta.grupos).sort());
+  for (const [nome, m] of Object.entries(malhas)) {
+    const n = m.idx.length / 3; let f = 0;
+    for (const [, pav, ini, q] of meta.grupos[nome]) { assert.equal(ini, f, nome); assert.ok(q > 0 && meta.pavimentos[pav] !== undefined); f += q; }
+    assert.equal(f, n, `${nome}: ficha`); assert.equal(meta.cores[nome].reduce((a, [q]) => a + q, 0), n, `${nome}: cor`);
+    assert.ok(Math.max(...m.idx) < m.pos.length / 3 && !m.trs, nome);
   }
+  assert.ok((await ler(`${CHACARA}.glb`)).length <= 2000 * 1024, 'teto de peso do GLB');
 });
 
-test('arquitetura: portas juntam guarnições e folha (14 portas); janelas separam caixilho e vidro (11 + 11)', async () => {
-  const { malhas } = await glb(CASA_GLB);
-  const portas = juntarVizinhas(pecas(malhas.portas.pos, malhas.portas.idx), 0.25);
-  assert.equal(portas.length, 14);
-  assert.deepEqual(portas.slice(0, 2).map(medida), ['0,95 × 2,18 m', '0,95 × 2,18 m']);
-  assert.ok(portas.every((p) => p.max[1] - p.min[1] > 2 && p.max[1] - p.min[1] < 2.3), 'toda porta tem a altura de uma porta');
-  const cfg = await texto('assets/js/maquetes/arquitetura.mjs'); assert.match(cfg, /const FOLGA_PORTA = 0\.25;/);
-  const j = malhas.janelas; const s = separarPlanas(j.pos, j.idx, pecas(j.pos, j.idx));
-  assert.equal(s.solidas.pecas.length, 11); assert.equal(s.planas.pecas.length, 11);
-  assert.equal(s.solidas.pos.length / 9 + s.planas.pos.length / 9, j.idx.length / 3, 'nenhuma face some nem se repete');
-  const esp = (p) => Math.min(p.max[0] - p.min[0], p.max[1] - p.min[1], p.max[2] - p.min[2]);
-  assert.ok(s.planas.pecas.every((p) => esp(p) < 0.02) && s.solidas.pecas.every((p) => esp(p) >= 0.02));
-  assert.deepEqual(s.solidas.pecas.map(medida).slice(0, 4), ['1,80 × 1,10 m', '1,80 × 1,10 m', '1,80 × 1,10 m', '0,90 × 0,60 m']);
+test('arquitetura: nenhuma parede no cinza genérico do exportador; casa da árvore em madeira e chalés em salmão', async () => {
+  const meta = JSON.parse(await texto(`${CHACARA}.json`)); const faces = [];
+  for (const [n, c] of meta.cores.paredes) for (let i = 0; i < n; i += 1) faces.push(c);
+  const de = (edificacao) => new Set(meta.grupos.paredes.filter(([, p]) => meta.pavimentos[p] === edificacao).flatMap(([, , ini, n]) => faces.slice(ini, ini + n)));
+  assert.ok(!faces.includes('808080'), 'cinza genérico');
+  assert.ok(de('Casa da árvore').size > 0);
+  for (const c of de('Casa da árvore')) { const [r, g, b] = rgb(c); assert.ok(r > g && g > b && r < 200 && r - b > 40, `madeira: ${c}`); }
+  for (const ch of ['Chalé 1', 'Chalé 2']) assert.ok([...de(ch)].some((c) => { const [r, g, b] = rgb(c); return r > 200 && r - b > 70; }), `${ch}: salmão`);
 });
 
-test('arquitetura: solo em 3 degraus pela base dos muros, com a piscina no degrau da cota dela', async () => {
-  const { malhas } = await glb(CASA_GLB);
-  const d = degrausDoSolo(malhas.muros.pos);
-  assert.deepEqual(d.degraus.map((g) => +g.y.toFixed(2)), [0.82, 1.51, 3.57]);
-  for (let i = 1; i < d.degraus.length; i += 1) assert.equal(d.degraus[i].z0, d.degraus[i - 1].z1, 'degraus encostados, sem buraco');
-  let topo = -Infinity; const pp = malhas.piscina.pos; for (let i = 1; i < pp.length; i += 3) topo = Math.max(topo, pp[i]);
-  assert.ok(d.degraus.some((g) => Math.abs(g.y - topo) < 0.3), 'a piscina abre no degrau da cota dela');
+test('arquitetura: árvores saem da receita, dentro do lote e com um trecho de faces por árvore', async () => {
+  const meta = JSON.parse(await texto(`${CHACARA}.json`)); const { malhas } = await glb(`${CHACARA}.glb`);
+  const T = malhas.terreno.pos; const lim = [0, 2].map((e) => { let a = Infinity; let b = -Infinity; for (let i = e; i < T.length; i += 3) { a = Math.min(a, T[i]); b = Math.max(b, T[i]); } return [a, b]; });
+  for (const [k, x, y] of meta.arvores.onde) { assert.ok(meta.arvores.especies[k]); assert.ok(x > lim[0][0] && x < lim[0][1] && -y > lim[1][0] && -y < lim[1][1], 'raiz dentro do terreno'); }
+  for (const simples of [false, true]) {
+    const { pos, cor, pecas } = plantar(meta.arvores, simples); let f = 0;
+    for (const [nome, , ini, n] of pecas) { assert.ok(nome); assert.equal(ini, f); f += n; }
+    assert.equal(f, pos.length / 9); assert.equal(cor.length, pos.length); assert.ok(pos.every(Number.isFinite)); assert.ok(f < (simples ? 110000 : 180000), `${f} faces`);
+  }
+  const ipe = meta.arvores.especies.find((e) => e.nome === 'Ipê-rosa'); assert.ok(inteiros(ipe.cachos).length / 5 > 1500, 'a copa do ipê é densa'); assert.deepEqual(malhaArvore(ipe).pos, malhaArvore(ipe).pos, 'sempre a mesma árvore');
 });
 
-test('arquitetura: níveis na cota das faces horizontais do GLB, com os nomes já usados para esta casa', async () => {
-  const { malhas } = await glb(CASA_GLB);
-  const cfg = await texto('assets/js/maquetes/arquitetura.mjs');
-  const piso = alturasHorizontais(malhas.piso.pos, malhas.piso.idx); const deck = alturasHorizontais(malhas.deck.pos, malhas.deck.idx);
-  let cob = Infinity; for (let i = 1; i < malhas.cobertura.pos.length; i += 3) cob = Math.min(cob, malhas.cobertura.pos[i]);
-  assert.match(cfg, /const TERREO = 3\.68;/); assert.equal(+piso[0].y.toFixed(2), 3.68);
-  assert.match(cfg, /\{ nome: 'Piscina', y: 1\.51 \}/); assert.equal(+deck[0].y.toFixed(2), 1.51);
-  assert.match(cfg, /\{ nome: 'Laje superior', y: 6\.68 \}/); assert.equal(+piso[1].y.toFixed(2), 6.68);
-  assert.match(cfg, /\{ nome: 'Cobertura', y: 7\.35 \}/); assert.equal(+cob.toFixed(2), 7.35);
-  assert.match(cfg, /const CORTE_PLANTA = 1\.5;/);
+test('arquitetura: o que é publicado não leva coordenada, identificador nem nome interno do modelo', async () => {
+  const bin = (await ler(`${CHACARA}.glb`)).toString('latin1'); const json = await texto(`${CHACARA}.json`); const { malhas } = await glb(`${CHACARA}.glb`);
+  for (const t of [bin, json]) assert.doesNotMatch(t, /Ifc[A-Z]|EPSG|DM_|\.rvt|\.ifc|GlobalId/);
+  assert.doesNotMatch(json, /"[0-9A-Za-z_$]{22}"/, 'GlobalId');
+  for (const [n, m] of Object.entries(malhas)) assert.ok(m.pos.every((v) => Math.abs(v) < 200), `${n}: coordenadas recentradas`);
 });
 
-test('arquitetura: página, configuração e textos (sem ambiente, pavimento ou norte inventados; GLB compartilhado intacto)', async () => {
+test('arquitetura: página, configuração e chegada pela Home', async () => {
   const cfg = await texto('assets/js/maquetes/arquitetura.mjs');
   assert.match(cfg, /import \{ maquete \} from '\.\/motor\.mjs\?v=\d+';/);
-  for (const k of ['arestaVariavel: true', 'respeitaPlanos: true', "chao: 'min'", 'giroCena: -90']) assert.ok(cfg.includes(k), k);
-  const meta = JSON.parse(await texto('assets/models/casa-exemplo-v03.json'));
-  assert.deepEqual(meta.pavimentos, ['']); assert.deepEqual(meta.grupos, {}, 'as peças saem da geometria na carga, não do JSON');
+  for (const k of ['arestaVariavel: true', "chao: 'min'", "location.hash !== '#caixa'"]) assert.ok(cfg.includes(k), k);
+  const janela = (id) => cfg.match(new RegExp(`camada\\('${id}', '[^']+', \\[([-\\d.]+), ([-\\d.]+)\\]`)).slice(1).map(Number);
+  assert.ok(janela('estrutura')[0] < janela('pisos')[0] && janela('pisos')[0] < janela('paredes')[0] && janela('paredes')[1] <= janela('cobertura')[0] + 0.02 && janela('cobertura')[0] < janela('arvores')[0], 'ordem de obra');
   const markup = await texto('docs/arquivo/paginas-servico-v02/maquete-arquitetura-v03-markup.html');
-  for (const t of [markup, JSON.stringify(meta), cfg]) assert.doesNotMatch(t, /\b(Sala|Cozinha|Quarto|Suíte|Banheiro|Norte)\b/, 'nenhum ambiente nem norte (o GLB não tem)');
-  assert.match(markup, /data-estilo="projeto"[^>]*>Projeto</); assert.match(markup, /data-estilo="realista"[^>]*>Realista</);
-  assert.match(markup, /data-vista="frente">Fachada</); assert.match(markup, /aproximações visuais dos materiais, não especificação/);
+  assert.match(markup, /aria-checked="true" data-estilo="realista">Realista</); assert.match(markup, /data-estilo="projeto">Projeto</); assert.match(markup, /id="ver-tudo"/);
   const html = await texto('servicos/projeto-arquitetura/index.html');
   assert.ok(html.includes(markup.trim().split('\n')[1].trim()), 'a página vem do markup V03, pelo gerador');
-  assert.doesNotMatch(html, /maquete-3d\.js/, 'o visualizador antigo sai da página');
-  for (const f of ['assets/js/maquete-3d.js', 'docs/arquivo/paginas-servico-v02/maquete-markup.html']) await ler(f);   // ficam para reversão
-  // a hidrossanitária continua usando o mesmo GLB como casca (o SHA dele está em MODELOS)
+  assert.match(await texto('index.html'), /<a class="hero-girar" href="\.\/servicos\/projeto-arquitetura\/#caixa">/, 'a cena da Home leva à maquete');
+  // a hidrossanitária continua usando casa-exemplo.glb como casca (o SHA dele está em MODELOS)
   assert.match(await texto('docs/arquivo/paginas-servico-v02/maquete-hidro-v03-markup.html'), /casa-exemplo\.glb\?v=b6f3dba/);
 });
 

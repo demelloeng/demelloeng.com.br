@@ -394,8 +394,8 @@ def gerar(slug, check=False):
         elif arq_pg:
             extra_head = (base_css + '<link rel="stylesheet" href="../../assets/css/maquete-estrutura-3d.css?v=3">\n'
                           '<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=3">\n'
-                          '<link rel="stylesheet" href="../../assets/css/maquete-arquitetura-v03.css?v=1">\n' + importmap)
-            extra_body = '<script type="module" src="../../assets/js/maquetes/arquitetura.mjs?v=2"></script>'
+                          '<link rel="stylesheet" href="../../assets/css/maquete-arquitetura-v03.css?v=2">\n' + importmap)
+            extra_body = '<script type="module" src="../../assets/js/maquetes/arquitetura.mjs?v=3"></script>'
             classe_body = 'servicos-v02 servico-pagina-v02 servico-rico-v02'
         else:
             extra_head = base_css + importmap

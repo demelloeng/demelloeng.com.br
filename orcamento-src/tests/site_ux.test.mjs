@@ -52,7 +52,8 @@ test('HOME V02: primeira dobra apresenta o que a DEMELLO projeta e leva à estim
   // o terceiro link é secundário e leva à vitrine da própria Home, nunca ao catálogo /servicos/.
   const acoes = hero.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? '';
   assert.equal([...acoes.matchAll(/<a\b/g)].length, 2, 'dois CTAs comerciais na primeira dobra: estimativa e WhatsApp');
-  assert.equal([...hero.matchAll(/<a\b/g)].length, 4, 'primeira dobra: os dois CTAs e dois links de maquetes');
+  assert.equal([...hero.matchAll(/<a\b/g)].length, 5, 'primeira dobra: os dois CTAs e três links de maquetes');
+  assert.match(hero, /<a class="hero-girar" href="\.\/servicos\/projeto-arquitetura\/#caixa">[\s\S]*?Girar a Chácara em 3D<\/a>/, 'a cena leva à maquete que gira (ordem de Marcos, 24/12/2026)');
   assert.match(hero, /<a class="hero-maquetes-cta" href="\.\/orcamento\/\?situacao=build">Gerar a maquete da minha obra<\/a>/);
   assert.match(hero, /<a class="hero-maquetes" href="#projetos-e-servicos">[\s\S]*?<span class="hm-t">Explorar nossas maquetes 3D<\/span>[\s\S]*?<\/a>/, 'convite secundário leva à vitrine da Home');
   assert.doesNotMatch(acoes, /hero-maquetes/, 'o convite fica fora dos CTAs comerciais');

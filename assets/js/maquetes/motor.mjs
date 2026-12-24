@@ -9,6 +9,7 @@
 // Arquitetura (17/11/2026), também opcional: arestaVariavel (contorno com força ajustável, para os estilos Projeto e
 // Realista), respeitaPlanos (o clique ignora o recorte da planta cortada) e, no ctx da extensão, luzes, tampa, base,
 // renderer e aplicar() (refaz a sombra). Ausentes, as outras maquetes desenham e respondem como antes.
+// 24/12/2026: camada com semContorno (as copas das árvores da arquitetura ficam sem o traço nas arestas).
 // Substitui maquete-estrutura-3d.js e maquete-hidro-3d.js (que ficam no site para reversão) sem mudar o modelo:
 // a geometria vem dos GLB publicados, intactos (SHA-256 conferido em orcamento-src/tests/maquetes_v03.test.mjs).
 // Mantém o comportamento aceito da página (caixa viva no topo, tela cheia, Esc e foco) e traz o acabamento da
@@ -23,6 +24,7 @@ const CATALOGO = {
   'estrutura-concreto.glb': ['estrutural', 'concreto'],
   'estrutura-aco.glb': ['estrutural', 'aco'],
   'casa-exemplo.glb': ['arquitetura', 'casa_arquitetura'],
+  'chacara-primavera.glb': ['arquitetura', 'casa_arquitetura'],
   'hidro-casa.glb': ['hidrossanitario', 'casa_hidrossanitaria'],
   'hidrantes-luiz-carlos-v02.glb': ['incendio', 'hidrantes'],
   'terraplanagem-djalma.glb': ['terraplanagem', 'terreno'],
@@ -326,7 +328,7 @@ export async function maquete(cfg, importar = importarThree) {
       const pos0 = o.geometry.attributes.position.array; const idx0 = o.geometry.index ? o.geometry.index.array : null;
       const caixas = caixasDosElementos(pos0, idx0, elementos);
       caixasTodas.push(...caixas); elsTodos.push(...elementos);
-      const contorno = cfg.contorno !== false && !cfg.corPorVertice;
+      const contorno = cfg.contorno !== false && !cfg.corPorVertice && !cam.semContorno;
       const mask = contorno ? bordasReais(pos0, idx0, 20) : null;
       // o GLB não traz normais (a oclusão precisa delas). Sem índice, cada face ganha a sua; a ordem das faces não muda,
       // então a ficha continua achando o elemento pelo índice da face.
