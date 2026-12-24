@@ -6,7 +6,7 @@
 // - dois estilos: Realista (a cor do material de cada peça) e Projeto (uma cor por camada, com contorno forte);
 // - o vidro acompanha o botão das janelas e fica translúcido.
 // Chegada pela Home: o endereço com #caixa abre a maquete em tela cheia assim que ela fica pronta.
-import { maquete } from './motor.mjs?v=8';
+import { maquete } from './motor.mjs?v=9';
 import { plantar } from './arvores.mjs?v=1';
 
 const caixa = document.getElementById('caixa');
@@ -66,16 +66,6 @@ function aplicarEstilo(ctx, nome, refazer = true) {
 }
 
 const camada = (id, nome, janela, desloca, extra) => ({ id, nome, um: '', cor: CORES[id], janela, desloca, ...extra });
-
-// quem chega da Home quer girar a obra: abre a maquete quando ela fica pronta
-function abrirNaChegada() {
-  if (location.hash !== '#caixa') return;
-  const abrir = () => { if (!caixa.classList.contains('aberta')) caixa.click(); };
-  if (caixa.dataset.pronto) { abrir(); return; }
-  const mo = new MutationObserver(() => { if (caixa.dataset.pronto) { mo.disconnect(); abrir(); } });
-  mo.observe(caixa, { attributes: true, attributeFilter: ['data-pronto'] });
-}
-abrirNaChegada();
 
 maquete({
   principal: 'chacara',

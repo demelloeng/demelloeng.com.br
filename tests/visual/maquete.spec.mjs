@@ -120,7 +120,7 @@ test.describe('terraplanagem V03: andamento, seção e curvas', () => {
     await expect(curvas).toHaveAttribute('aria-pressed', 'true');
     await curvas.click();
     await expect(curvas).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('#camadas .chip')).toHaveText(['Terreno', 'Pisos', 'Corte', 'Aterro', 'Contenções', 'Curvas do natural']);
+    await expect(page.locator('#camadas .chip')).toHaveText(['Terreno', 'Platôs', 'Corte', 'Aterro', 'Blocos', 'Curvas do natural']);
     await page.keyboard.press('Escape');
     await expect(caixa).toHaveAttribute('role', 'button', { timeout: 5_000 });
     expect(erros).toEqual([]);
@@ -192,6 +192,22 @@ test.describe('arquitetura V03: estilos, vistas e chegada pela Home', () => {
     await expect(caixa).toHaveClass(/aberta/, { timeout: 120_000 });
     // a seção seguinte fica inerte (o clique a ignora), então o que importa é a ordem de empilhamento
     expect(await page.locator('.rico-hero-fundo').evaluate((e) => Number(getComputedStyle(e).zIndex))).toBeGreaterThan(100);
-    expect(erros).toEqual([]);
+    // sair da Home no meio do download do vídeo do topo cancela o download: é o esperado
+    expect(erros.filter((e) => !/hero-chacara\.(webm|mp4): net::ERR_ABORTED/.test(e))).toEqual([]);
   });
+});
+
+// #caixa no endereço (Home e catálogo de serviços) abre a maquete direto, sem nada da página por cima.
+test.describe('chegada com #caixa', () => {
+  for (const slug of ['projeto-hidrossanitario', 'projeto-terraplanagem']) {
+    test(slug, async ({ page }) => {
+      test.setTimeout(150_000);
+      await bloquearExterno(page);
+      const erros = errosDeConsole(page);
+      await page.goto(`/servicos/${slug}/#caixa`);
+      await expect(page.locator('#caixa')).toHaveClass(/aberta/, { timeout: 120_000 });
+      expect(await page.locator('.rico-hero-fundo').evaluate((e) => Number(getComputedStyle(e).zIndex))).toBeGreaterThan(100);
+      expect(erros).toEqual([]);
+    });
+  }
 });

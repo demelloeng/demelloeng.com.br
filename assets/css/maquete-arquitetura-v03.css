@@ -1,10 +1,8 @@
-/* Maquete V03 da arquitetura: só o que é próprio dela (a nota de cores e a ordem de empilhamento da tela cheia).
+/* Maquete V03 da arquitetura: só o que é próprio dela (a nota de cores e o título na tela cheia).
    Soma-se a maquete-3d.css (dona da caixa), maquete-estrutura-3d.css e maquete-v03.css. */
 .caixa.mq3-arq .leg{align-self:center;max-width:100%;color:#cfe0f1;background:rgba(15,22,29,.94);border:1px solid #33506d;border-radius:3px;font-size:14px;padding:0 12px}
 .caixa.mq3-arq .leg summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#bfe3ff}
 .caixa.mq3-arq .leg .nota-ilustracao{margin:0 0 10px;font-size:13px;color:#cfe0f1;max-width:640px}
-/* com a maquete aberta e a página rolada (é como chega quem vem da Home), a seção seguinte passava por cima dela */
-body.mq3-aberta .rico-hero-fundo{z-index:1000}
 /* na vista do alto o gramado chega ao topo da tela: o título ganha fundo */
 .caixa.mq3-arq .topo>div{background:rgba(15,22,29,.78);border-radius:4px;padding:6px 12px 8px;margin:-6px 0 0 -12px}
 @media (max-width:640px){

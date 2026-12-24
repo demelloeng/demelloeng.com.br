@@ -31,7 +31,13 @@ const MODELOS = {
   // terraplanagem: o GLB V5 publicado em 02/11/2026 continua o mesmo; o JSON V03 (identidade para a ficha) é novo
   'assets/models/terraplanagem-djalma.glb': 'b1ac311f016b23f5c316dc253e2f24053f260724c06fa670ad704b87990c66a9',
   'assets/models/terraplanagem-djalma-v03.json': 'd37665244b4243d1806eb6e4c4a90bd6a2802c867c5d2f1a925769714103f493',
-  // arquitetura (24/12/2026): Chácara Primavera, convertida do modelo BIM; casa-exemplo.glb (acima) segue só na hidrossanitária
+  // 24/12/2026: hidrossanitária e terraplanagem passam a obras reais, sem identificação; os modelos anteriores (acima) ficam para reversão
+  'assets/models/hidro-residencial.glb': '76ec1aded550b875810c91b73e9ba3ba129bc95f94b659262776ca2562a6473c',
+  'assets/models/hidro-residencial.json': 'ddac511540204fe00e4add2d0d895da4140b3bb7983d84f3ffb2165a2a818bff',
+  'assets/models/hidro-residencial-casca.glb': '2f0a92ea2ef4e8606b8950f88f3aa7b2d69b0e5f2e766433656dcf34b24119fe',
+  'assets/models/terraplanagem-residencial.glb': 'a88e6f21d7bd95d767bbcccb790929bbb5ebc4ce4ffde0eec794cd98bb4c9e13',
+  'assets/models/terraplanagem-residencial.json': 'fdbcc71051a1b397738e5ca7f06d21c7be9d6acb96aeb575a2579cff49774902',
+  // arquitetura (24/12/2026): Chácara Primavera, convertida do modelo BIM
   'assets/models/chacara-primavera.glb': 'f2e00edcdadcfd899c8832794e60ca95caaf31c33eb41dab597f09fc674dc224',
   'assets/models/chacara-primavera.json': 'cdda04713fd8cdd34dfd2135688369c51eb239c4a6235c2ea99b5c27552a9a06',
 };
@@ -72,7 +78,7 @@ test('modelos: SHA-256 inalterados e GLB até 2.000 KB', async () => {
 });
 
 test('modelos: JSON casa com o GLB (faces contíguas, mesma contagem, sem transformação de nó)', async () => {
-  for (const nome of ['estrutura-concreto', 'estrutura-aco', 'hidro-casa']) {
+  for (const nome of ['estrutura-concreto', 'estrutura-aco', 'hidro-casa', 'hidro-residencial', 'terraplanagem-residencial']) {
     const { malhas } = await glb(`assets/models/${nome}.glb`);
     const meta = JSON.parse(await texto(`assets/models/${nome}.json`));
     for (const [g, els] of Object.entries(meta.grupos)) {
@@ -106,12 +112,27 @@ test('estrutural: níveis pelo topo das lajes (Térreo 0,00; Pavimento superior 
   assert.ok(foco.max[2] - foco.min[2] < 0.6 * (lote.max[2] - lote.min[2]));
 });
 
-test('hidrossanitária: níveis tirados dos pisos da casca (térreo no 0,00 do IFC, com o encaixe do protótipo)', async () => {
-  const { malhas } = await glb('assets/models/casa-exemplo.glb');
-  const piso = alturasHorizontais(malhas.piso.pos, malhas.piso.idx).map((g) => g.y);
-  assert.equal(piso.length, 2);
-  const DY = -3.552;   // posição vertical da casca no sistema dos tubos (hidro.mjs)
-  assert.ok(Math.abs(piso[0] + DY) < 0.2, `térreo em ${piso[0] + DY}`);
+test('hidrossanitária: os níveis da configuração são os pisos acabados da casca, na mesma origem das redes', async () => {
+  const { malhas } = await glb('assets/models/hidro-residencial-casca.glb');
+  const cfg = await texto('assets/js/maquetes/hidro.mjs');
+  const niveis = [...cfg.matchAll(/\{ nome: '([^']+)', y: ([\d.]+) \}/g)].map((m) => [m[1], +m[2]]);
+  assert.deepEqual(niveis.map((n) => n[0]), ['Térreo', '1º pavimento', 'Cobertura']);
+  const cotas = (m) => { const c = new Set(); for (let i = 1; i < m.pos.length; i += 3) c.add(m.pos[i].toFixed(2)); return c; };
+  assert.ok(cotas(malhas.piso).has('0.15') && cotas(malhas.piso).has('2.85') && cotas(malhas.cobertura).has('5.55'));
+  assert.deepEqual(niveis.map((n) => n[1]), [0.15, 2.85, 5.55]);
+  assert.doesNotMatch(cfg, /giroY|posicao:/, 'redes e casca nascem na mesma origem: sem encaixe por números');
+});
+
+test('hidrossanitária: todas as peças têm rede e nome neutro; nada identifica a obra nem o fabricante', async () => {
+  const meta = JSON.parse(await texto('assets/models/hidro-residencial.json'));
+  assert.deepEqual(Object.keys(meta.grupos), ['esgoto', 'agua-fria', 'pluvial', 'aparelhos']);
+  const tubos = Object.values(meta.grupos).flat().filter((e) => e[0] === 'Tubo' || e[0] === 'Calha').length;
+  assert.equal(tubos, 542, 'os 542 tubos e calhas do modelo BIM estão na maquete');
+  assert.equal(meta.grupos['agua-fria'].filter((e) => e[0] === "Caixa d'água").length, 8, "quatro caixas d'água, com as tampas");
+  for (const f of ['hidro-residencial', 'terraplanagem-residencial']) {
+    const b = await ler(`assets/models/${f}.glb`); const cab = b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8');
+    for (const t of [cab, await texto(`assets/models/${f}.json`)]) assert.doesNotMatch(t, /DM_|Ifc|GlobalId|[Kk]rona|[Tt]igre|[Dd]ocol|[Tt]ramontina|[Qq]uadra|[Ll]ote \d|UTM/, f);
+  }
 });
 
 test('pavimento: a ressalva do modelo não se perde', () => {
@@ -180,9 +201,11 @@ test('publicação: tudo o que as maquetes V03 carregam está na allowlist', asy
   }
 });
 
-test('hidrossanitária: a legenda não traz a entrada genérica "Tubo" (a cor do tubo é a de cada rede, do IFC)', async () => {
-  const cfg = await texto('assets/js/maquetes/hidro.mjs');
-  assert.match(cfg, /semLegenda:\s*\['Tubo'\]/);
+test('hidrossanitária: a legenda são as quatro redes, com a mesma cor das camadas', async () => {
+  const cfg = await texto('assets/js/maquetes/hidro.mjs'); const { legenda } = JSON.parse(await texto('assets/models/hidro-residencial.json'));
+  const camadas = Object.fromEntries([...cfg.matchAll(/nome: '([^']+)', um: '[^']+', cor: 0x([0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(Object.keys(legenda), Object.keys(camadas));
+  for (const [n, c] of Object.entries(legenda)) for (const k of [1, 3, 5]) assert.ok(Math.abs(parseInt(c.slice(k, k + 2), 16) - parseInt(camadas[n].slice(k - 1, k + 1), 16)) <= 2, n);
 });
 
 test('corte: a tampa só leva as peças que o plano atravessa, inteiras', () => {
@@ -355,21 +378,13 @@ test('motor: recursos da maquete de incêndio só pela configuração (inclusive
   }
 });
 
-// ---- terraplanagem V03 (17/11/2026): GLB V5 intacto; transformação, curvas e seção saem das duas superfícies dele ----
-const TERRA_GLB = 'assets/models/terraplanagem-djalma.glb';
-// cota de uma superfície da grade de 2 m num ponto (x, z), por interpolação no quadrado da grade
-function cotaNaGrade(pos) {
-  const k = (x, z) => `${Math.round(x * 100)},${Math.round(z * 100)}`; const h = new Map(); let x0 = Infinity; let z0 = Infinity;
-  for (let i = 0; i < pos.length; i += 3) { h.set(k(pos[i], pos[i + 2]), pos[i + 1]); x0 = Math.min(x0, pos[i]); z0 = Math.min(z0, pos[i + 2]); }
-  return (x, z) => {
-    const i = Math.floor((x - x0) / 2 + 1e-6); const j = Math.floor((z - z0) / 2 + 1e-6); const fx = (x - x0) / 2 - i; const fz = (z - z0) / 2 - j;
-    const v = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, c]) => h.get(k(x0 + 2 * (i + a), z0 + 2 * (j + c))));
-    if (v.some((y) => y === undefined)) return null;
-    return v[0] * (1 - fx) * (1 - fz) + v[1] * (1 - fx) * fz + v[2] * fx * (1 - fz) + v[3] * fx * fz;
-  };
-}
+// ---- terraplanagem V03: residencial de blocos (24/12/2026); transformação, curvas e seção saem das duas superfícies do GLB ----
+const TERRA_GLB = 'assets/models/terraplanagem-residencial.glb';
+// cota de uma superfície em cada vértice da planta (as duas superfícies e os prismas usam os mesmos pontos)
+const chaveXZ = (pos, i) => `${pos[i].toFixed(3)},${pos[i + 2].toFixed(3)}`;
+function cotaPorPonto(pos) { const h = new Map(); for (let i = 0; i < pos.length; i += 3) h.set(chaveXZ(pos, i), pos[i + 1]); return h; }
 
-test('terraplanagem: as duas superfícies do GLB têm a mesma planta e só a cota muda (de -2,50 a +2,85 m)', async () => {
+test('terraplanagem: as duas superfícies do GLB têm a mesma planta e só a cota muda (corte e aterro)', async () => {
   const { malhas } = await glb(TERRA_GLB); const n = malhas.TERRENO_NATURAL; const f = malhas.TERRENO_FINAL;
   assert.deepEqual([...n.idx], [...f.idx]);
   let xz = 0; let dmin = 0; let dmax = 0;
@@ -378,17 +393,17 @@ test('terraplanagem: as duas superfícies do GLB têm a mesma planta e só a cot
     const d = f.pos[i + 1] - n.pos[i + 1]; dmin = Math.min(dmin, d); dmax = Math.max(dmax, d);
   }
   assert.equal(xz, 0);
-  assert.deepEqual([dmin.toFixed(2), dmax.toFixed(2)], ['-2.50', '2.85']);
+  assert.ok(dmin < -2 && dmin > -5 && dmax > 5 && dmax < 8, `de ${dmin.toFixed(2)} a ${dmax.toFixed(2)} m`);
 });
 
 test('terraplanagem: os prismas de corte e aterro ficam entre as duas superfícies (a transformação os revela sem invadir o terreno)', async () => {
   const { malhas } = await glb(TERRA_GLB);
-  const nat = cotaNaGrade(malhas.TERRENO_NATURAL.pos); const fin = cotaNaGrade(malhas.TERRENO_FINAL.pos);
+  const nat = cotaPorPonto(malhas.TERRENO_NATURAL.pos); const fin = cotaPorPonto(malhas.TERRENO_FINAL.pos);
   for (const nome of ['VOLUME_CORTE', 'VOLUME_ATERRO']) {
     const P = malhas[nome].pos; let sobre = 0;
     for (let i = 0; i < P.length; i += 3) {
-      const a = nat(P[i], P[i + 2]); const b = fin(P[i], P[i + 2]);
-      if (a !== null && (Math.abs(P[i + 1] - a) < 0.15 || Math.abs(P[i + 1] - b) < 0.15)) sobre += 1;
+      const a = nat.get(chaveXZ(P, i)); const b = fin.get(chaveXZ(P, i));
+      if (a !== undefined && (Math.abs(P[i + 1] - a) < 0.15 || Math.abs(P[i + 1] - b) < 0.15)) sobre += 1;
     }
     assert.ok(sobre / (P.length / 3) >= 0.95, `${nome}: ${(100 * sobre / (P.length / 3)).toFixed(1)}% dos vértices numa das superfícies`);
   }
@@ -398,7 +413,7 @@ test('terraplanagem: o bloco do terreno é fechado, com as faces para fora (a ta
   const { malhas } = await glb(TERRA_GLB); const n = malhas.TERRENO_NATURAL;
   let ymin = Infinity; for (let i = 1; i < n.pos.length; i += 3) ymin = Math.min(ymin, n.pos[i]);
   const b = blocoTerreno(n.pos, n.idx, ymin - 1);
-  assert.equal(b.facesTopo, 9046); assert.equal(b.faces, 2 * 9046 + 2 * b.paredes);
+  assert.equal(b.facesTopo, n.idx.length / 3); assert.equal(b.faces, 2 * b.facesTopo + 2 * b.paredes);
   const k = (i) => `${b.pos[i * 3].toFixed(3)},${b.pos[i * 3 + 1].toFixed(3)},${b.pos[i * 3 + 2].toFixed(3)}`;
   const arestas = new Map();
   for (let t = 0; t < b.idx.length; t += 3) for (const [u, v] of [[0, 1], [1, 2], [2, 0]]) { const c = `${k(b.idx[t + u])}>${k(b.idx[t + v])}`; arestas.set(c, (arestas.get(c) || 0) + 1); }
@@ -435,19 +450,19 @@ test('terraplanagem: seção com corte onde o natural fica acima e aterro onde o
   assert.deepEqual(new Set(secao(pos, idx, nat, new Float32Array([0, 2, 0, 2]), 1).sinal), new Set([-1, 1]), 'corta de um lado e aterra do outro');
 });
 
-test('terraplanagem: página, configuração e ficha (texto da V5, nenhum volume, motor só pela configuração)', async () => {
+test('terraplanagem: página, configuração e ficha (escala real, nenhum volume, motor só pela configuração)', async () => {
   const cfg = await texto('assets/js/maquetes/terraplanagem.mjs');
-  assert.match(cfg, /exagero: 2,/);
+  assert.doesNotMatch(cfg, /^\s*exagero:/m, 'relevo em escala real');
   assert.match(cfg, /montagemMs: 4200,/, 'caixa fechada: a montagem cabe em 5 s');
-  assert.match(cfg, /sub: 'Terraplanagem de um colégio, em 3D · ilustrativo · relevo exagerado 2 vezes'/);
+  assert.match(cfg, /sub: 'Terraplanagem de um residencial de blocos, em escala real'/);
   for (const id of ['VOLUME_CORTE', 'VOLUME_ATERRO']) assert.match(cfg, new RegExp(`id: '${id}'[^\\n]*semTampa: true`));
-  const meta = JSON.parse(await texto('assets/models/terraplanagem-djalma-v03.json'));
-  const { malhas } = await glb(TERRA_GLB);
-  for (const [g, els] of Object.entries(meta.grupos)) { assert.equal(els.length, 1, g); assert.equal(els[0][2], 0); assert.equal(els[0][3], malhas[g].idx.length / 3, g); }
+  const meta = JSON.parse(await texto('assets/models/terraplanagem-residencial.json'));
+  assert.deepEqual(Object.keys(meta.grupos), ['TERRENO_NATURAL', 'TERRENO_FINAL', 'VOLUME_CORTE', 'VOLUME_ATERRO', 'PISOS', 'BLOCOS']);
   const markup = await texto('docs/arquivo/paginas-servico-v02/maquete-terraplanagem-v03-markup.html');
   for (const t of [markup, JSON.stringify(meta)]) { assert.doesNotMatch(t, /\d\s*m³|\d\s*m3\b/, 'a maquete não mostra volume'); assert.doesNotMatch(t, /terraplenagem/i); }
   const html = await texto('servicos/projeto-terraplanagem/index.html');
   assert.ok(html.includes(markup.trim().split('\n')[1].trim()), 'a página vem do markup V03, pelo gerador');
+  assert.doesNotMatch(html, /exagerad/, 'a página não fala mais em relevo exagerado');
   assert.doesNotMatch(html, /maquete-terraplanagem-3d\.js/, 'a V5 sai da página');
   for (const f of ['assets/js/maquete-terraplanagem-3d.js', 'assets/models/terraplanagem-djalma.json', 'docs/arquivo/paginas-servico-v02/maquete-terraplanagem-markup.html']) await ler(f);   // ficam para reversão
   const motor = await texto('assets/js/maquetes/motor.mjs');
@@ -505,7 +520,7 @@ test('arquitetura: o que é publicado não leva coordenada, identificador nem no
 test('arquitetura: página, configuração e chegada pela Home', async () => {
   const cfg = await texto('assets/js/maquetes/arquitetura.mjs');
   assert.match(cfg, /import \{ maquete \} from '\.\/motor\.mjs\?v=\d+';/);
-  for (const k of ['arestaVariavel: true', "chao: 'min'", "location.hash !== '#caixa'"]) assert.ok(cfg.includes(k), k);
+  for (const k of ['arestaVariavel: true', "chao: 'min'", 'corteInicial: 0.74']) assert.ok(cfg.includes(k), k);
   const janela = (id) => cfg.match(new RegExp(`camada\\('${id}', '[^']+', \\[([-\\d.]+), ([-\\d.]+)\\]`)).slice(1).map(Number);
   assert.ok(janela('estrutura')[0] < janela('pisos')[0] && janela('pisos')[0] < janela('paredes')[0] && janela('paredes')[1] <= janela('cobertura')[0] + 0.02 && janela('cobertura')[0] < janela('arvores')[0], 'ordem de obra');
   const markup = await texto('docs/arquivo/paginas-servico-v02/maquete-arquitetura-v03-markup.html');
@@ -513,8 +528,6 @@ test('arquitetura: página, configuração e chegada pela Home', async () => {
   const html = await texto('servicos/projeto-arquitetura/index.html');
   assert.ok(html.includes(markup.trim().split('\n')[1].trim()), 'a página vem do markup V03, pelo gerador');
   assert.match(await texto('index.html'), /<a class="hero-girar" href="\.\/servicos\/projeto-arquitetura\/#caixa">/, 'a cena da Home leva à maquete');
-  // a hidrossanitária continua usando casa-exemplo.glb como casca (o SHA dele está em MODELOS)
-  assert.match(await texto('docs/arquivo/paginas-servico-v02/maquete-hidro-v03-markup.html'), /casa-exemplo\.glb\?v=b6f3dba/);
 });
 
 test('motor: recursos da arquitetura só pela configuração; as outras quatro maquetes não os usam', async () => {
@@ -522,6 +535,8 @@ test('motor: recursos da arquitetura só pela configuração; as outras quatro m
   assert.match(motor, /const variavel = !!cfg\.arestaVariavel;/);
   assert.match(motor, /const fForca = variavel \? 'uForca' : forca\.toFixed\(2\);/, 'sem a chave, o contorno é a mesma constante de antes');
   assert.match(motor, /if \(!cfg\.respeitaPlanos\) return true;/);
+  assert.match(motor, /if \(location\.hash === '#caixa' && !aberta\) abrir\(\);/, 'o link com #caixa abre a maquete, em qualquer página');
+  assert.match(await texto('assets/css/maquete-v03.css'), /body\.mq3-aberta \.rico-hero-fundo\{z-index:1000\}/, 'aberta, nada da página passa por cima');
   for (const f of ['estrutural', 'hidro', 'incendio', 'terraplanagem']) {
     assert.doesNotMatch(await texto(`assets/js/maquetes/${f}.mjs`), /arestaVariavel|respeitaPlanos/, `${f}: comportamento inalterado`);
   }

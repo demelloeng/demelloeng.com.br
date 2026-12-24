@@ -121,7 +121,7 @@ stage = '''<section class="sv3-stage wrap" aria-label="Maquetes 3D" aria-roledes
           <figure class="sv3-poster">
             <img src="/assets/images/home-maquete-hidro-640.webp" srcset="/assets/images/home-maquete-hidro-640.webp 640w, /assets/images/home-maquete-hidro-1240.webp 1240w"
                  sizes="(max-width: 760px) min(320px, calc(100vw - 64px)), (max-width: 1440px) 43vw, 565px"
-                 alt="Redes hidrossanitárias coloridas em perspectiva, dentro da casca arquitetônica translúcida." width="1240" height="653" fetchpriority="low" loading="lazy" decoding="async" draggable="false">
+                 alt="Redes de água, esgoto e águas pluviais de um residencial, em perspectiva, dentro do prédio translúcido." width="1240" height="653" fetchpriority="low" loading="lazy" decoding="async" draggable="false">
             <figcaption>Imagem renderizada</figcaption>
           </figure>
         </div>
@@ -139,7 +139,7 @@ stage = '''<section class="sv3-stage wrap" aria-label="Maquetes 3D" aria-roledes
           <figure class="sv3-poster">
             <img src="/assets/images/home-maquete-terraplanagem-640.webp" srcset="/assets/images/home-maquete-terraplanagem-640.webp 640w, /assets/images/home-maquete-terraplanagem-1240.webp 1240w"
                  sizes="(max-width: 760px) min(320px, calc(100vw - 64px)), (max-width: 1440px) 43vw, 565px"
-                 alt="Terreno do colégio em perspectiva com patamares e taludes que mostram seu desnível." width="1240" height="653" fetchpriority="low" loading="lazy" decoding="async" draggable="false">
+                 alt="Terreno em declive com os blocos de um residencial sobre platôs, corte em laranja e aterro em verde." width="1240" height="653" fetchpriority="low" loading="lazy" decoding="async" draggable="false">
             <figcaption>Imagem renderizada</figcaption>
           </figure>
         </div>
