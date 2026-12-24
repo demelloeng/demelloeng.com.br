@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://demelloeng.com.br/assets/images/logo.png">
 <link rel="preload" href="../../assets/fonts/host-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="../../assets/images/maquete-hidro-capa.webp?v=4be83b5" fetchpriority="high">
+<link rel="preload" as="image" href="../../assets/images/maquete-hidro-capa.webp?v=96df9ef" fetchpriority="high">
 <link rel="icon" href="../../assets/images/favicon.png">
 <link rel="stylesheet" href="../../assets/css/servicos-v02.css?v=7">
 <link rel="stylesheet" href="../../assets/css/servico-pagina-v02.css?v=6">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../../assets/css/servico-rico-v02.css?v=6">
 <link rel="stylesheet" href="../../assets/css/maquete-estrutura-3d.css?v=3">
 <link rel="stylesheet" href="../../assets/css/servico-hidro-v02.css?v=4">
-<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=3">
+<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=4">
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/build/three.module.js","three/addons/":"../../assets/vendor/three/examples/jsm/"}}</script>
 <link rel="stylesheet" href="../../assets/css/home-grafite-vidro-luz.css?v=2">
 <link rel="stylesheet" href="../../assets/css/servicos-pagina-gvl.css?v=3">
@@ -35,11 +35,11 @@
 <section class="rico-hero-fundo" data-block="service-hero"><div class="gvl-aurora" aria-hidden="true"><span></span><span></span><span></span></div><div class="rico-hero wrap">
 <div class="rico-titulo"><p class="crumb"><a href="../">Serviços</a> / Projeto hidrossanitário</p><h1>Projeto hidrossanitário: água, esgoto e drenagem</h1></div>
 <div class="rico-caixa" data-servico-vidro><div class="vaga">
-    <div class="caixa estrutura mq3" id="caixa" data-glb="../../assets/models/hidro-casa.glb?v=c850b21" data-meta="../../assets/models/hidro-casa.json?v=9296b45" data-glb-casca="../../assets/models/casa-exemplo.glb?v=b6f3dba" role="button" tabindex="0">
-      <img class="capa" src="../../assets/images/maquete-hidro-capa.webp?v=4be83b5" fetchpriority="high" alt="" width="772" height="482" decoding="async">
+    <div class="caixa estrutura mq3" id="caixa" data-glb="../../assets/models/hidro-residencial.glb?v=76ec1ad" data-meta="../../assets/models/hidro-residencial.json?v=ddac511" data-glb-casca="../../assets/models/hidro-residencial-casca.glb?v=2f0a92e" role="button" tabindex="0">
+      <img class="capa" src="../../assets/images/maquete-hidro-capa.webp?v=96df9ef" fetchpriority="high" alt="" width="772" height="482" decoding="async">
       <div class="palco" id="palco" aria-hidden="true"></div>
       <div class="carregando" id="carregando">Carregando as redes…</div>
-      <div class="rotulo" id="rotulo"><b>Maquete 3D</b><span>Instalações de uma casa, em 3D · espessura ampliada</span></div>
+      <div class="rotulo" id="rotulo"><b>Maquete 3D</b><span>Instalações de um residencial, em 3D · espessura ampliada</span></div>
       <div class="explorar" id="explorar">Montar e explorar
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></div>
       <div class="elemento" id="elemento" hidden></div>
@@ -48,13 +48,13 @@
 
       <div class="ui-aberta" id="ui" hidden>
         <div class="topo">
-          <div><h2>Maquete 3D</h2><p>Instalações de uma casa com piscina, com a espessura dos tubos ampliada para leitura. Passe o mouse ou toque nos elementos.</p></div>
+          <div><h2>Maquete 3D</h2><p>Água, esgoto e águas pluviais de um residencial de oito unidades, com a espessura dos tubos ampliada para leitura. Passe o mouse ou toque nos elementos.</p></div>
           <button class="fechar" id="fechar" type="button" aria-label="Fechar a maquete"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         </div>
         <div class="zoom" role="group" aria-label="Aproximação"><button type="button" id="mais-zoom" aria-label="Aproximar">+</button><button type="button" id="menos-zoom" aria-label="Afastar">−</button></div>
         <p class="escala-mq" id="escala" hidden><i></i><span></span></p>
         <div class="baixo">
-          <details class="leg" id="leg-det"><summary>Cores das peças</summary><ul class="legenda" id="legenda" aria-label="Cores das peças"></ul></details>
+          <details class="leg" id="leg-det"><summary>Cores das redes</summary><ul class="legenda" id="legenda" aria-label="Cores das redes"></ul></details>
           <p class="dica">Arraste para girar. Role ou pince para aproximar. Clique em um elemento para ver a ficha dele.</p>
           <div class="linha-corte" id="faixa-corte" hidden><label for="corte">Posição do corte</label><input id="corte" type="range" min="5" max="95" value="50"></div>
           <div class="painel" role="group" aria-label="Controles da maquete">
@@ -121,5 +121,5 @@
 <script type="module" src="../../assets/js/site-analytics.mjs"></script>
 <script src="../../assets/js/home-grafite-vidro-luz.js" defer></script>
 <script type="module" src="../../assets/js/servicos-pagina-gvl.mjs"></script>
-<script type="module" src="../../assets/js/maquetes/hidro.mjs?v=4"></script>
+<script type="module" src="../../assets/js/maquetes/hidro.mjs?v=5"></script>
 </body></html>

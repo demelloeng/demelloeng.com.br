@@ -57,3 +57,5 @@
 .sobre-pagina .sobre-corpo li b{color:#9cc2ec}
 .sobre-pagina .sobre-corpo .aviso{padding:8px 10px;background:rgba(156,194,236,.1);border-radius:3px;color:#9db6cf;font-size:15px}
 .sobre-pagina .sobre-cta{display:inline-block;margin-top:4px;font-weight:700;color:#9cc2ec;text-decoration:underline}
+/* com a maquete aberta e a página rolada, a seção seguinte passava por cima dela */
+body.mq3-aberta .rico-hero-fundo{z-index:1000}

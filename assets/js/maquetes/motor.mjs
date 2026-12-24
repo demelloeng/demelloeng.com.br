@@ -26,8 +26,10 @@ const CATALOGO = {
   'casa-exemplo.glb': ['arquitetura', 'casa_arquitetura'],
   'chacara-primavera.glb': ['arquitetura', 'casa_arquitetura'],
   'hidro-casa.glb': ['hidrossanitario', 'casa_hidrossanitaria'],
+  'hidro-residencial.glb': ['hidrossanitario', 'casa_hidrossanitaria'],
   'hidrantes-luiz-carlos-v02.glb': ['incendio', 'hidrantes'],
   'terraplanagem-djalma.glb': ['terraplanagem', 'terreno'],
+  'terraplanagem-residencial.glb': ['terraplanagem', 'terreno'],
 };
 
 let sequenciaMedicao = 0;
@@ -426,6 +428,7 @@ export async function maquete(cfg, importar = importarThree) {
     if (modeloAtual !== chave) return;
     p = reduz ? 1 : 0; aplicar(); pronto = true; carregando.hidden = true; jaTocou = false;
     caixa.dataset.pronto = 'true'; medidas.carga = Math.round(performance.now() - t0);
+    if (location.hash === '#caixa' && !aberta) abrir();   // quem chega da Home ou do catálogo já entra na maquete
     if (visivel || aberta) tocar();   // senão, a montagem começa quando a caixa aparecer na tela
     pedir();
     fimCarga = performance.now();
@@ -953,7 +956,7 @@ export async function maquete(cfg, importar = importarThree) {
     const mostrar = aberta && niveis.length > 0 && (vista === 'corte' || vista === 'frente') && p >= 1 && +$('explodir').value === 0;
     mostra(niveisEl, mostrar);
     if (mostrar) {
-      const b = caixaFoco || caixaTudo; const z = cortando ? planoCorte.constant : b.max.z;   // rótulos sempre junto ao prédio
+      const b = caixaFoco || caixaTudo; const z = cortando ? planoCorte.constant : b.max.z - (cfg.recuoNiveis || 0);   // rótulos sempre junto ao prédio
       let ultimoY = Infinity;   // de baixo para cima; um rótulo que colidiria com o anterior fica escondido
       [...niveisEl.children].forEach((el, i) => {
         if (!el._larg) { el.hidden = false; el._larg = el.offsetWidth; }

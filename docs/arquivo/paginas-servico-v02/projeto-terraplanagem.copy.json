@@ -1,7 +1,7 @@
 {
   "slug": "projeto-terraplanagem",
   "nome_servico": "Projeto de terraplanagem e infraestrutura",
-  "fonte_copy": "COPY_INFRAESTRUTURA_V04_20261220.md",
+  "fonte_copy": "COPY_INFRAESTRUTURA_V05_20261224.md",
   "titulo_pagina": "Projeto de terraplanagem para todo o Brasil | DEMELLO",
   "descricao": "Projeto de terraplanagem feito à distância: platô, corte e aterro, taludes e drenagem de loteamento. Cotas e volumes definidos no projeto.",
   "h1": "Vai fazer terraplanagem? Saiba o que definir antes de contratar a máquina.",
@@ -94,7 +94,7 @@
         },
         {
           "tipo": "paragrafo",
-          "texto": "A maquete no topo da página mostra esse processo a partir de um projeto real de terraplanagem de um colégio."
+          "texto": "A maquete no topo da página mostra esse processo a partir de um projeto real de terraplanagem de um residencial de blocos, em escala real."
         },
         {
           "tipo": "paragrafo",
@@ -116,10 +116,6 @@
         {
           "tipo": "paragrafo",
           "texto": "O projeto contemplou a definição dos platôs dos blocos, dos cortes, dos aterros e das contenções, considerando a implantação do empreendimento."
-        },
-        {
-          "tipo": "paragrafo",
-          "texto": "A maquete 3D apresentada no topo da página ilustra essa transformação do terreno, com relevo vertical exagerado duas vezes para facilitar a visualização."
         }
       ]
     },

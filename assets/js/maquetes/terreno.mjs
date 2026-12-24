@@ -1,5 +1,5 @@
 // Funções puras da maquete de terraplanagem (sem three.js; testadas em Node em orcamento-src/tests/maquetes_v03.test.mjs).
-// O GLB terraplanagem-djalma.glb (V5) traz o terreno natural e o terraplanado como duas malhas com os MESMOS vértices
+// O GLB da maquete de terraplanagem traz o terreno natural e o terraplanado como duas malhas com os MESMOS vértices
 // em planta (mesmo x e z, na mesma ordem) e os mesmos índices: só a cota muda. Tudo aqui sai dessas duas malhas;
 // nenhuma cota, volume ou característica construtiva é acrescentada.
 

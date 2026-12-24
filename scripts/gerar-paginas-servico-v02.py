@@ -317,8 +317,8 @@ def gerar(slug, check=False):
         extra_body = ''
         if incendio:
             extra_head += '\n<link rel="stylesheet" href="../../assets/css/maquete-3d.css?v=6">\n<link rel="stylesheet" href="../../assets/css/maquete-estrutura-3d.css?v=3">'
-            extra_head += '\n<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=3">\n<link rel="stylesheet" href="../../assets/css/maquete-incendio-v03.css?v=1">\n<script type="importmap">{"imports":{"three":"../../assets/vendor/three/build/three.module.js","three/addons/":"../../assets/vendor/three/examples/jsm/"}}</script>'
-            extra_body = '<script type="module" src="../../assets/js/maquetes/incendio.mjs?v=3"></script>'
+            extra_head += '\n<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=4">\n<link rel="stylesheet" href="../../assets/css/maquete-incendio-v03.css?v=1">\n<script type="importmap">{"imports":{"three":"../../assets/vendor/three/build/three.module.js","three/addons/":"../../assets/vendor/three/examples/jsm/"}}</script>'
+            extra_body = '<script type="module" src="../../assets/js/maquetes/incendio.mjs?v=4"></script>'
         classe_body = 'servicos-v02 servico-pagina-v02 servico-rico-v02 servico-rico-' + copia['perfil']
         # Mantém os nós existentes e seus URLs; atualiza apenas rótulos editoriais.
         graph = json.loads(re.search(r'<script[^>]*>(.*?)</script>', jsonld, re.S).group(1))
@@ -387,15 +387,15 @@ def gerar(slug, check=False):
         if estrutura_pg:
             extra_head = (base_css + '<link rel="stylesheet" href="../../assets/css/maquete-estrutura-3d.css?v=3">\n'
                           '<link rel="stylesheet" href="../../assets/css/' + ('servico-infra-v02.css?v=1' if infra_pg else 'servico-hidro-v02.css?v=4' if hidro_pg else 'servico-estrutural-v02.css?v=6') + '">\n'
-                          + '<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=3">\n'
+                          + '<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=4">\n'
                           + ('<link rel="stylesheet" href="../../assets/css/maquete-terraplanagem-v03.css?v=1">\n' if infra_pg else '') + importmap)
-            extra_body = '<script type="module" src="../../assets/js/' + ('maquetes/terraplanagem.mjs?v=2' if infra_pg else 'maquetes/hidro.mjs?v=4' if hidro_pg else 'maquetes/estrutural.mjs?v=4') + '"></script>'
+            extra_body = '<script type="module" src="../../assets/js/' + ('maquetes/terraplanagem.mjs?v=3' if infra_pg else 'maquetes/hidro.mjs?v=5' if hidro_pg else 'maquetes/estrutural.mjs?v=5') + '"></script>'
             classe_body = 'servicos-v02 servico-pagina-v02 servico-rico-v02 ' + ('servico-rico-infra' if infra_pg else 'servico-rico-hidro' if hidro_pg else 'servico-rico-estrutural')
         elif arq_pg:
             extra_head = (base_css + '<link rel="stylesheet" href="../../assets/css/maquete-estrutura-3d.css?v=3">\n'
-                          '<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=3">\n'
-                          '<link rel="stylesheet" href="../../assets/css/maquete-arquitetura-v03.css?v=2">\n' + importmap)
-            extra_body = '<script type="module" src="../../assets/js/maquetes/arquitetura.mjs?v=3"></script>'
+                          '<link rel="stylesheet" href="../../assets/css/maquete-v03.css?v=4">\n'
+                          '<link rel="stylesheet" href="../../assets/css/maquete-arquitetura-v03.css?v=3">\n' + importmap)
+            extra_body = '<script type="module" src="../../assets/js/maquetes/arquitetura.mjs?v=4"></script>'
             classe_body = 'servicos-v02 servico-pagina-v02 servico-rico-v02'
         else:
             extra_head = base_css + importmap

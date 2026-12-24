@@ -1,23 +1,23 @@
 // Maquete V03 da página de terraplanagem (Infraestrutura): configuração e a extensão própria do motor.
-// Modelo: terraplanagem-djalma.glb (V5, 02/11/2026), intacto (SHA-256 conferido nos testes). Ilustrativo, sem volumes,
-// terreno natural reconstruído, relevo exagerado 2 vezes. O que a extensão faz, só com a geometria do próprio GLB:
+// Modelo: terraplanagem-residencial.glb (24/12/2026), convertido do modelo BIM de um residencial de blocos: a superfície do
+// levantamento topográfico, a superfície do projeto (cortes, aterros compactados, taludes e platôs) e os volumes das
+// edificações. Relevo em escala real. Sem volumes e sem identificação da obra. O que a extensão faz, só com o GLB:
 // - o terreno natural vira um bloco fechado (como uma maquete de mesa), e a linha que desce (o recurso aprovado da V5)
 //   passa a transformar o terreno de verdade: atrás dela, cada ponto vai da cota natural à final;
 // - a cor da terra não muda; onde a cota baixa fica laranja (corte) e onde sobe fica verde (aterro);
 // - as curvas de nível do terreno natural ficam onde estavam: sobram no ar onde houve corte e somem no aterro;
 // - na vista Seção, o perfil do natural (tracejado), o do terreno atual e, entre os dois, o corte e o aterro.
-// Os prismas de corte e aterro do GLB ficam entre as duas superfícies (conferido: topo do corte no natural, fundo
-// no final). Nenhum número de volume aparece (decisão de Marcos de 02/11/2026: aterro medido ≠ memorial).
-import { maquete } from './motor.mjs?v=6';
+// Os prismas de corte e aterro do GLB são o espaço entre as duas superfícies. Nenhum número de volume aparece (decisão de Marcos de 02/11/2026: aterro medido ≠ memorial).
+import { maquete } from './motor.mjs?v=9';
 import { blocoTerreno, curvasDeNivel, linhaDe, fatorLinha, corTerreno, secao, linear, CORTE, ATERRO } from './terreno.mjs?v=1';
 
 const caixa = document.getElementById('caixa');
 const FAIXA = 8;          // metros atrás da linha em que a terra desce ou sobe até a cota final
 const BASE = 1;           // a base do bloco fica 1 m (do modelo) abaixo do ponto mais baixo
 // janelas da montagem (0 a 1): o terreno natural já está de pé em 0% (quem volta o andamento ao início vê o natural,
-// não o tabuleiro vazio); depois os pisos descem e a linha passa
-const J = { natural: [-0.1, 0], pisos: [0.14, 0.38], linha: [0.42, 1] };
-const FASES = [[0.999, 'Terreno terraplanado'], [J.linha[0], 'Corte e aterro'], [J.pisos[0], 'Os pisos entram'], [0, 'Terreno natural']];
+// não o tabuleiro vazio); depois os platôs descem, a linha passa e, com o terreno pronto, os blocos sobem
+const J = { natural: [-0.1, 0], pisos: [0.1, 0.28], linha: [0.32, 0.84], blocos: [0.85, 1] };
+const FASES = [[0.999, 'Terreno terraplanado'], [J.blocos[0], 'Os blocos sobem'], [J.linha[0], 'Corte e aterro'], [J.pisos[0], 'Os platôs entram'], [0, 'Terreno natural']];
 // parede no alto, na base e fundo: terra escura, para a lateral do bloco não competir com a superfície
 const COR_PAREDE = [[0.33, 0.27, 0.2], [0.19, 0.15, 0.11], [0.13, 0.1, 0.08]].map((c) => c.map(linear));
 const lim = (t) => Math.max(0, Math.min(1, t));
@@ -45,7 +45,7 @@ const extensao = {
       const o = raiz.getObjectByName(nome); if (o) { o.geometry.dispose(); o.removeFromParent(); }
     }
     // as cores por vértice do GLB foram gravadas em sRGB; o three.js as lê como lineares (sairiam desbotadas)
-    for (const nome of ['PISOS', 'VOLUME_CORTE', 'VOLUME_ATERRO', 'CONTENCOES']) {
+    for (const nome of ['PISOS', 'VOLUME_CORTE', 'VOLUME_ATERRO', 'BLOCOS']) {
       const c = raiz.getObjectByName(nome)?.geometry.attributes.color; if (!c) continue;
       for (let i = 0; i < c.count; i += 1) { c.setX(i, linear(c.getX(i))); c.setY(i, linear(c.getY(i))); c.setZ(i, linear(c.getZ(i))); }
     }
@@ -69,11 +69,11 @@ const extensao = {
     const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(curvasDeNivel(T.pn, T.idx, 1, 0.06), 3));
     T.curvas = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0xf3e6cf, transparent: true, opacity: 0.6, depthWrite: false, clippingPlanes: [g.plano, planoCorte] }));
     T.curvas.userData.semAO = true; T.curvas.raycast = () => {}; T.curvas.renderOrder = 2; g.malha.add(T.curvas);
-    // prismas de corte e aterro: translúcidos, sem sombra, atrás da linha; as contenções também nascem atrás dela
-    for (const id of ['VOLUME_CORTE', 'VOLUME_ATERRO', 'CONTENCOES']) {
+    // prismas de corte e aterro: translúcidos, sem sombra, atrás da linha
+    for (const id of ['VOLUME_CORTE', 'VOLUME_ATERRO']) {
       const c = G[id]; if (!c) continue;
       c.plano.normal.set(0, 0, -1);   // o plano de montagem desta camada vira o da linha: fica só o que está atrás dela (z menor)
-      if (id !== 'CONTENCOES') { c.mat.polygonOffsetFactor = 3; c.mat.polygonOffsetUnits = 3; c.malha.renderOrder = 3; }
+      c.mat.polygonOffsetFactor = 3; c.mat.polygonOffsetUnits = 3; c.malha.renderOrder = 3;
     }
     // a linha que desce: o plano luminoso da V5
     const bb = new THREE.Box3().setFromObject(g.malha); const tam = bb.getSize(new THREE.Vector3());
@@ -115,13 +115,13 @@ const extensao = {
       T.pos.needsUpdate = true; T.cor.needsUpdate = true; T.zSecao = NaN;
     }
     const zMundo = zl + raiz.position.z;
-    for (const id of ['VOLUME_CORTE', 'VOLUME_ATERRO', 'CONTENCOES']) {
+    for (const id of ['VOLUME_CORTE', 'VOLUME_ATERRO']) {
       const c = G[id]; if (!c) continue;
       c.plano.constant = sL >= 1 ? 1e5 : zMundo;
-      if (id !== 'CONTENCOES') { c.mat.transparent = true; c.mat.opacity = ctx.raioX ? 0.7 : 0.9; c.mat.depthWrite = false; c.malha.castShadow = false; }
+      c.mat.transparent = true; c.mat.opacity = ctx.raioX ? 0.7 : 0.9; c.mat.depthWrite = false; c.malha.castShadow = false;
     }
     const pisos = G.PISOS;
-    if (pisos) {   // os pisos descem do alto até a cota, com o terreno natural já de pé
+    if (pisos) {   // os platôs descem do alto até a cota, com o terreno natural já de pé
       const s = ease(janela(p, J.pisos)); pisos.plano.constant = 1e5;
       pisos.malha.position.y += (1 - s) * ((pisos.ymax - pisos.ymin) + 12);
     }
@@ -164,7 +164,6 @@ maquete({
   textoCarregando: 'Carregando a terraplanagem…',
   rotuloDialogo: 'Maquete 3D da terraplanagem',
   chao: 'min',                // o bloco de terreno fica sobre a laje de apoio, como numa maquete de mesa
-  exagero: 2,                 // relevo exagerado 2 vezes; a página avisa
   corPorVertice: true,
   brilhoVertice: 0.06,        // a terra não brilha como os tubos: só o bastante para a cor não sumir na sombra
   contorno: false,
@@ -180,17 +179,17 @@ maquete({
   textoPorDentro: ['Ver a seção', 'Voltar ao conjunto'],
   camadas: [
     { id: 'TERRENO_NATURAL', nome: 'Terreno', um: '', cor: 0x96805f, janela: J.natural, desloca: 0, semRealce: true },
-    { id: 'PISOS', nome: 'Pisos', um: '', cor: 0xd6dce2, janela: J.pisos, desloca: 0.35 },
+    { id: 'PISOS', nome: 'Platôs', um: '', cor: 0xd6dce2, janela: J.pisos, desloca: 0.35 },
     { id: 'VOLUME_CORTE', nome: 'Corte', um: '', cor: 0xe87e22, janela: J.linha, desloca: 0.6, semTampa: true },
     { id: 'VOLUME_ATERRO', nome: 'Aterro', um: '', cor: 0x2ea05a, janela: J.linha, desloca: 0.3, semTampa: true },
-    { id: 'CONTENCOES', nome: 'Contenções', um: '', cor: 0x6e7076, janela: J.linha, desloca: 0.15 },
+    { id: 'BLOCOS', nome: 'Blocos', um: '', cor: 0xccdbed, janela: J.blocos, desloca: 0.5 },
   ],
   extensao,
   modelos: {
     terreno: {
       glb: caixa.dataset.glb, meta: caixa.dataset.meta,
-      sub: 'Terraplanagem de um colégio, em 3D · ilustrativo · relevo exagerado 2 vezes',   // texto da V5, aprovado
-      dica: 'Do terreno natural ao terraplanado: os pisos entram e uma linha desce mostrando corte e aterro. Relevo exagerado 2 vezes.',
+      sub: 'Terraplanagem de um residencial de blocos, em escala real',
+      dica: 'Do terreno natural ao terraplanado: os platôs entram, uma linha desce mostrando corte e aterro e os blocos sobem. Relevo em escala real.',
     },
   },
 });
