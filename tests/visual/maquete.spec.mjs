@@ -192,7 +192,8 @@ test.describe('arquitetura V03: estilos, vistas e chegada pela Home', () => {
     await expect(caixa).toHaveClass(/aberta/, { timeout: 120_000 });
     // a seção seguinte fica inerte (o clique a ignora), então o que importa é a ordem de empilhamento
     expect(await page.locator('.rico-hero-fundo').evaluate((e) => Number(getComputedStyle(e).zIndex))).toBeGreaterThan(100);
-    expect(erros).toEqual([]);
+    // sair da Home no meio do download do vídeo do topo cancela o download: é o esperado
+    expect(erros.filter((e) => !/hero-chacara\.(webm|mp4): net::ERR_ABORTED/.test(e))).toEqual([]);
   });
 });
 
