@@ -43,8 +43,8 @@ test('HOME V02: primeira dobra apresenta o que a DEMELLO projeta e leva à estim
   const hero = html.match(/<section[^>]*data-block="situation-entry"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.ok(hero, 'bloco situation-entry presente');
   const h1 = hero.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  assert.equal(h1, 'Projeto estrutural e projetos complementares.');
-  assert.match(hero, /Da planta de casa aos projetos complementares: arquitetura, estrutura e instalações desenvolvidas juntas, em BIM\./);
+  assert.equal(h1, 'Arquitetura, estrutural e complementares em BIM.');
+  assert.match(hero, /Do projeto arquitetônico ao as built: estrutura, instalações e modelagem BIM desenvolvidas juntas\./);
   assert.match(hero, /Também desenvolvemos projetos de terraplanagem\./);
   assert.match(hero, /<a class="btn-cta" href="\.\/orcamento\/\?situacao=build">Calcular estimativa<\/a>/);
   assert.match(hero, /<a class="wa-link"[^>]*href="https:\/\/wa\.me\/554498202552"/);
