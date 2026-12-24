@@ -25,23 +25,32 @@ test.describe('sem WebGL', () => {
   }
 });
 
-// Maquetes do topo da Home em modo vídeo (sem WebGL, celular, avaliador headless):
-// a legenda acompanha a maquete que está na tela e o poster do sobrado não fica exposto.
-test('maquetes do topo em vídeo: legenda acompanha a imagem', async ({ page }) => {
+// Hero da Home: a cena da Chácara Primavera toca uma vez; a legenda é fixa e o pôster segue como a imagem acessível.
+test('hero da Home: a montagem toca e o pôster continua acessível', async ({ page }) => {
   await bloquearExterno(page);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/index.html?hero-maquetes=video');
-  const figura = page.locator('[data-hero-maquetes]');
-  const legenda = figura.locator('.hero-maquetes-title');
-  const video = figura.locator('video');
+  await page.goto('/index.html');
+  const figura = page.locator('[data-hero-chacara]');
   await expect(figura).toHaveAttribute('data-mode', 'video', { timeout: 30_000 });
-  await expect(video).toBeVisible({ timeout: 30_000 });
-  await expect(figura.getByRole('img', { name: /Sobrado/ })).toHaveCount(0);
-  // o vídeo começa no fim do ciclo do sobrado; o prédio entra a 0,46 s (o servidor local não aceita salto)
-  await video.evaluate((v) => new Promise((ok) => {
-    const ver = () => (v.currentTime > 0.9 ? ok() : requestAnimationFrame(ver));
-    ver();
-  }));
-  await expect(legenda).toHaveText('Prédio · 8 pavimentos');
-  await expect(figura.getByRole('img', { name: 'Maquetes de prédio e sobrado em montagem.' })).toHaveCount(1);
+  await expect(figura.locator('video')).toBeVisible({ timeout: 30_000 });
+  await expect(figura.locator('.hero-maquetes-title')).toHaveText('Chácara Primavera');
+  await expect(figura.getByRole('img', { name: /Chácara Primavera/ })).toHaveCount(1);
+  await expect(figura.getByRole('button')).toBeVisible();
+  await expect(figura.getByRole('link', { name: 'Gerar a maquete da minha obra' })).toBeVisible();
+});
+
+// Quem pede menos movimento vê só o pôster, e o vídeo nem é baixado.
+test('hero da Home com menos movimento: só o pôster', async ({ page }) => {
+  await bloquearExterno(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const midias = [];
+  page.on('request', (r) => { if (/hero-chacara\.(webm|mp4)/.test(r.url())) midias.push(r.url()); });
+  await page.goto('/index.html');
+  const figura = page.locator('[data-hero-chacara]');
+  await expect(figura.getByRole('button', { name: 'Mostrar montagem' })).toBeVisible({ timeout: 30_000 });
+  await expect(figura).toHaveAttribute('data-mode', 'poster');
+  await expect(figura.locator('video')).toBeHidden();
+  expect(midias).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

@@ -771,3 +771,55 @@ body.home-opcao3.gvl .sa-badge{display:inline-block;border-radius:4px}
 body.home-opcao3.gvl .sa-badge img{display:block;opacity:.55;transition:opacity .2s}
 body.home-opcao3.gvl .sa-badge:is(:hover,:focus-visible) img{opacity:1}
 body.home-opcao3.gvl .sa-badge:focus-visible{outline:2px solid var(--g-light);outline-offset:3px}
+
+/* Hero com a Chácara Primavera: a cena ocupa o fundo do bloco e se funde no grafite;
+   a figura guarda a legenda e o convite da calculadora, num cartão de vidro. */
+body.gvl .hero-cena .gvl-aurora{display:none}
+body.gvl .hero-model.hero-chacara{
+  /* sem z-index: a figura não pode virar contexto de empilhamento, ou a cena cobriria o título */
+  position:static; align-self:end; justify-self:end; margin:0; width:auto; height:auto; min-width:0; max-width:340px;
+  display:grid; gap:4px; justify-items:start; padding:12px 16px;
+  border:1px solid var(--glass-line); border-radius:12px; background:#121b24e0;
+  /* sem backdrop-filter aqui: ele prenderia a cena (absoluta) dentro do cartão */
+}
+body.gvl .hero-chacara .hero-maquetes-stage{
+  /* largura da janela a partir do miolo centralizado; o .hero corta o excesso (overflow:hidden) */
+  position:absolute; inset:0 auto 0 50%; z-index:-1; width:100vw; translate:-50% 0; aspect-ratio:auto; border-radius:0; background:var(--g-night);
+}
+body.gvl .hero-chacara .hero-maquetes-stage :is(img,video){object-fit:cover; object-position:64% 50%}
+body.gvl .hero-chacara .hero-maquetes-stage video{opacity:1; transition:opacity .8s var(--ease)}
+@starting-style{body.gvl .hero-chacara .hero-maquetes-stage video{opacity:0}}
+body.gvl .hero-chacara .hero-maquetes-stage::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    linear-gradient(90deg,var(--g-night) 0%,#121b24f5 22%,#121b24cc 38%,#121b2457 54%,#121b2400 72%),
+    linear-gradient(0deg,var(--g-night) 0%,#121b2400 26%),
+    linear-gradient(180deg,#121b2470 0%,#121b2400 18%);
+}
+body.gvl .hero-chacara figcaption{
+  position:static; padding:0; max-width:none; color:#c7d4e1; background:none; border:0;
+  -webkit-backdrop-filter:none; backdrop-filter:none; display:grid; gap:2px; font:500 13px/1.3 var(--f-text);
+}
+body.gvl .hero-chacara .gvl-motion{min-height:44px}
+@media(min-width:901px){
+  /* a cena entra um pouco maior e deslocada: a casa da árvore sai de baixo do título;
+     o cartão sobe para não disputar o canto com o botão flutuante do WhatsApp */
+  body.gvl .hero-chacara .hero-maquetes-stage{width:118vw; translate:-42.4% 0}
+  body.gvl .hero-model.hero-chacara{margin-bottom:190px}
+}
+@media(max-width:900px){
+  body.gvl .hero-model.hero-chacara{justify-self:start}
+}
+@media(max-width:700px){
+  body.gvl .hero-cena .hero-in{padding-top:232px}
+  body.gvl .hero-chacara .hero-maquetes-stage{inset:0 auto auto 50%; height:316px}
+  body.gvl .hero-chacara .hero-maquetes-stage :is(img,video){object-position:42% 50%}
+  body.gvl .hero-chacara .hero-maquetes-stage::after{
+    background:linear-gradient(180deg,#121b2466 0%,#121b2400 20%,#121b2400 48%,var(--g-night) 100%);
+  }
+  body.gvl .hero-model.hero-chacara{justify-self:stretch; align-self:stretch; max-width:none; margin:20px 0 0}
+}
+@media print{
+  body.gvl .hero-chacara .hero-maquetes-stage{display:none}
+}
+
