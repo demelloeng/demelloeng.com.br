@@ -6,6 +6,9 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 24/12/2026 — Home: `disambiguatingDescription` do JSON-LD alinhada ao hero (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`index.html` (`ProfessionalService`):** inclui `projeto arquitetônico`, `as built`, `regularização` e `modelagem` junto a estrutural, hidrossanitário, incêndio, gás, terraplanagem e compatibilização BIM. Sem mudança visual nem alteração de URL ou `sitemap.xml` (já datado em `2026-12-24`).
+
 > **Atualização de 23/12/2026 — Onda 2 SEO/AEO/GEO: camada `/guias/` de Terraplanagem (`SM01`–`SM05`) + roteiros YouTube (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **Fonte de verdade e gerador:** `docs/guias/terraplanagem-v01.json` + `scripts/gerar-guias-v01.py` (`--check` / `gerar`) + folha `assets/css/guias-v01.css` (camada Grafite, vidro e luz) geram o hub `/guias/` (`CollectionPage` + `ItemList`) e os 5 guias técnicos espelhados no painel `R11-V01` da `Iaiá` (`projeto-terraplanagem-a-distancia`, `projeto-terraplanagem-plato-terreno`, `quanto-custa-projeto-terraplanagem`, `projeto-corte-e-aterro-online`, `terraplanagem-e-drenagem-para-loteamento`) com `Article`, `HowTo`, `BreadcrumbList` e `FAQPage` 1:1, lendo o piso dinâmico de `scripts/precos-servicos.mjs` e gravando o SHA-256 de `pricing-table.v2.json`.
 > - **Integração de publicação e testes:** as 6 páginas e `assets/css/guias-v01.css` entram em `.github/pages/allowlist.txt`, `.github/pages/build_artifact.py` (smokes positivos), `scripts/gerar-sitemap.py`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `orcamento-src/tests/commercial_site.test.mjs` e no novo teste `scripts/test_guias.py`.
