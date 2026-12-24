@@ -184,6 +184,7 @@ assets/images/estrutura-armadura-2-1600.jpg
 assets/images/estrutura-armadura-2-800.jpg
 assets/images/hero-chacara.webp
 assets/images/hero-chacara-640.webp
+assets/images/hero-chacara-960.webp
 assets/images/hero-chacara.webm
 assets/images/hero-chacara.mp4
 assets/js/hero-chacara.mjs

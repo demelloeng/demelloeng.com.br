@@ -811,11 +811,16 @@ body.gvl .hero-chacara .gvl-motion{min-height:44px}
   body.gvl .hero-model.hero-chacara{justify-self:start}
 }
 @media(max-width:700px){
-  body.gvl .hero-cena .hero-in{padding-top:232px}
-  body.gvl .hero-chacara .hero-maquetes-stage{inset:0 auto auto 50%; height:316px}
-  body.gvl .hero-chacara .hero-maquetes-stage :is(img,video){object-position:42% 50%}
+  /* a cena encolhe com a altura da tela para "Calcular estimativa" caber inteiro na primeira dobra */
+  body.gvl .hero-cena{--cena:clamp(94px,calc(100svh - 700px),168px)}
+  body.gvl .hero-cena .eyebrow{padding:8px 12px; font-size:10.5px; letter-spacing:.07em; white-space:nowrap; background:#121b24b3}
+  body.gvl .hero-cena .hero-in{padding-top:var(--cena)}
+  body.gvl .hero-chacara .hero-maquetes-stage{inset:0 auto auto 50%; height:calc(var(--cena) + 58px)}
+  body.gvl .hero-chacara .hero-maquetes-stage :is(img,video){object-position:42% 62%}
+  body.gvl .hero-chacara .gvl-motion{top:10px; right:10px; width:44px; padding:0; justify-content:center}
+  body.gvl .hero-chacara .gvl-motion-label{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   body.gvl .hero-chacara .hero-maquetes-stage::after{
-    background:linear-gradient(180deg,#121b2466 0%,#121b2400 20%,#121b2400 48%,var(--g-night) 100%);
+    background:linear-gradient(180deg,#121b2440 0%,#121b2400 18%,#121b2400 60%,var(--g-night) 100%);
   }
   body.gvl .hero-model.hero-chacara{justify-self:stretch; align-self:stretch; max-width:none; margin:20px 0 0}
 }
