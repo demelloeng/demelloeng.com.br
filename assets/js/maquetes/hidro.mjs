@@ -27,7 +27,7 @@ maquete({
   modelos: {
     residencial: {
       glb: caixa.dataset.glb, meta: caixa.dataset.meta,
-      sub: 'Instalações de um residencial, em 3D · espessura ampliada',
+      sub: 'Residencial em 3D · espessura ampliada',
       dica: 'Água, esgoto e águas pluviais de um residencial de oito unidades, com a espessura dos tubos ampliada para leitura. Passe o mouse ou toque nos elementos.',
       // cotas dos pisos acabados do próprio modelo
       niveis: [{ nome: 'Térreo', y: 0.15 }, { nome: '1º pavimento', y: 2.85 }, { nome: 'Cobertura', y: 5.55 }],
