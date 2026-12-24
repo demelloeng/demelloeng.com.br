@@ -120,7 +120,7 @@ test.describe('terraplanagem V03: andamento, seção e curvas', () => {
     await expect(curvas).toHaveAttribute('aria-pressed', 'true');
     await curvas.click();
     await expect(curvas).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('#camadas .chip')).toHaveText(['Terreno', 'Pisos', 'Corte', 'Aterro', 'Contenções', 'Curvas do natural']);
+    await expect(page.locator('#camadas .chip')).toHaveText(['Terreno', 'Platôs', 'Corte', 'Aterro', 'Blocos', 'Curvas do natural']);
     await page.keyboard.press('Escape');
     await expect(caixa).toHaveAttribute('role', 'button', { timeout: 5_000 });
     expect(erros).toEqual([]);
@@ -140,8 +140,8 @@ test.describe('terraplanagem V03: andamento, seção e curvas', () => {
   });
 });
 
-// Arquitetura V03: os dois estilos (Projeto e Realista), a planta cortada a 1,50 m, a Fachada, o solo e o Escape.
-test.describe('arquitetura V03: estilos, planta cortada e fachada', () => {
+// Arquitetura V03 (Chácara Primavera): os dois estilos, as vistas, as camadas, o lote todo, a chegada pela Home e o Escape.
+test.describe('arquitetura V03: estilos, vistas e chegada pela Home', () => {
   const PAGINA = '/servicos/projeto-arquitetura/index.html';
   test('estilo, vistas e camadas por teclado e clique', async ({ page }) => {
     test.setTimeout(150_000);
@@ -156,28 +156,58 @@ test.describe('arquitetura V03: estilos, planta cortada e fachada', () => {
       await expect(caixa).toHaveAttribute('role', 'dialog', { timeout: 1_500 });
     }).toPass({ timeout: 120_000 });
     const real = page.locator('[data-estilo="realista"]'); const proj = page.locator('[data-estilo="projeto"]');
-    await real.click();
-    await expect(real).toHaveAttribute('aria-checked', 'true');
-    await expect(proj).toHaveAttribute('aria-checked', 'false');
-    await expect(caixa).toHaveClass(/realista/);
+    await expect(real).toHaveAttribute('aria-checked', 'true');   // chega no Realista, como a cena da Home
     await proj.click();
-    await expect(caixa).not.toHaveClass(/realista/);
-    const nota = page.locator('#nota-vista');
+    await expect(proj).toHaveAttribute('aria-checked', 'true');
+    await expect(real).toHaveAttribute('aria-checked', 'false');
+    await real.click();
     await page.locator('[data-vista="planta"]').click();
-    await expect(nota).toBeVisible();
-    await expect(nota).toHaveText('Planta cortada a 1,50 m do piso térreo.');
+    await expect(page.locator('[data-vista="planta"]')).toHaveText('Do alto');
     await page.locator('[data-vista="frente"]').click();
     await expect(page.locator('[data-vista="frente"]')).toHaveText('Fachada');
     await expect(page.locator('[data-vista="frente"]')).toHaveAttribute('aria-checked', 'true');
-    await expect(nota).toBeHidden();
-    // um botão por camada, sem o de vidros (ele acompanha as janelas), e o solo no fim
-    await expect(page.locator('#camadas .chip')).toHaveText(['Piscina', 'Muros', 'Deck', 'Gradil', 'Pisos', 'Pilares', 'Paredes', 'Portas', 'Janelas', 'Cobertura', 'Solo']);
-    const solo = page.locator('#camadas .chip', { hasText: 'Solo' });
-    await solo.click();
-    await expect(solo).toHaveAttribute('aria-pressed', 'false');
+    const tudo = page.locator('#ver-tudo');
+    await tudo.click();
+    await expect(tudo).toHaveAttribute('aria-pressed', 'true');
+    // um botão por camada, sem o de vidros (ele acompanha as janelas)
+    await expect(page.locator('#camadas .chip')).toHaveText(['Terreno', 'Entorno', 'Estrutura', 'Pisos', 'Escadas e guarda-corpos', 'Paredes', 'Portas', 'Janelas', 'Piscina', 'Mobiliário', 'Cobertura', 'Árvores']);
+    const arvores = page.locator('#camadas .chip', { hasText: 'Árvores' });
+    await arvores.click();
+    await expect(arvores).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.press('Escape');
     await expect(caixa).toHaveAttribute('role', 'button', { timeout: 5_000 });
     await expect(caixa).toBeFocused();
     expect(erros).toEqual([]);
   });
+
+  test('da Home, o clique na cena abre a maquete; nenhuma seção passa por cima dela', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await bloquearExterno(page);
+    const erros = errosDeConsole(page);
+    await page.goto('/index.html');
+    await page.mouse.click(1000, 300);   // no céu da cena, longe de qualquer botão
+    await page.waitForURL(/projeto-arquitetura\/#caixa$/);
+    const caixa = page.locator('#caixa');
+    await expect(caixa).toHaveClass(/aberta/, { timeout: 120_000 });
+    // a seção seguinte fica inerte (o clique a ignora), então o que importa é a ordem de empilhamento
+    expect(await page.locator('.rico-hero-fundo').evaluate((e) => Number(getComputedStyle(e).zIndex))).toBeGreaterThan(100);
+    // sair da Home no meio do download do vídeo do topo cancela o download: é o esperado
+    expect(erros.filter((e) => !/hero-chacara\.(webm|mp4): net::ERR_ABORTED/.test(e))).toEqual([]);
+  });
+});
+
+// #caixa no endereço (Home e catálogo de serviços) abre a maquete direto, sem nada da página por cima.
+test.describe('chegada com #caixa', () => {
+  for (const slug of ['projeto-hidrossanitario', 'projeto-terraplanagem']) {
+    test(slug, async ({ page }) => {
+      test.setTimeout(150_000);
+      await bloquearExterno(page);
+      const erros = errosDeConsole(page);
+      await page.goto(`/servicos/${slug}/#caixa`);
+      await expect(page.locator('#caixa')).toHaveClass(/aberta/, { timeout: 120_000 });
+      expect(await page.locator('.rico-hero-fundo').evaluate((e) => Number(getComputedStyle(e).zIndex))).toBeGreaterThan(100);
+      expect(erros).toEqual([]);
+    });
+  }
 });

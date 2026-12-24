@@ -1,9 +1,9 @@
 <div class="vaga">
-    <div class="caixa estrutura mq3 mq3-terra" id="caixa" data-glb="../../assets/models/terraplanagem-djalma.glb?v=b1ac311" data-meta="../../assets/models/terraplanagem-djalma-v03.json?v=d376652" role="button" tabindex="0">
-      <img class="capa" src="../../assets/images/maquete-terraplanagem-capa.webp?v=3387093" alt="" width="770" height="480" decoding="async">
+    <div class="caixa estrutura mq3 mq3-terra" id="caixa" data-glb="../../assets/models/terraplanagem-residencial.glb?v=a88e6f2" data-meta="../../assets/models/terraplanagem-residencial.json?v=fdbcc71" role="button" tabindex="0">
+      <img class="capa" src="../../assets/images/maquete-terraplanagem-capa.webp?v=25dc958" alt="" width="770" height="480" decoding="async">
       <div class="palco" id="palco" aria-hidden="true"></div>
       <div class="carregando" id="carregando">Carregando a terraplanagem…</div>
-      <div class="rotulo" id="rotulo"><b>Maquete 3D</b><span>Terraplanagem de um colégio, em 3D · ilustrativo · relevo exagerado 2 vezes</span></div>
+      <div class="rotulo" id="rotulo"><b>Maquete 3D</b><span>Terraplanagem de um residencial de blocos, em escala real</span></div>
       <div class="explorar" id="explorar">Ver a terraplanagem
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></div>
       <div class="elemento" id="elemento" hidden></div>
@@ -12,13 +12,13 @@
 
       <div class="ui-aberta" id="ui" hidden>
         <div class="topo">
-          <div><h2>Maquete 3D</h2><p>Do terreno natural ao terraplanado: os pisos entram e uma linha desce mostrando corte e aterro. Relevo exagerado 2 vezes.</p></div>
+          <div><h2>Maquete 3D</h2><p>Do terreno natural ao terraplanado: os platôs entram, uma linha desce mostrando corte e aterro e os blocos sobem. Relevo em escala real.</p></div>
           <button class="fechar" id="fechar" type="button" aria-label="Fechar a maquete"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         </div>
         <div class="zoom" role="group" aria-label="Aproximação"><button type="button" id="mais-zoom" aria-label="Aproximar">+</button><button type="button" id="menos-zoom" aria-label="Afastar">−</button></div>
         <p class="escala-mq" id="escala" hidden><i></i><span></span></p>
         <div class="baixo">
-          <details class="leg" id="leg-det"><summary>Cores e representação</summary><ul class="legenda" id="legenda" aria-label="Cores das camadas"></ul><p class="nota-ilustracao">A cor fica mais forte onde o corte ou o aterro é mais alto.</p><p class="nota-ilustracao">Ilustrativo. O terreno natural foi reconstruído no modelo. O aterro segue a planta, sem conferência de volume. As contenções não têm altura executiva. A maquete não mostra volumes.</p></details>
+          <details class="leg" id="leg-det"><summary>Cores e representação</summary><ul class="legenda" id="legenda" aria-label="Cores das camadas"></ul><p class="nota-ilustracao">A cor fica mais forte onde o corte ou o aterro é mais alto.</p><p class="nota-ilustracao">O terreno natural vem do levantamento topográfico; o terraplanado, do estudo preliminar. As edificações aparecem só como volumes. A maquete não mostra os volumes de terra.</p></details>
           <p class="dica">Arraste para girar. Role ou pince para aproximar. Clique em uma camada para ver a ficha dela.</p>
           <div class="linha-corte" id="faixa-corte" hidden><label for="corte">Posição da seção</label><input id="corte" type="range" min="5" max="95" value="50"></div>
           <div class="painel" role="group" aria-label="Controles da maquete">

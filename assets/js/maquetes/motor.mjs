@@ -9,6 +9,7 @@
 // Arquitetura (17/11/2026), também opcional: arestaVariavel (contorno com força ajustável, para os estilos Projeto e
 // Realista), respeitaPlanos (o clique ignora o recorte da planta cortada) e, no ctx da extensão, luzes, tampa, base,
 // renderer e aplicar() (refaz a sombra). Ausentes, as outras maquetes desenham e respondem como antes.
+// 24/12/2026: camada com semContorno (as copas das árvores da arquitetura ficam sem o traço nas arestas).
 // Substitui maquete-estrutura-3d.js e maquete-hidro-3d.js (que ficam no site para reversão) sem mudar o modelo:
 // a geometria vem dos GLB publicados, intactos (SHA-256 conferido em orcamento-src/tests/maquetes_v03.test.mjs).
 // Mantém o comportamento aceito da página (caixa viva no topo, tela cheia, Esc e foco) e traz o acabamento da
@@ -23,9 +24,12 @@ const CATALOGO = {
   'estrutura-concreto.glb': ['estrutural', 'concreto'],
   'estrutura-aco.glb': ['estrutural', 'aco'],
   'casa-exemplo.glb': ['arquitetura', 'casa_arquitetura'],
+  'chacara-primavera.glb': ['arquitetura', 'casa_arquitetura'],
   'hidro-casa.glb': ['hidrossanitario', 'casa_hidrossanitaria'],
+  'hidro-residencial.glb': ['hidrossanitario', 'casa_hidrossanitaria'],
   'hidrantes-luiz-carlos-v02.glb': ['incendio', 'hidrantes'],
   'terraplanagem-djalma.glb': ['terraplanagem', 'terreno'],
+  'terraplanagem-residencial.glb': ['terraplanagem', 'terreno'],
 };
 
 let sequenciaMedicao = 0;
@@ -326,7 +330,7 @@ export async function maquete(cfg, importar = importarThree) {
       const pos0 = o.geometry.attributes.position.array; const idx0 = o.geometry.index ? o.geometry.index.array : null;
       const caixas = caixasDosElementos(pos0, idx0, elementos);
       caixasTodas.push(...caixas); elsTodos.push(...elementos);
-      const contorno = cfg.contorno !== false && !cfg.corPorVertice;
+      const contorno = cfg.contorno !== false && !cfg.corPorVertice && !cam.semContorno;
       const mask = contorno ? bordasReais(pos0, idx0, 20) : null;
       // o GLB não traz normais (a oclusão precisa delas). Sem índice, cada face ganha a sua; a ordem das faces não muda,
       // então a ficha continua achando o elemento pelo índice da face.
@@ -424,6 +428,7 @@ export async function maquete(cfg, importar = importarThree) {
     if (modeloAtual !== chave) return;
     p = reduz ? 1 : 0; aplicar(); pronto = true; carregando.hidden = true; jaTocou = false;
     caixa.dataset.pronto = 'true'; medidas.carga = Math.round(performance.now() - t0);
+    if (location.hash === '#caixa' && !aberta) abrir();   // quem chega da Home ou do catálogo já entra na maquete
     if (visivel || aberta) tocar();   // senão, a montagem começa quando a caixa aparecer na tela
     pedir();
     fimCarga = performance.now();
@@ -951,7 +956,7 @@ export async function maquete(cfg, importar = importarThree) {
     const mostrar = aberta && niveis.length > 0 && (vista === 'corte' || vista === 'frente') && p >= 1 && +$('explodir').value === 0;
     mostra(niveisEl, mostrar);
     if (mostrar) {
-      const b = caixaFoco || caixaTudo; const z = cortando ? planoCorte.constant : b.max.z;   // rótulos sempre junto ao prédio
+      const b = caixaFoco || caixaTudo; const z = cortando ? planoCorte.constant : b.max.z - (cfg.recuoNiveis || 0);   // rótulos sempre junto ao prédio
       let ultimoY = Infinity;   // de baixo para cima; um rótulo que colidiria com o anterior fica escondido
       [...niveisEl.children].forEach((el, i) => {
         if (!el._larg) { el.hidden = false; el._larg = el.offsetWidth; }
