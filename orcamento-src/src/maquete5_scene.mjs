@@ -1,11 +1,13 @@
 // Maquete V05 — cena Three.js da calculadora. Three 0.160.0, o mesmo arquivo já hospedado pelo site, por import() dinâmico.
 // CÓPIA de docs/prototipos/calculadora-v05/src/scene.mjs; a única diferença é como o Three e os complementos são carregados.
+// A aparência (relevo, luz, jardim, brilho e folhas) fica em maquete5_visual.mjs.
 // Só DESENHA as peças do gerador (building.mjs). Não calcula preço e não expõe contagem de peças.
 import { generate, fitBox, FH, BASE_Y, LAYER_LABEL, ILLUSTRATIVE_NOTE, scaleBar } from './maquete5_building.mjs';
+import { surfaceKind, noiseTexture, duskEnvironment, visualUniforms, dress, dressGround, leafTree, haloMaterial, slowWatch, breathe } from './maquete5_visual.mjs';
 import { transition, waveProgress, paintDelay } from './maquete5_transicao.mjs';   // R2: lógica da transição, pura e testada
 
 const THREE_URL = '/assets/vendor/three/build/three.module.js';
-// Complementos (ambiente de estúdio e oclusão): opcionais. Se a pasta não tiver os arquivos, a cena segue sem eles.
+// Complemento (oclusão, só no computador): opcional. Se a pasta não tiver os arquivos, a cena segue sem ele.
 const ADDONS_URL = '/assets/vendor/three/examples/jsm/';
 const addon = (file) => import(/* @vite-ignore */ `${ADDONS_URL}${file}`);
 let THREE = null;   // preenchido em createMaqueteV5; nenhuma função deste módulo roda antes disso
@@ -79,6 +81,9 @@ const PAINT_S = 1.7;        // pintura das paredes: a cor atravessa a fachada ne
 const PAINT_WAVE = 2;       // quanto a passada demora em relação à troca de cor de uma peça
 const REVEAL_ALPHA = 0.2;   // edificação translúcida enquanto a disciplina nova monta
 const REVEAL_HOLD = 900;    // depois que a montagem termina, a edificação ainda fica translúcida por este tempo (ms)
+
+// Trava: se a maquete engasga com o relevo ligado, ele sai e não volta nesta visita (vale também para a cena recriada).
+let slowDevice = false;
 
 export function webglAvailable() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2')); } catch { return false; }
@@ -193,17 +198,17 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
   scene.background = new THREE.Color(STAGE_BG);
   const camera = new THREE.PerspectiveCamera(30, 1.6, 0.5, 4000);
 
-  // luz de estúdio: ambiente suave (sala) + chave com sombra + contraluz fria
+  // fim de tarde: céu desenhado + chave quente com sombra + contraluz fria
   let envRT = null;
-  try {
-    const { RoomEnvironment } = await addon('environments/RoomEnvironment.js');
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envRT.texture;
-    pmrem.dispose();
-  } catch { /* sem ambiente: as luzes abaixo bastam */ }
-  scene.add(new THREE.HemisphereLight(0xe8eef5, 0x55606b, envRT ? 0.32 : 1.0));   // R2: chão menos escuro, parede lê branca
-  const sun = new THREE.DirectionalLight(0xfff4e6, 2.6);
+  const U = visualUniforms(THREE);
+  U.uNz.value = noiseTexture(THREE, ao ? 4 : 1);
+  U.uRel.value = slowDevice ? 0 : 1;
+  U.uMob.value = ao ? 0 : 1;
+  await breathe();
+  envRT = duskEnvironment(THREE, renderer);   // céu de fim de tarde desenhado na hora: colore a sombra e o vidro
+  scene.environment = envRT.texture;
+  scene.add(new THREE.HemisphereLight(0xa9c0e6, 0x3a3f4a, 0.30));
+  const sun = new THREE.DirectionalLight(0xffeedb, 2.15);
   sun.castShadow = true;
   sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
   sun.shadow.bias = -0.0004;
@@ -217,7 +222,9 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
   const stage = new THREE.Group();
   scene.add(stage);
 
-  const geo = { box: boxGeometry(), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), gable: gableGeometry(), arvore: treeGeometry() };
+  await breathe();
+  const geo = { box: boxGeometry(), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), gable: gableGeometry(), arvore: leafTree(THREE, ao ? 900 : 480), halo: new THREE.CylinderGeometry(1, 1, 1, 10, 1, true), bola: new THREE.IcosahedronGeometry(1, 2) };
+  await breathe();
   const hatch = hatchTexture();
   const capMat = new THREE.MeshBasicMaterial({
     map: hatch, side: THREE.DoubleSide, toneMapped: false,
@@ -248,6 +255,7 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     picked: null, dirty: true, shadowDirty: true, ground: null,
     colorT: 1, paintWait: false, tintS: TINT_S, wave: 0, tintDirty: false, leaveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
     spin: false,
+    relT: slowDevice ? 0 : 1,   // relevo dos materiais: 1 ligado, 0 desligado pela trava
     roofK: 0, roofKT: 0, roofOff: false, roofTimer: 0,   // cobertura: 0 no lugar, 0,5 erguida (espiar), 1 retirada
   };
   // Giro de apresentação: contínuo até a pessoa pausar (botão, arrasto ou teclado), só na vista Conjunto.
@@ -272,6 +280,10 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     state.helpers = [];
     state.helperKey = null;
     for (const b of state.buckets) {
+      if (b.halo) { stage.remove(b.halo); b.halo.dispose(); b.halo.material.dispose(); }
+      if (b.mesh.geometry.userData.own) {                          // geometria do grupo: só o atributo aK é dela, o resto é compartilhado
+        const g = b.mesh.geometry; g.setIndex(null); for (const n of Object.keys(g.attributes)) if (n !== 'aK') g.deleteAttribute(n); g.dispose();
+      }
       stage.remove(b.mesh);
       b.mesh.dispose?.();
       b.material.dispose();
@@ -285,8 +297,11 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
 
   function buildGround(spec, dims) {
     const g = new THREE.Group();
-    const R = Math.max(spec.w, spec.d) * 0.72 + 3 + (dims.pool ? dims.pool.w + 2.5 : 0);   // R2: base menor, casa maior no quadro
-    const baseMat = new THREE.MeshStandardMaterial({ color: 0x33414e, roughness: 1, metalness: 0, clippingPlanes: cutPlanes, clipShadows: true });
+    let R = Math.max(spec.w, spec.d) * 0.72 + 3 + (dims.pool ? dims.pool.w + 2.5 : 0);   // R2: base menor, casa maior no quadro
+    if (!spec.terrain) R = Math.max(R, Math.hypot(Math.abs(state.lot.x) + state.lot.w - 0.3, Math.abs(state.lot.z) + state.lot.d - 0.3) + 0.6);   // a base alcança o lote inteiro (estacionamento, pátio, ampliação)
+    state.R = R;
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1c242c, roughness: 1, envMapIntensity: 0.5, metalness: 0, clippingPlanes: cutPlanes, clipShadows: true });
+    dressGround(baseMat, U);
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.3, 72), baseMat);
     plate.position.y = -0.15;
     plate.receiveShadow = true;
@@ -296,16 +311,8 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     const ring = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(R, R, 0.3, 72), 30), new THREE.LineBasicMaterial({ color: 0x4d6a86, transparent: true, opacity: 0.8 }));
     ring.position.y = -0.15;
     g.add(ring);
-    const gN = Math.max(2, Math.floor((R * 1.36) / 5));
-    const grid = new THREE.GridHelper(gN * 5, gN, 0x40586f, 0x34485b);
-    grid.position.y = 0.012;
-    grid.material.transparent = true;
-    grid.material.opacity = 0.5;
-    grid.material.depthWrite = false;
-    grid.userData.noAO = true;
-    g.add(grid);
     if (spec.terrain) {
-      plate.visible = false; ring.visible = false; grid.visible = false;   // o terreno é a própria base
+      plate.visible = false; ring.visible = false;   // o terreno é a própria base
       // R10: 48×48 (era 96×96). O relevo é suave e as curvas de nível vêm do shader: mesma leitura, ~75% menos
       // triângulos por passe (sombra, oclusão e cor); o edifício com terreno volta para baixo de 150 mil.
       const seg = 48;
@@ -322,7 +329,7 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
         pos.setY(i, natural * sm(1, 1.9, r) + 0.02);
       }
       tg.computeVertexNormals();
-      const tmat = new THREE.MeshStandardMaterial({ color: 0x4a5f57, roughness: 1, clippingPlanes: cutPlanes, clipShadows: true });
+      const tmat = new THREE.MeshStandardMaterial({ color: 0x5d7a63, roughness: 1, clippingPlanes: cutPlanes, clipShadows: true });
       tmat.onBeforeCompile = (sh) => {
         sh.uniforms.uR = { value: R };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -373,6 +380,10 @@ uniform float uR;`)
     state.stages = stages;
     state.parts = parts;
     state.maxOrder = parts.reduce((m, p) => Math.max(m, p.order), 0) + 1.2;
+    { // lote: a caixa de tudo que toca o chão, com folga; serve ao jardim e ao tamanho da base
+      let x0 = -spec.w / 2, x1 = spec.w / 2, z0 = -spec.d / 2, z1 = spec.d / 2;
+      for (const p of parts) { if (p.floor > 0 || p.p[1] < -0.05) continue; const v = p.shape === 'arvore' ? 0.6 : null; const hx = v ?? (p.axis === 'x' ? p.s[1] : p.s[0]) / 2; const hz = v ?? (p.axis === 'z' ? p.s[1] : p.s[2]) / 2; x0 = Math.min(x0, p.p[0] - hx); x1 = Math.max(x1, p.p[0] + hx); z0 = Math.min(z0, p.p[2] - hz); z1 = Math.max(z1, p.p[2] + hz); }
+      const m = 1.3; state.lot = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: (x1 - x0) / 2 + m, d: (z1 - z0) / 2 + m }; }
     buildGround(spec, dims);
     // R2: o que ficou não cresce de novo (e troca a cor se mudou de material); o que saiu encolhe (ver maquete5_transicao.mjs)
     const tr = transition(prev, parts, (p) => (p.shape === 'box' && MERGED.has(p.mat) ? MAT[p.mat].color : 0xffffff), { reduced });
@@ -389,7 +400,7 @@ uniform float uR;`)
       const [shape, matKey, layer] = k.split('|');
       const def = MAT[matKey];
       const material = new THREE.MeshStandardMaterial({
-        color: def.color, roughness: def.roughness ?? 0.8, metalness: def.metalness ?? 0, envMapIntensity: 0.28,
+        color: def.color, roughness: def.roughness ?? 0.8, metalness: def.metalness ?? 0, envMapIntensity: def.glass ? 0.35 : 0.5,
         emissive: def.emissive ?? 0x000000, emissiveIntensity: def.emissiveIntensity ?? 0,
         transparent: !!def.glass, opacity: def.opacity ?? 1, depthWrite: !def.glass, vertexColors: !!def.vertexColors,
         clippingPlanes: cutPlanes, clipShadows: true,
@@ -397,8 +408,14 @@ uniform float uR;`)
       material.userData.base = def.opacity ?? 1;
       // R2 (ajuste 3): contorno fraco nas vedações e no acabamento; forte na estrutura
       const edge = def.edge ?? (def.glass ? 0.3 : matKey === 'fosco' && layer !== 'estrutura' ? 0.3 : matKey === 'laje' ? 0.45 : 0.72);
-      if (shape === 'box') withEdges(material, edge, !!def.skipY);
-      const mesh = new THREE.InstancedMesh(geo[shape], material, list.length);
+      let g3 = geo[shape];
+      if (shape === 'box') {
+        g3 = new THREE.BufferGeometry(); g3.userData.own = true; g3.setIndex(geo.box.index);
+        for (const n of Object.keys(geo.box.attributes)) g3.setAttribute(n, geo.box.attributes[n]);
+        g3.setAttribute('aK', new THREE.InstancedBufferAttribute(Float32Array.from(list, surfaceKind), 1));
+      }
+      if (shape === 'box' || shape === 'gable') dress(material, U, { box: shape === 'box', edge: matKey === 'fosco' && layer !== 'estrutura' ? 0.16 : edge, skipY: !!def.skipY, glass: matKey === 'vidro', water: matKey === 'agua', roof: shape === 'gable', double: shape === 'gable' });
+      const mesh = new THREE.InstancedMesh(g3, material, list.length);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.castShadow = !def.glass;
       mesh.receiveShadow = !def.glass;
@@ -413,7 +430,13 @@ uniform float uR;`)
         mesh.add(edges);
       }
       stage.add(mesh);
-      state.buckets.push({ mesh, capped, shape, ghost: false, material, list, layer, glass: !!def.glass, edges, allLeaving: list.every((p) => p.leaving), liveCount: list.filter((p) => !p.leaving).length });
+      let halo = null;
+      if (shape === 'cyl' && def.emissive && matKey !== 'reservatorio') {
+        halo = new THREE.InstancedMesh(matKey === 'luz' ? geo.bola : geo.halo, haloMaterial(THREE, cutPlanes), list.length);
+        halo.material.uniforms.uC.value.set(def.emissive); halo.frustumCulled = false; halo.renderOrder = 3; halo.userData.noAO = true; halo.raycast = () => {};
+        halo.userData.sphere = matKey === 'luz'; stage.add(halo);
+      }
+      state.buckets.push({ halo, mesh, capped, shape, ghost: false, material, list, layer, glass: !!def.glass, edges, allLeaving: list.every((p) => p.leaving), liveCount: list.filter((p) => !p.leaving).length });
       list.forEach((p, i) => { p.bucket = state.buckets.length - 1; p.index = i; });
     }
     // R10: as caixas opacas têm o mesmo material de profundidade, plano de corte e geometria.
@@ -487,8 +510,13 @@ uniform float uR;`)
         dummy.scale.set(Math.max(sx, 1e-5), Math.max(sy, 1e-5), Math.max(sz, 1e-5));
         dummy.updateMatrix();
         b.mesh.setMatrixAt(p.index, dummy.matrix);
+        if (b.halo) {
+          if (b.halo.userData.sphere) dummy.scale.setScalar(Math.max(sx * 3.2, 1e-5)); else { const g = sx > 1e-4 ? (sx + 0.13) / sx : 1; dummy.scale.set(Math.max(sx * g, 1e-5), dummy.scale.y, Math.max(sz * g, 1e-5)); }
+          dummy.updateMatrix(); b.halo.setMatrixAt(p.index, dummy.matrix);
+        }
       }
       b.mesh.instanceMatrix.needsUpdate = true;
+      if (b.halo) b.halo.instanceMatrix.needsUpdate = true;
       b.mesh.boundingSphere = null;            // o raycast recalcula: as matrizes mudaram
       b.mesh.boundingBox = null;
     }
@@ -559,6 +587,9 @@ uniform float uR;`)
         && !(b.shape === 'arvore' && (VIEW_CAM[state.view].cut || VIEW_CAM[state.view].ghost));   // R2 (B3): vegetação só no Conjunto e nos Pavimentos
       b.mesh.count = state.leaveT >= LEAVE_S ? b.liveCount : b.list.length;   // R2: as que saíram ficam no fim do grupo e param de ser desenhadas
       if (b.edges) b.edges.material.opacity = a;
+      const gh = VIEW_CAM[state.view].ghost || state.spec?.xray;
+      if (b.material.userData.uGhost) b.material.userData.uGhost.value = VIEW_CAM[state.view].ghost && b.layer === 'volume' && !b.glass ? clamp01((1 - a) / 0.9) : 0;
+      if (b.halo) { b.halo.visible = b.mesh.visible && a > 0.05 && !!gh; b.halo.count = b.mesh.count; b.halo.material.uniforms.uA.value = (ao ? 0.55 : 0.2) * a; }
       b.ghost = ghost || a <= 0.01;
     }
     refreshHelpers();
@@ -673,6 +704,15 @@ uniform float uR;`)
     if (state.dirty) { layout(); state.dirty = false; }
     if (state.tintDirty) applyTints();
     applyMaterials();
+    { const { spec, dims } = state;
+      U.uBox.value.set(spec.w / 2, spec.d / 2, BASE_Y, dims.top - (spec.shed ? 0 : 0.2) + spec.floors * FH * (state.k - 1));
+      U.uFl.value.set((spec.shed ? 2 : 1) * FH * state.k, spec.floors, dims.nx);
+      U.uKindB.value = { CASA: 0, PREDIO: 1, COMERCIAL: 2, INDUSTRIAL: 3 }[spec.kind];
+      U.uSpill.value = spec.kind === 'INDUSTRIAL' ? 0 : spec.modern || spec.kind === 'COMERCIAL' ? 1 : spec.tier === 'eco' ? 0.2 : 0.6;
+      U.uLit.value = spec.kind === 'PREDIO' && !VIEW_CAM[state.view].cut ? 0.62 : 1;
+      U.uInt.value = !VIEW_CAM[state.view].ghost ? clamp01((state.alpha.get('volume') ?? 1) * 1.6 - 0.6) * (state.view === 'planta' ? 0.3 : 1) : 0;
+      if (state.newMin < 40) U.uInt.value *= clamp01((state.T + state.newMin - state.maxOrder + 3) / 2.5);   // na montagem, as luzes acendem no fim
+      U.uLot.value.set(state.lot.x, state.lot.z, state.lot.w, state.lot.d); }
     applyCut();
     const az = deg(state.az); const el = deg(state.el);
     const dist = state.dist * state.zoom;
@@ -703,6 +743,7 @@ uniform float uR;`)
     state.fov = damp(state.fov, state.fovT, 5); state.dist = damp(state.dist, state.distT, 5);
     state.zoom = damp(state.zoom, state.zoomT, 8);
     state.ty = damp(state.ty, state.tyT, 5); state.tz = damp(state.tz, state.tzT, 5); state.tx = damp(state.tx ?? 0, state.txT ?? 0, 5);
+    U.uRel.value = damp(U.uRel.value, state.relT, 6);
     const rk = damp(state.roofK, state.roofKT, 4);
     if (rk !== state.roofK) { state.roofK = rk; state.dirty = true; }
     const k = damp(state.k, state.kT, 4);
@@ -729,23 +770,40 @@ uniform float uR;`)
   function snapAll() {
     for (const key of ['az', 'el', 'fov', 'dist', 'zoom', 'k', 'cutOn', 'ty', 'tz', 'tx', 'roofK']) if (state[`${key}T`] !== undefined) state[key] = state[`${key}T`];
     for (const [l, t] of state.alphaT) state.alpha.set(l, t);
+    U.uRel.value = state.relT;
     state.T = state.TT; state.playing = false; state.dirty = true;
     state.colorT = 1; state.paintWait = false; state.tintDirty = true; state.leaveT = LEAVE_S;
     return false;
   }
+  const watch = slowWatch();
+  let seenV = -1;
+  function trip() { slowDevice = true; state.relT = 0; }
   let last = 0;
+  // Primeira abertura: os materiais são preparados sem segurar a página (o formulário responde enquanto isso) e só depois vem o
+  // primeiro quadro. Sem suporte do aparelho, ou se passar de 12 s, segue como antes.
+  let warming = null;
+  function prepare() {
+    const target = composer ? composer.readBuffer : null;   // no computador a cena é desenhada num quadro intermediário, com outro acerto de cor
+    let done;
+    try { renderer.setRenderTarget(target); done = renderer.compileAsync(scene, camera); } catch { done = null; } finally { renderer.setRenderTarget(null); }
+    warming = Promise.race([Promise.resolve(done).catch(() => {}), new Promise((ok) => { setTimeout(ok, 12000); })]).then(() => { warming = null; kick(); });
+    return warming;
+  }
   function frame(now) {
     state.raf = 0;
-    if (state.destroyed || !state.visible || document.hidden) { state.running = false; return; }
+    if (state.destroyed || !state.visible || document.hidden || warming) { state.running = false; return; }
+    // só vigia o giro e o arrasto: na montagem e nas trocas, o trabalho é outro e a lentidão passa sozinha
+    if (!slowDevice && !state.playing && !state.dirty && state.layoutV === seenV) { if (last && watch.push(now - last)) trip(); } else watch.reset();
+    seenV = state.layoutV;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
     const moving = reduced ? snapAll() : step(dt);
     draw();
     if (moving || state.dragging) state.raf = requestAnimationFrame(frame);
-    else { state.running = false; last = 0; }
+    else { state.running = false; last = 0; watch.reset(); }
   }
   function kick() {
-    if (state.destroyed || !state.visible) return;
+    if (state.destroyed || !state.visible || warming) return;
     if (!state.running) { state.running = true; state.raf = requestAnimationFrame(frame); }
     clearTimeout(state.safety);
     state.safety = setTimeout(() => { if (!state.destroyed && !state.dragging && !spinning()) { snapAll(); draw(); state.running = false; } }, 9000);
@@ -886,6 +944,7 @@ uniform float uR;`)
       state.T = 0; state.TT = span; state.span = span; state.rate = span / (first ? 4.2 : 1.4); state.playing = state.parts.some((p) => !p.settled);
       api.setView(view, !first);
       if (first) { state.az = state.azT - 35; state.el = state.elT; state.fov = state.fovT; state.dist = state.distT * 1.2; state.k = state.kT; }
+      if (first) state.prepared = prepare();
       resize();
     },
     setView(view, keepAngle = false) {
@@ -932,6 +991,7 @@ uniform float uR;`)
       }
       return out;
     },
+    whenReady: () => state.prepared ?? Promise.resolve(),   // o primeiro quadro já pode ser desenhado
     setVisible(v) { state.visible = v; if (v) kick(); },
     setSpin(on) { state.spin = !!on; kick(); },
     // Cobertura: tirar e pôr (botão) e espiar por um instante (resposta ao clique em Estrutural)
@@ -950,7 +1010,7 @@ uniform float uR;`)
     },
     render: () => { snapAll(); draw(); },
     busy: () => state.running,
-    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, parts: state.parts.length, buckets: state.buckets.length, ao: !!composer }),
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, parts: state.parts.length, buckets: state.buckets.length, ao: !!composer, relief: state.relT > 0 }),
     destroy() {
       state.destroyed = true;
       cancelAnimationFrame(state.raf); clearTimeout(state.safety); clearTimeout(state.roofTimer); clearTimeout(state.revealTimer); ro.disconnect();
@@ -958,7 +1018,7 @@ uniform float uR;`)
       for (const [t, f] of [['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['wheel', onWheel], ['keydown', onKey]]) host.removeEventListener(t, f);
       clearBuild();
       Object.values(geo).forEach((g) => g.dispose());
-      hatch.dispose(); capMat.dispose(); cap.geometry.dispose(); stBack.dispose(); stFront.dispose();
+      U.uNz.value.dispose(); hatch.dispose(); capMat.dispose(); cap.geometry.dispose(); stBack.dispose(); stFront.dispose();
       envRT?.dispose(); composer?.dispose?.(); gtao?.dispose?.();
       renderer.dispose(); canvas.remove();
     },

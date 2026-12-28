@@ -95,6 +95,8 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
     api.current=sc;
     sc.update(latest.current.spec,latest.current.view);
     setLayers(sc.layers().filter(l=>l!=='volume'));
+    await sc.whenReady();   // a imagem parada fica até o 3D poder aparecer
+    if(dead)return;
     setReady(true);
     io=new IntersectionObserver(([e])=>sc.setVisible(e.isIntersecting));
     io.observe(stage.current);
