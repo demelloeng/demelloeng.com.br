@@ -130,3 +130,9 @@ test('Toda combinação vira planta: peças com medida positiva, sem repetir ide
   }
   assert.ok(n >= 60);
 });
+
+test('Folha de estilos com chaves fechadas: uma aberta apaga em silêncio as regras do celular', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  let d = 0; for (const c of css) { if (c === '{') d += 1; else if (c === '}') d -= 1; assert.ok(d >= 0 && d <= 2); }
+  assert.equal(d, 0);
+});

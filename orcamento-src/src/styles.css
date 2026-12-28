@@ -508,21 +508,6 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media(max-width:360px){
   .global-v1{--footer:200px}
 }
-/* Celular (28/12/2026, ordem de Marcos): o rodapé e a faixa da estimativa saem da tela e viram o fim da página. Fixos, ocupavam
-   184 px (28% da tela de um iPhone com a barra do navegador). Vale também para o celular deitado, que passa de 900 px de largura.
-   O selo do Simple Analytics fica, porque o plano grátis exige que ele apareça; aqui, no fim e discreto. */
-@media(max-width:900px),(max-height:500px){
-  .global-v1{--footer:0px}
-  .global-v1 .site-footer{position:static;height:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 24px 14px;text-align:center}
-  .global-v1 .site-footer .progress{flex:none;width:100%}
-  .global-v1 .site-footer nav{order:1;flex-wrap:wrap;justify-content:center;gap:0 24px}
-  .global-v1 .site-footer nav button{min-height:44px;font-size:14px}
-  .global-v1 .site-footer nav .sa-badge{flex-basis:100%;justify-content:center;min-height:44px;opacity:.7}
-  .global-v1 .site-footer nav .sa-badge:is(:hover,:focus-visible){opacity:1}
-  .global-v1 .demo-bar{position:static;height:auto;min-height:34px;font-size:12px}
-  /* sem o rodapé fixo, o Continuar vem logo depois da resposta, e não colado no pé da tela */
-  .global-v1 .question-panel .actions{margin-top:0}
-}
 @media print{
   .global-v1 .site-footer{height:auto}
 }
@@ -579,6 +564,62 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 .floor-picks .choice{justify-content:center;gap:10px;padding:12px 8px;min-height:56px}
 .floor-picks .choice.selected{padding:11px 7px}
 .unknown-button{margin-top:24px;min-height:48px;display:inline-flex;align-items:center;gap:10px}
+/* ---- Celular: a maquete acompanha todas as perguntas, sem toque para abrir (ordem de Marcos, 28/12/2026) ---- */
+@media(max-width:900px){
+ /* rodapé: só as etapas ficam presas embaixo; o resto vai para o fim da página e devolve a altura à pergunta */
+ .global-v1{--footer:40px}
+ .global-v1 .site-footer{position:static;height:auto;padding:16px 24px 10px;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .global-v1 .demo-bar{position:static;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .global-v1 .site-footer .progress{position:fixed;left:0;right:0;bottom:0;z-index:10;box-sizing:border-box;max-width:none;height:var(--footer);margin:0;padding:0 24px;background:#1b2733;border-top:1px solid var(--line)}
+ .global-v1:not(.is-entry) .case-panel{padding:6px 16px 10px}
+ .global-v1 .case-panel:not(.expanded) .case-body:has(.live-plan){display:block;max-height:none;margin:0;overflow:visible}
+ .case-panel:not(.expanded) .live-plan{margin:0}
+ .case-panel:not(.expanded) :is(.case-answers,.lp-legend,.lp-budget,.v5-build,.v5-note,.v5-crono){display:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) :is(.case-subtitle,.mq-tabs,.v5-tool,.v5-roof,.v5-scale,.v5-levels,.v5-zoom button:nth-last-child(-n+2)){display:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .mq-stage{height:clamp(120px,21svh,190px)}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-figure{position:relative}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-figure figcaption{position:absolute;right:8px;bottom:8px;margin:0;font-size:0;pointer-events:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-tag{font-size:11px;line-height:1.2;font-weight:500;color:#cfe0f0;background:#141b22b8;border-radius:4px;padding:3px 6px}
+ .case-heading:has(.lp-chip) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .lp-chip{margin:0;padding:0;border:0;background:none}
+ .mobile-summary-toggle{white-space:nowrap}
+ .global-v1:not(.is-entry) .question-panel{padding-top:14px}
+ .global-v1:not(.is-entry) .question-panel h1{margin:10px 0 20px}
+ /* pergunta de digitar: maquete baixa, para o campo caber acima do teclado */
+ .global-v1:not(.is-entry) .case-panel.is-typing:not(.expanded) .mq-stage{height:96px}
+ .global-v1 .case-panel.is-typing:not(.expanded) :is(.v5-inside,.v5-spin){display:none}
+ .global-v1 .case-panel.is-typing:not(.expanded){position:relative}
+ .global-v1:not(.is-entry) .workspace:has(.is-typing) .question-panel h1{font-size:23px;margin:8px 0 14px}
+ .workspace:has(.is-typing) .question-panel h1 br{display:none}
+ .workspace:has(.is-typing) .helper{font-size:15px;line-height:1.35;margin:0 0 14px}
+ .question-panel :is(input,select,textarea){scroll-margin-bottom:130px}
+ /* primeira tela: as opções aparecem sem rolar */
+ .is-entry .v5-zoom button:nth-last-child(-n+2){display:none}
+ .global-v1.is-entry .case-panel{padding:8px 16px 8px}
+ .is-entry .live-plan{margin-bottom:4px}
+ .is-entry .lp-figure{position:relative}
+ .is-entry .lp-figure figcaption{position:absolute;right:8px;bottom:8px;margin:0;font-size:0;pointer-events:none}
+ .is-entry .lp-tag{font-size:11px;line-height:1.2;font-weight:500;color:#cfe0f0;background:#141b22b8;border-radius:4px;padding:3px 6px}
+ .is-entry .entry-promise{display:flex;align-items:center;min-height:44px;padding:0 56px 0 0}
+ .is-entry .entry-promise strong{font-size:13px}
+ .is-entry .case-panel .dm-fab--docked{right:16px;bottom:8px}
+ .is-entry .question-panel{padding-top:16px}
+ .is-entry .question-panel h1{font-size:24px;margin-bottom:18px}
+ .is-entry .question-panel h1 br{display:none}
+ .is-entry .entry-helper{font-size:15px;line-height:1.4;margin-bottom:14px}
+ .entry-grid{gap:8px}
+ .entry-grid .choice{min-height:0;padding:12px 14px}
+ .entry-grid small{margin-top:3px;line-height:1.35}
+ /* o Continuar fica à mão, sem rolar até o fim da lista */
+ .question-panel>.actions:has(>.primary-button){position:sticky;bottom:var(--footer);z-index:4;margin:0 -24px;padding:10px 24px;background:#1b2733}
+}
+/* a faixa do Continuar acompanha a margem menor das telas estreitas; se passar da tela, o navegador encolhe a página inteira */
+@media(max-width:390px){.question-panel>.actions:has(>.primary-button){margin:0 -18px;padding:10px 18px}}
+/* celular deitado: pouca altura; a maquete e o Continuar rolam com a página, só as etapas ficam presas */
+@media(max-width:900px) and (max-height:480px){
+ .global-v1 .case-panel:not(.expanded){position:relative}
+ .question-panel>.actions:has(>.primary-button){position:static;background:none}
+}
 
 /* Ambientes da obra (28/12/2026): as mesmas opções da calculadora, com menos e mais; a maquete fica à vista enquanto a pessoa escolhe. */
 .rooms-form{display:grid;gap:14px}
@@ -614,25 +655,25 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media(prefers-reduced-motion:no-preference){.v5-rooms span{transition:background-color .4s,color .4s}}
 .rooms-step{display:none}
 .rooms-why{margin:-4px 0 0}
-/* Ambientes no celular: tela inteira (o rodapé vem depois dela). A maquete cresce com o aparelho e fica sempre à vista; embaixo, uma decisão por vez. */
+/* Ambientes no celular: tela inteira, menos a barra de etapas. A maquete cresce com o aparelho e fica sempre à vista; embaixo, uma decisão por vez. */
 @media(max-width:900px){
  .app-shell:has(.is-rooms) .site-header{height:52px;min-height:0;padding-block:0}
  .app-shell:has(.is-rooms) .site-header img{width:116px}
- .app-shell:has(.is-rooms) .workspace{height:calc(100svh - 52px);min-height:440px;display:flex;flex-direction:column}
- .case-panel.is-rooms{position:relative;flex:1 1 0;min-height:180px;padding:0;border:0;display:flex;flex-direction:column}
- .is-rooms .case-body{display:block;flex:1;min-height:0;max-height:none;margin:0;overflow:hidden}
+ .app-shell:has(.is-rooms) .workspace{height:calc(100svh - 52px - var(--footer));min-height:500px;display:flex;flex-direction:column}
+ .global-v1:not(.is-entry) .case-panel.is-rooms{position:relative;flex:1 1 0;min-height:180px;padding:0;border:0;display:flex;flex-direction:column}
+ .case-panel.is-rooms .case-body:has(.live-plan){display:block;flex:1;min-height:0;max-height:none;margin:0;overflow:hidden}
  .is-rooms :is(.live-plan,.lp-figure){height:100%;margin:0}
  .is-rooms .lp-figure .mq-stage.mq-v5:not(.is-full){height:100%;border-radius:0;border-inline:0}
  .is-rooms :is(.case-subtitle,.mobile-summary-toggle,.lp-figure figcaption,.lp-legend,.lp-budget,.case-answers,.v5-build,.v5-note,.v5-facts,.v5-scale){display:none}
  .is-rooms .case-heading{position:absolute;left:8px;top:8px;z-index:2;min-height:0;padding:4px 8px;border-radius:4px;background:rgba(20,27,34,.78);pointer-events:none}
  .is-rooms .case-heading h2{display:none}
  .rooms-area{display:block;margin:0;font-size:12px;line-height:1.3;color:var(--g-ice)}
- .question-panel[data-state^=CA_COM]{flex:0 0 316px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
+ .global-v1:not(.is-entry) .question-panel[data-state^=CA_COM]{flex:0 0 316px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
  .question-panel[data-state^=CA_COM] :is(.section-label,.helper){display:none}
- .question-panel[data-state^=CA_COM] h1{margin:0;min-height:0;font-size:20px;line-height:1.2;letter-spacing:-.3px;outline-offset:2px}
+ .global-v1:not(.is-entry) .question-panel[data-state^=CA_COM] h1{margin:0;min-height:0;font-size:20px;line-height:1.2;letter-spacing:-.3px;outline-offset:2px}
  .rooms-step{order:-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 -6px;font-size:14px;line-height:1.3;color:var(--g-ice)}
  .rooms-step b{font-size:26px;line-height:1;letter-spacing:-.5px;font-weight:700;white-space:nowrap;color:var(--g-light);font-variant-numeric:tabular-nums}
- .question-panel[data-state^=CA_COM] .actions{margin:auto 0 0;padding:0;align-items:center}
+ .question-panel[data-state^=CA_COM]>.actions,.question-panel[data-state^=CA_COM]>.actions:has(>.primary-button){position:static;margin:auto 0 0;padding:0;background:none;align-items:center}
  .question-panel[data-state^=CA_COM] .primary-button{min-height:50px;min-width:0;flex:1;max-width:240px;margin-left:auto}
  .question-panel[data-state^=CA_COM] .back-button{min-height:50px}
  .rooms-form.is-step{gap:8px}
@@ -655,5 +696,5 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 }
 @media(max-width:900px) and (max-height:600px){
  .app-shell:has(.is-rooms) .site-header{display:none}
- .app-shell:has(.is-rooms) .workspace{height:100svh}
+ .app-shell:has(.is-rooms) .workspace{height:calc(100svh - var(--footer))}
 }

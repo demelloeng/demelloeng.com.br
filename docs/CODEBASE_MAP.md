@@ -14,7 +14,17 @@ branch: claude/visual-gvl-9-paginas
 > - **Maquete:** vista `comodos` (corte na altura das janelas), nomes sobre o piso, móveis ilustrativos. Prédio e loja (Econômico e Alto) e galpão (Alto) passam a mudar de fachada também fora desta pergunta. Casa e padrão Médio ficam iguais.
 > - Motor de preço, tabela de preços e payload não mudam. `analytics.mjs` e `analytics-sink.js` só ganham os quatro nomes de etapa. Testes: `comodos.test.mjs` e `tests/visual/calculadora-comodos.spec.mjs`.
 
-> **Atualização de 28/12/2026 — calculadora: rodapé solto no celular (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado. Em `orcamento-src/src/styles.css`, até 900 px de largura ou 500 px de altura (celular deitado), `.site-footer` e `.demo-bar` deixam de ser fixos e viram o fim da página: `--footer` vale 0. No computador nada muda. O selo do Simple Analytics fica à vista no fim, com opacidade 0,7, porque o plano grátis exige que ele apareça (`docs.simpleanalytics.com/free-plan-badge`). Testes: `p04_transversais.test.mjs` e `tests/visual/calculadora-rodape.spec.mjs`.
+> **Atualização de 28/12/2026 — funil da estimativa no celular: a maquete acompanha todas as perguntas (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`LivePlan.jsx`:** no celular o painel fechado mostra a maquete V05 baixa em vez de escondê-la; `LiveChip` traz só a estimativa. "Ver detalhes" abre respostas e valores por serviço.
+> - **`styles.css` (bloco "Celular: a maquete acompanha", no fim):** até 900 px, só a barra de etapas fica presa embaixo (`--footer:40px`); o resto do rodapé vai para o fim da página. O Continuar fica preso acima da barra. `is-typing` (pergunta de digitar) abaixa a maquete e encurta o texto. A primeira tela mostra as opções sem rolar.
+> - **`auto_advance.mjs`:** `fieldHidden` faz a página subir até o campo quando o teclado o cobre (`visualViewport`).
+> - **`GlobalApp.jsx`:** corrigida a falta de `TABLE_LABEL`, que apagava a página ao abrir "Como funciona".
+> - Computador, preço, payload e medição não mudam. Teste: `tests/visual/calculadora-celular.spec.mjs`.
+
+> **Atualização de 28/12/2026 — funil da estimativa: a calculadora avança sozinha na resposta única (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`orcamento-src/src/auto_advance.mjs` (novo):** regras puras. `picksOne` diz quais perguntas avançam com o toque; `createPointerWatch` separa o toque da seta do teclado, que também dispara clique e não avança; `opensOnField` e `pickDelay` abrem a pergunta de digitar com o cursor no campo; `FLOOR_PICKS` são as opções de pavimentos; `SETTLE` protege a tela nova do clique duplo.
+> - **`GlobalApp.jsx`:** `go(respostas)` é o avanço único (Continuar, toque, "Ainda não sei" e confirmação de projetos). O Continuar some nas perguntas de escolha até haver resposta e volta com ela (Voltar, teclado). "Ainda não sei" nas áreas passa de caixa a botão e grava o mesmo valor. `pickers.jsx`: tocar no município avança, e a UF escolhida por toque leva o cursor ao município.
+> - Transições (`journey.mjs`), preço, payload e eventos de medição não mudam: `estimate_step_viewed` continua saindo da troca de tela. Testes: `p01_confiabilidade.test.mjs` e `tests/visual/calculadora-avanco.spec.mjs`.
 
 > **Atualização de 28/12/2026 — YouTube, TikTok, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **Destinos:** `https://www.youtube.com/@demelloengenharia` (canal do vídeo "Os autos", já usado na Trajetória), `https://www.tiktok.com/@demello.eng`, `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026. A ordem no rodapé e no Contato é Instagram, Facebook, LinkedIn, YouTube, TikTok, X e Threads.
@@ -29,11 +39,6 @@ branch: claude/visual-gvl-9-paginas
 > - **Trava:** no giro e no arrasto, se a maioria dos quadros de 1,5 s passa de 42 ms, o relevo dos materiais sai (`state.relT`) e não volta nesta visita. `stats().relief` mostra o estado.
 > - **Primeira abertura:** `prepare()` compila os materiais com `renderer.compileAsync` antes do primeiro quadro, sem segurar o formulário; `Maquete5.jsx` espera `whenReady()` para trocar a imagem de carregamento pelo 3D.
 > - Nenhum arquivo novo para baixar, nenhum evento de medição, nenhuma copy. Gerador (`maquete5_building.mjs`), preço e payload não mudam. Testes: `maquete5_transicao.test.mjs` (trava, superfícies e ruído).
-
-> **Atualização de 28/12/2026 — funil da estimativa: a calculadora avança sozinha na resposta única (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
-> - **`orcamento-src/src/auto_advance.mjs` (novo):** regras puras. `picksOne` diz quais perguntas avançam com o toque; `createPointerWatch` separa o toque da seta do teclado, que também dispara clique e não avança; `opensOnField` e `pickDelay` abrem a pergunta de digitar com o cursor no campo; `FLOOR_PICKS` são as opções de pavimentos; `SETTLE` protege a tela nova do clique duplo.
-> - **`GlobalApp.jsx`:** `go(respostas)` é o avanço único (Continuar, toque, "Ainda não sei" e confirmação de projetos). O Continuar some nas perguntas de escolha até haver resposta e volta com ela (Voltar, teclado). "Ainda não sei" nas áreas passa de caixa a botão e grava o mesmo valor. `pickers.jsx`: tocar no município avança, e a UF escolhida por toque leva o cursor ao município.
-> - Transições (`journey.mjs`), preço, payload e eventos de medição não mudam: `estimate_step_viewed` continua saindo da troca de tela. Testes: `p01_confiabilidade.test.mjs` e `tests/visual/calculadora-avanco.spec.mjs`.
 
 > **Atualização de 24/12/2026 — Home: `disambiguatingDescription` do JSON-LD alinhada ao hero (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`index.html` (`ProfessionalService`):** inclui `projeto arquitetônico`, `as built`, `regularização` e `modelagem` junto a estrutural, hidrossanitário, incêndio, gás, terraplanagem e compatibilização BIM. Sem mudança visual nem alteração de URL ou `sitemap.xml` (já datado em `2026-12-24`).

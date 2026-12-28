@@ -26,3 +26,8 @@ export function createPointerWatch(){
  let pointer=false;
  return {down(){pointer=true;},key(){pointer=false;},take(){const was=pointer;pointer=false;return was;}};
 }
+
+// Campo fora da parte da tela que o teclado deixou livre (`viewport`: window.visualViewport).
+export const fieldHidden = (rect, viewport) => rect.bottom > viewport.offsetTop + viewport.height - 8 || rect.top < viewport.offsetTop;
+// Quanto a página precisa subir para o campo sair de trás da faixa do Continuar (0 quando já está à vista).
+export const hiddenBelow = (field, bar) => (field.bottom > bar.top - 4 ? Math.ceil(field.bottom - bar.top + 12) : 0);
