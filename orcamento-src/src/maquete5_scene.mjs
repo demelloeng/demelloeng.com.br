@@ -779,9 +779,19 @@ uniform float uR;`)
   let seenV = -1;
   function trip() { slowDevice = true; state.relT = 0; }
   let last = 0;
+  // Primeira abertura: os materiais são preparados sem segurar a página (o formulário responde enquanto isso) e só depois vem o
+  // primeiro quadro. Sem suporte do aparelho, ou se passar de 12 s, segue como antes.
+  let warming = null;
+  function prepare() {
+    const target = composer ? composer.readBuffer : null;   // no computador a cena é desenhada num quadro intermediário, com outro acerto de cor
+    let done;
+    try { renderer.setRenderTarget(target); done = renderer.compileAsync(scene, camera); } catch { done = null; } finally { renderer.setRenderTarget(null); }
+    warming = Promise.race([Promise.resolve(done).catch(() => {}), new Promise((ok) => { setTimeout(ok, 12000); })]).then(() => { warming = null; kick(); });
+    return warming;
+  }
   function frame(now) {
     state.raf = 0;
-    if (state.destroyed || !state.visible || document.hidden) { state.running = false; return; }
+    if (state.destroyed || !state.visible || document.hidden || warming) { state.running = false; return; }
     // só vigia o giro e o arrasto: na montagem e nas trocas, o trabalho é outro e a lentidão passa sozinha
     if (!slowDevice && !state.playing && !state.dirty && state.layoutV === seenV) { if (last && watch.push(now - last)) trip(); } else watch.reset();
     seenV = state.layoutV;
@@ -793,7 +803,7 @@ uniform float uR;`)
     else { state.running = false; last = 0; watch.reset(); }
   }
   function kick() {
-    if (state.destroyed || !state.visible) return;
+    if (state.destroyed || !state.visible || warming) return;
     if (!state.running) { state.running = true; state.raf = requestAnimationFrame(frame); }
     clearTimeout(state.safety);
     state.safety = setTimeout(() => { if (!state.destroyed && !state.dragging && !spinning()) { snapAll(); draw(); state.running = false; } }, 9000);
@@ -934,6 +944,7 @@ uniform float uR;`)
       state.T = 0; state.TT = span; state.span = span; state.rate = span / (first ? 4.2 : 1.4); state.playing = state.parts.some((p) => !p.settled);
       api.setView(view, !first);
       if (first) { state.az = state.azT - 35; state.el = state.elT; state.fov = state.fovT; state.dist = state.distT * 1.2; state.k = state.kT; }
+      if (first) state.prepared = prepare();
       resize();
     },
     setView(view, keepAngle = false) {
@@ -980,6 +991,7 @@ uniform float uR;`)
       }
       return out;
     },
+    whenReady: () => state.prepared ?? Promise.resolve(),   // o primeiro quadro já pode ser desenhado
     setVisible(v) { state.visible = v; if (v) kick(); },
     setSpin(on) { state.spin = !!on; kick(); },
     // Cobertura: tirar e pôr (botão) e espiar por um instante (resposta ao clique em Estrutural)
