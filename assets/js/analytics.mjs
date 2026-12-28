@@ -20,7 +20,7 @@ import { AI_SOURCES, aiSourceOf } from './acquisition.mjs';
 export const SCHEMA = 'demello-analytics/1';
 
 const ROUTES = ['build', 'regularize', 'problem', 'known', 'support'];
-const JOURNEY_STEPS = 'HOME CA1 CA_REFORMA CA_AREA CA_EXISTING CA_NEW CA2 CA3 CA4 CA5 CA6 CA7 CA8 P1 P2 P3 P4 P5 S1 S2 S3 S4 S5 S6 X1 X3A X3B X4 Q_GAS Q_COMPAT Q_ORC Q_TERR Q_TERR_ARQ ARQ_PROG Q_FUND SUP1 HRS_Q HRS_V HRS_CTX REG_R1 REG_C1 REG_C2 REG_C3 REG_C4 REG_A1 REG_A2 REG_A3 REG_B1 REG_B2 REG_B3 REG_C-R1 REG_C-R2 REG_D1 REG_D2 REG_D3 REG_E1 REG_E2 REG_E3 REG_F1 REG_F2 REG_F3 REG_G1'.split(' ');
+const JOURNEY_STEPS = 'HOME CA1 CA_REFORMA CA_AREA CA_COMODOS CA_COM_HOJE CA_COM_NOVO CA_COM_REFORMA CA_EXISTING CA_NEW CA2 CA3 CA4 CA5 CA6 CA7 CA8 P1 P2 P3 P4 P5 S1 S2 S3 S4 S5 S6 X1 X3A X3B X4 Q_GAS Q_COMPAT Q_ORC Q_TERR Q_TERR_ARQ ARQ_PROG Q_FUND SUP1 HRS_Q HRS_V HRS_CTX REG_R1 REG_C1 REG_C2 REG_C3 REG_C4 REG_A1 REG_A2 REG_A3 REG_B1 REG_B2 REG_B3 REG_C-R1 REG_C-R2 REG_D1 REG_D2 REG_D3 REG_E1 REG_E2 REG_E3 REG_F1 REG_F2 REG_F3 REG_G1'.split(' ');
 const SERVICES = [
   'estrutural', 'hidrossanitario', 'incendio', 'gas_glp', 'arquitetura', 'regularizacao',
   'orcamento', 'terraplenagem', 'compatibilizacao', 'consultoria_tecnica', 'mentoria_tecnica', 'eletrica',

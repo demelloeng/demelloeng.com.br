@@ -88,9 +88,11 @@ test('P05: toda camada mapeia para um serviço real do motor, e o painel está l
   for (const k of Object.keys(LAYER_OF)) assert.ok(table.services[k], `serviço ${k} existe na tabela`);
   const app = await readFile(new URL('../src/GlobalApp.jsx', import.meta.url), 'utf8');
   // Funil: o painel é o mesmo no primeiro passo e nas perguntas; no início a maquete aparece sem depender de serviço ou área.
-  assert.match(app, /<LivePlan answers=\{answers\} expanded=\{expanded\|\|home\} always=\{home\|\|project\} demo=\{home\} focus=\{home\?\(peek\?\?answers\.route\?\?null\):null\}\/>/);
+  assert.match(app, /<LivePlan answers=\{answers\} expanded=\{expanded\|\|home\|\|rooms\} always=\{home\|\|project\} demo=\{home\} rooms=\{rooms&&!closing\} room=\{room\} focus=\{home\?\(peek\?\?answers\.route\?\?null\):null\}\/>/);
   const comp = await readFile(new URL('../src/LivePlan.jsx', import.meta.url), 'utf8');
-  assert.match(comp, /if\(!always\|\|v5Failed\|\|FORCE_OLD\|\|\(mobile&&!expanded\)\)return null;/);
+  // Ordem de Marcos, 28/12/2026: no celular a maquete fica à vista em todas as perguntas; painel fechado não a esconde mais.
+  assert.match(comp, /if\(!always\|\|v5Failed\|\|FORCE_OLD\)return null;/);
+  assert.doesNotMatch(comp, /mobile&&!expanded\)\)return null/);
   assert.match(comp, /facts=\{null\}/, 'no primeiro passo nenhum dado é mostrado junto da maquete');
   assert.match(comp, /prefers-reduced-motion/);
   assert.match(comp, /role="img"/);

@@ -1,19 +1,22 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Check,CaretDown,PencilSimple,X,DownloadSimple,ClipboardText,Plus} from '@phosphor-icons/react';
-import {REFORMA,DISPLAY_LABELS,nodes,routes,starts,keyOf,titleOf,isProject,valid,toggle,updateAnswer,switchRoute,advance,routeNodes,summary,suggestedServices,safetyHold,missingData,ufs,areaZeroValid,HOURLY} from './journey.mjs';
+import {REFORMA,DISPLAY_LABELS,nodes,routes,starts,keyOf,titleOf,isProject,valid,toggle,updateAnswer,switchRoute,advance,routeNodes,summary,suggestedServices,safetyHold,missingData,ufs,areaZeroValid,HOURLY,canBuildArea,montar,openRooms,roomTarget} from './journey.mjs';
 import {packageForCRMv2} from './payload_v2.mjs';
 import {readAcquisition,withAcquisition} from '../../assets/js/acquisition.mjs';
 import {REASON_ABOVE_AUTOMATIC_LIMIT} from './pricing/engine.mjs';
 import {initialState,deeplinkInfo} from './deeplink.mjs';
 import {allowedIntents,isIntentAllowed,estimateState,canSend,advanceJourney,INTENT_LABEL,LEAD_STAGE,SCOPE_QUESTION_MAX,scopeQuestionError,SCOPE_QUESTION_MESSAGE} from './funnel.mjs';
 import {snapshot,readSnapshot,navKey,backMode,staleOffset,newSession} from './nav_history.mjs';
-import {LocationPicker,ContactFields} from './pickers.jsx';
-import {LivePlan,LiveChip} from './LivePlan.jsx';
+import {picksOne,pickDelay,opensOnField,createPointerWatch,FLOOR_PICKS,SETTLE,fieldHidden,hiddenBelow} from './auto_advance.mjs';
+import {LocationPicker,ContactFields,RoomsForm} from './pickers.jsx';
+import {areaDaResposta,ajudaDe,tipoDe,passosDe} from './comodos.mjs';
+import {LivePlan,LiveChip,useMedia} from './LivePlan.jsx';
+import {carregaAmbientes} from './maquete5_building.mjs';
 import {contactCheck} from './phone.mjs';
 import {architectureReturn} from './architecture_return.mjs';
 import {PADROES} from './architecture_estimator.mjs';
 import {tracking} from './tracking.mjs';
-import {ENTRY_COUNT_WORD,Q_PT} from './labels.mjs';
+import {ENTRY_COUNT_WORD,Q_PT,TABLE_LABEL} from './labels.mjs';
 import {submitToCRM} from './submit.mjs';
 import {postSubmitWhatsAppHref} from './post_submit_contact.mjs';
 import {issuePreview,fetchCoupon,newEmissionKey,caseSummaryFromRows,OUTDATED_MESSAGE,FACTOR_CHANGED_MESSAGE,COUPON_CHANGED_MESSAGE,COUPON_INVALID_MESSAGE,PREVIEW_ENDPOINT,VERIFY_DISPLAY} from './preview.mjs';
@@ -28,6 +31,9 @@ const SUBMIT_LABEL={proposal:'Enviar pedido de proposta',scope_question:'Enviar 
 const SENT_TITLE={proposal:'Recebemos seu pedido de proposta.',scope_question:'Recebemos sua dúvida sobre o escopo.',evaluation_only:'Recebemos as informações do seu caso.'};
 const SENT_TEXT={proposal:'A DEMELLO vai analisar seu caso e poderá entrar em contato pelos dados que você informou para confirmar o escopo antes de qualquer proposta. Receber o pedido não é aceite comercial, e a estimativa não é proposta nem garantia de preço. Você pode baixar um resumo legível para guardar; as fotos não são enviadas.',scope_question:'A DEMELLO vai analisar seu caso e poderá entrar em contato pelos dados que você informou para esclarecer o escopo. Você pode baixar um resumo legível para guardar; as fotos não são enviadas.',evaluation_only:'A DEMELLO vai analisar e poderá entrar em contato pelos dados que você informou. Você pode baixar um resumo legível para guardar; as fotos não são enviadas.'};
 const descriptions={build:'Projetos para uma obra nova, reforma ou ampliação.',regularize:'Diferenças de área ou pendências nos documentos.',problem:'Entender uma situação no imóvel ou na obra.',known:'Ir direto ao projeto ou serviço que preciso.',support:'Consultoria ou mentoria técnica, por hora.'};
+// A casa se fecha (o corte sobe e o telhado aparece) antes da próxima pergunta.
+const CLOSE_HOUSE=1300;
+const ROOM_PICK=420;   // tempo de ver a maquete responder antes do passo seguinte
 function Dialog({title,onClose,children}){const ref=useRef(null);useEffect(()=>{const dialog=ref.current;dialog.showModal();return()=>dialog.close();},[]);return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={onClose} onClick={e=>{if(e.target===ref.current)onClose();}}><header><h2 id="dialog-title">{title}</h2><button onClick={onClose} className="icon-button" aria-label="Fechar"><X size={24}/></button></header>{children}</dialog>;}
 // Devolutiva da Arquitetura (cliente sem a área do projeto): ponto de partida, referência do orçamento, origem, preço inicial, explicação, ressalva e próximo passo.
 function ArchitectureReturn({ret,combined}){
@@ -176,6 +182,11 @@ export function Result({answers,isPreview,cupom=COUPON_EMPTY,setCupom=()=>{},onE
    :<><h2>{missing.length?'Falta confirmar:':'O escopo precisa ser confirmado antes da estimativa.'}</h2>{missing.length>0&&<ul>{missing.map(x=><li key={x}>{x}</li>)}</ul>}{notes}</>}
  </div>;}
 
+// Tela baixa: se o Continuar preso embaixo cobrir o campo que acabou de abrir, a página sobe só o que falta.
+function revealField(field,panel){
+ const bar=field&&panel.querySelector(':scope > .actions');
+ if(bar)window.scrollBy({top:hiddenBelow(field.getBoundingClientRect(),bar.getBoundingClientRect()),behavior:'instant'});
+}
 export function App(){
  const [init]=useState(()=>initialState(typeof window!=='undefined'?window.location.search:''));
  const [deeplink]=useState(()=>deeplinkInfo(typeof window!=='undefined'?window.location.search:''));
@@ -191,7 +202,7 @@ export function App(){
  // R4: configuração comercial ativa do fator. Na abertura consulta o Worker; se a revisão mudou, a tela recalcula.
  const [,setFactorRev]=useState(0);
  useEffect(()=>{const off=onFactorConfig(()=>setFactorRev(n=>n+1));refreshFactorConfig({endpoint:PREVIEW_ENDPOINT});return off;},[]);
- const heading=useRef(null),fileInput=useRef(null),photoRef=useRef([]),sentPayload=useRef(null);
+ const heading=useRef(null),panel=useRef(null),fileInput=useRef(null),photoRef=useRef([]),sentPayload=useRef(null);
  // R15: cupom digitado/consultado e a última prévia emitida (o pedido e o resumo levam a oferta DESSE registro).
  const [cupom,setCupom]=useState(COUPON_EMPTY),emitted=useRef(null);
  const leadPayload=()=>attachCommercialOffer(packageForCRMv2(answers),emitted.current);
@@ -207,6 +218,13 @@ export function App(){
   });
  }
  const node=nodes[id],sqError=answers.request_intent==='scope_question'?scopeQuestionError(answers.scope_question):null,key=keyOf(id),value=answers[key],rows=summary(answers).map(row=>row.label==='Serviços também informados'?{...row,value:row.value.split(' · ').map(value=>DISPLAY_LABELS[value]??value).join(' · ')}:row),home=id==='HOME',canContinue=valid(id,answers)&&(id!=='X4'||canSend(answers,mode))&&!id.startsWith('X3'),resultStep=id==='X3A'||id==='X3B',project=isProject(answers),suggesting=id==='CA7'&&answers.services?.includes('Não sei quais preciso');
+ // Avanço sozinho: `picked` esconde o Continuar enquanto a opção recém-tocada aparece marcada; `settle` protege a tela nova do clique duplo.
+ const [watch]=useState(createPointerWatch),pending=useRef(0),settle=useRef(false),[picked,setPicked]=useState(false);
+ // Cômodos: o último posto (a maquete mostra o andar dele) e o fechamento da casa antes da próxima pergunta.
+ const [room,setRoom]=useState(null),[closing,setClosing]=useState(false),rooms=node.type==='rooms';
+ // No celular a pergunta dos ambientes vira uma decisão por vez, com a maquete ocupando a tela.
+ const celular=useMedia('(max-width:900px)'),[passo,setPasso]=useState(0),passos=rooms&&celular?passosDe(tipoDe(answers.property),node.modo).filter(p=>p.id!=='padrao'||node.modo!=='novo'||!answers.CA_COM_HOJE?.ok):[],p1=passos[Math.min(passo,passos.length-1)]??null,ultimo=passo>=passos.length-1;
+ const types=['area','hours','text','story','contact'].includes(node.type),waitsPick=picksOne(node)||node.type==='location'||suggesting,showContinue=(!waitsPick||canContinue)&&!picked;
  nav.current.key=navKey(id,history);
  useEffect(()=>{
   const n=nav.current,{session}=n;
@@ -223,7 +241,8 @@ export function App(){
   window.addEventListener('popstate',onPop);
   return()=>window.removeEventListener('popstate',onPop);
  },[]);
- useEffect(()=>{
+ // No mesmo instante da tela nova: se o registro viesse depois da pintura, quem voltasse logo em seguida sairia da calculadora.
+ useLayoutEffect(()=>{
   const n=nav.current;
   if(n.popping){n.popping=false;return;}
   const base={id,history,session:n.session};
@@ -235,7 +254,21 @@ export function App(){
  },[navKey(id,history)]);
  useEffect(()=>{photoRef.current=answers.photos??[];},[answers.photos]);
  useEffect(()=>()=>photoRef.current.forEach(p=>URL.revokeObjectURL(p.url)),[]);
- useEffect(()=>{heading.current?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});setError('');setCopied(false);},[id]);
+ useEffect(()=>{
+  const field=opensOnField(node,valid(id,answers))?panel.current?.querySelector('#measure,#story'):null;
+  (field??heading.current)?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});revealField(field,panel.current);setError('');setCopied(false);setPicked(false);setClosing(false);setRoom(null);setPasso(nodes[id].type==='rooms'&&answers[id]?.ok?99:0);
+  const el=panel.current;let calm=0;
+  if(settle.current&&el){settle.current=false;el.style.pointerEvents='none';calm=setTimeout(()=>{el.style.pointerEvents='';},SETTLE);}
+  return()=>{clearTimeout(pending.current);clearTimeout(calm);if(el)el.style.pointerEvents='';};
+ },[id]);
+ // Voltou a uma pergunta de ambientes que tinha pulado: ela abre de novo, do começo.
+ useEffect(()=>{if(rooms&&!answers[id]&&tipoDe(answers.property))setAnswers(a=>openRooms({...a,[roomTarget(id,a)]:montar()},id));},[id,rooms]);
+ // Celular: o teclado encolhe a área visível sem avisar a página. Se ele cobrir o campo em uso, a página sobe até o campo.
+ useEffect(()=>{
+  const vv=window.visualViewport;if(!vv)return undefined;
+  const show=()=>{const el=document.activeElement;if(!el?.matches?.('.question-panel :is(input:not([type=radio],[type=checkbox]),textarea)'))return;if(fieldHidden(el.getBoundingClientRect(),vv))el.scrollIntoView({block:'center'});};
+  vv.addEventListener('resize',show);return()=>vv.removeEventListener('resize',show);
+ },[]);
  // Mensuração (adaptador neutro; só parâmetros controlados; deduplicada — ver src/tracking.mjs e docs/MENSURACAO_FUNIL.md).
  useEffect(()=>{tracking.pageView();},[]);
  useEffect(()=>{const route=answers.route;if(!route||id!==starts[route])return;let rec=entries.current.byRoute[route];if(!rec){const first=entries.current.first;entries.current.first=false;const entry=first&&deeplink&&deeplink.route===route?'deeplink':answers.redirectedFrom?'redirect':'manual';rec={entry,service:entry==='deeplink'?deeplink.analyticsService:null};entries.current.byRoute[route]=rec;}tracking.situation({route,entry:rec.entry,service:rec.service??undefined,step:id});},[id,answers.route]);
@@ -248,11 +281,30 @@ export function App(){
  useEffect(()=>{tracking.contactReached(answers,{id,submitted});},[id,submitted,answers.route,answers.request_intent]);
  const release=photos=>(photos??[]).forEach(p=>URL.revokeObjectURL(p.url));
  function change(value){if(id==='HOME'&&value!==answers.route)release(answers.photos);setAnswers(a=>updateAnswer(a,id,value));if(id!=='X4')setHistory(h=>h.filter(x=>!x.startsWith('X')));setSubmitted(false);setSendState('idle');setError('');}
+ function go(a){const result=advanceJourney(id,a,mode);setAnswers(result.answers);setHistory(h=>result.answers.route!==a.route?['HOME']:[...h,id]);setId(result.id);setExpanded(false);}
+ // Opção tocada numa pergunta de resposta única: marca, deixa ver e abre a próxima. Tocar na que já estava marcada também avança.
+ function pick(value){
+  const a=updateAnswer(answers,id,value);
+  if(!valid(id,a))return;
+  const run=()=>{settle.current=true;go(a);},wait=pickDelay(nodes[advanceJourney(id,a,mode).id]);
+  clearTimeout(pending.current);
+  if(!wait){run();return;}
+  setPicked(true);pending.current=setTimeout(run,wait);
+ }
+ // "Ainda não sei" é um botão: grava a mesma resposta de antes e segue.
+ // Nas perguntas da área da obra, quem não sabe a área monta a obra pelos ambientes (depois de dizer o tipo dela).
+ function dontKnow(){const monta=canBuildArea(id,answers);if(monta)carregaAmbientes();const v=monta?montar():{value:'',unknown:true};change(v);settle.current=true;go(updateAnswer(answers,id,v));}
+ function skipRooms(){go(updateAnswer(answers,roomTarget(id,answers),{value:'',unknown:true}));}
  function patch(values){setAnswers(a=>({...a,...values}));setSubmitted(false);setSendState('idle');setError('');}
  function chooseIntent(intent){if(!resultStep||!isIntentAllowed(answers,intent,mode))return;const a={...answers,request_intent:intent,estimate_state:estimateState(answers,mode),lead_stage:LEAD_STAGE[intent]};if(answers.request_intent!==intent)delete a.scope_question;const result=advance(id,a,mode);setAnswers(result.answers);setHistory(h=>[...h,id]);setId(result.id);setExpanded(false);}
- function next(e){e.preventDefault();if(!canContinue)return;if(id==='X4'){if(sendState==='sending')return;const snapshot=leadPayload();sentPayload.current=snapshot;setSubmitted(true);sendCase(snapshot);return;}const result=advanceJourney(id,answers,mode);setAnswers(result.answers);setHistory(h=>result.answers.route!==answers.route?['HOME']:[...h,id]);setId(result.id);setExpanded(false);}
+ function next(e){e.preventDefault();if(!canContinue)return;if(id==='X4'){if(sendState==='sending')return;const snapshot=leadPayload();sentPayload.current=snapshot;setSubmitted(true);sendCase(snapshot);return;}clearTimeout(pending.current);if(p1&&!ultimo){segue();return;}if(rooms){setClosing(true);const quieto=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;pending.current=setTimeout(()=>go(answers),quieto?0:CLOSE_HOUSE);return;}go(answers);}
+ // Passo a passo dos ambientes: escolha única mostra a marca e abre o passo seguinte; o último fecha a pergunta.
+ function segue(){const el=panel.current;if(el){el.style.pointerEvents='none';setTimeout(()=>{el.style.pointerEvents='';},SETTLE);}setPasso(n=>Math.min(n,passos.length-1)+1);}
+ function tocou(){if(!p1||ultimo)return;clearTimeout(pending.current);setPicked(true);pending.current=setTimeout(()=>{setPicked(false);segue();},ROOM_PICK);}
  function back(){
+  if(p1&&passo>0){clearTimeout(pending.current);setPicked(false);setPasso(n=>Math.min(n,passos.length-1)-1);return;}
   if(!history.length)return;
+  clearTimeout(pending.current);setPicked(false);
   const n=nav.current;
   // Entrada anterior do navegador = pergunta anterior: usa o próprio histórico (a pilha do navegador fica alinhada).
   if(backMode({last:n.last,history})==='browser'){window.history.back();return;}
@@ -269,7 +321,7 @@ export function App(){
  function removePhoto(index){const photos=answers.photos??[];URL.revokeObjectURL(photos[index].url);patch({photos:photos.filter((_,i)=>i!==index)});}
  function download(){const payload=sentPayload.current??leadPayload();const text=buildClientSummary(payload);const url=URL.createObjectURL(new Blob([`\uFEFF${text}`],{type:'text/plain;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='demello-resumo-do-seu-caso.txt';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  async function copy(){try{await navigator.clipboard.writeText(rows.map(r=>`${r.label}: ${r.value}`).join('\n'));setCopied(true);}catch{setError('Selecione o texto do resumo para copiar.');}}
- const selectCards=()=>{const multi=node.type==='multi';return <fieldset className={`choices ${home?'entry-grid':''} ${node.options.length>5&&!home?'compact':''} ${id==='S1'?'service-grid':''}`}><legend className="sr-only">{node.title}</legend>{node.options.map(option=><label className={`choice ${(multi?value?.includes(option.value):value===option.value)?'selected':''}`} key={option.value} onMouseEnter={home?()=>setPeek(option.value):undefined} onMouseLeave={home?()=>setPeek(null):undefined}><span>{home?<><strong>{option.label}</strong><small>{descriptions[option.value]}</small></>:option.label}</span><input type={multi?'checkbox':'radio'} name={id} checked={multi?!!value?.includes(option.value):value===option.value} onChange={()=>change(multi?toggle(value,option.value,id==='REG_C4'?'Não sei/não tenho agora':id==='CA7'?'Não sei quais preciso':undefined):option.value)}/></label>)}</fieldset>;};
+ const selectCards=()=>{const multi=node.type==='multi';return <fieldset aria-describedby={multi?undefined:'pick-help'} onPointerDown={watch.down} onKeyDown={watch.key} className={`choices ${home?'entry-grid':''} ${node.options.length>5&&!home?'compact':''} ${id==='S1'?'service-grid':''}`}><legend className="sr-only">{node.title}</legend>{node.options.map(option=><label className={`choice ${(multi?value?.includes(option.value):value===option.value)?'selected':''}`} key={option.value} onMouseEnter={home?()=>setPeek(option.value):undefined} onMouseLeave={home?()=>setPeek(null):undefined}><span>{home?<><strong>{option.label}</strong><small>{descriptions[option.value]}</small></>:option.label}</span><input type={multi?'checkbox':'radio'} name={id} checked={multi?!!value?.includes(option.value):value===option.value} onChange={()=>change(multi?toggle(value,option.value,id==='REG_C4'?'Não sei/não tenho agora':id==='CA7'?'Não sei quais preciso':undefined):option.value)} onClick={multi?undefined:()=>{if(watch.take())pick(option.value);}}/></label>)}</fieldset>;};
  const stage=home?0:id==='X4'?3:id.startsWith('X3')?2:id==='X1'?1:1;
  const caseSent=id==='X4'&&submitted&&sendState==='sent';
  const followUpHref=caseSent
@@ -278,31 +330,36 @@ export function App(){
  return <div className={`app-shell global-v1 ${home?'is-entry':''}`}>
  <a className="skip-link" href="#question">Ir para a pergunta</a>
  <header className="site-header"><a href="/" aria-label="DEMELLO — página inicial"><img src="/assets/images/logo-branca.png" alt="DEMELLO Engenharia"/></a><span>CALCULAR ESTIMATIVA</span><a className="site-link" href="/" aria-label="Voltar ao site"><span>Voltar ao site</span></a></header>
- <div className="workspace"><main className="question-panel" id="question" data-state={id}>
+ <div className="workspace"><main className="question-panel" id="question" data-state={id} ref={panel}>
  {!home&&<div className="section-label"><button type="button" className="icon-button" onClick={back} aria-label="Voltar à pergunta anterior"><ArrowLeft size={18}/></button><span>{routes[answers.route]}</span></div>}
- <h1 tabIndex={-1} ref={heading}>{titleOf(id,answers)}</h1>
- {home&&<p className="helper entry-helper">Escolha o que mais se aproxima do seu caso. Não precisa saber o nome técnico.</p>}
+ <h1 id="question-title" tabIndex={-1} ref={heading}>{p1?p1.titulo:titleOf(id,answers)}</h1>
+ {p1&&<p className="rooms-step"><span>{titleOf(id,answers).replace('?','')} · {Math.min(passo,passos.length-1)+1} de {passos.length}</span><b aria-hidden="true">{areaDaResposta(value,node.modo)} m²</b></p>}
+ {home&&<p className="helper entry-helper" id="pick-help">Escolha o que mais se aproxima do seu caso. Não precisa saber o nome técnico. A próxima pergunta abre sozinha.<span className="sr-only"> Pelo teclado, confirme com Enter.</span></p>}
+ {!home&&(picksOne(node)||node.type==='location'||id==='CA5')&&<p className="helper pick-help" id="pick-help">{node.type==='location'?'Escolha a UF e, na lista, o município.':id==='CA5'?'Escolha ou digite.':'Escolha uma opção.'} A próxima pergunta abre sozinha.<span className="sr-only"> Pelo teclado, confirme com Enter.</span></p>}
  {node.type==='multi'&&!suggesting&&<p className="helper">Pode marcar mais de uma opção.</p>}
  {id==='SUP1'&&<p className="helper">Consultoria é apoio técnico pontual; mentoria é acompanhamento para você aprender e se desenvolver. Nenhuma das duas é execução de projeto nem gera ART automaticamente.</p>}
  {id==='S1'&&value?.some(s=>HOURLY.includes(s))&&<p className="helper">Consultoria e mentoria técnica são apoio por hora: não são execução de projeto nem geram ART automaticamente.</p>}
  {id==='P2'&&<p className="helper">Não precisa saber o nome técnico. Explique do seu jeito ou envie uma foto.</p>}
- {id==='S3'&&answers.services?.includes('Arquitetura')&&<p className="helper">Para a arquitetura, é a área construída pretendida do projeto. Não sabe? Marque “Ainda não sei”: perguntamos o terreno e o que você imagina para a casa, e estimamos uma área de referência para o orçamento.</p>}
+ {id==='S3'&&answers.services?.includes('Arquitetura')&&<p className="helper" id="measure-help">Para a arquitetura, é a área construída pretendida do projeto. Não sabe? Marque “Ainda não sei”: perguntamos o terreno e o que você imagina para a casa, e estimamos uma área de referência para o orçamento.</p>}
  {id==='ARQ_PROG'&&<p className="helper">Conte o que você imagina — é só para estimar a área, não é projeto. Se ainda não sabe, marque “Ainda não sei os ambientes”.</p>}
- {id==='Q_TERR_ARQ'&&<p className="helper">O terreno ajuda a estimar uma faixa de referência para o orçamento. Não é potencial construtivo, e a construção normalmente não ocupa o terreno todo. Não sabe? Marque “Ainda não sei”.</p>}
+ {id==='Q_TERR_ARQ'&&<p className="helper" id="measure-help">O terreno ajuda a estimar uma faixa de referência para o orçamento. Não é potencial construtivo, e a construção normalmente não ocupa o terreno todo. Não sabe? Marque “Ainda não sei”.</p>}
  
- {id==='Q_TERR'&&<p className="helper">Informe somente a área do terreno. Não usamos área construída, área nova nem volume no lugar dela.</p>}
- {id==='Q_ORC'&&<p className="helper">É a área que o orçamento e o cronograma vão abranger. Orçamento e cronograma é um serviço contratado: não é esta estimativa nem o orçamento final da obra.</p>}
- {id==='Q_FUND'&&<p className="helper">É a área que a construção ocupa no chão. Em um térreo, é igual à área construída; com mais de um pavimento, informe só a área do pavimento que toca o solo.</p>}
+ {id==='Q_TERR'&&<p className="helper" id="measure-help">Informe somente a área do terreno. Não usamos área construída, área nova nem volume no lugar dela.</p>}
+ {id==='Q_ORC'&&<p className="helper" id="measure-help">É a área que o orçamento e o cronograma vão abranger. Orçamento e cronograma é um serviço contratado: não é esta estimativa nem o orçamento final da obra.</p>}
+ {id==='Q_FUND'&&<p className="helper" id="measure-help">É a área que a construção ocupa no chão. Em um térreo, é igual à área construída; com mais de um pavimento, informe só a área do pavimento que toca o solo.</p>}
+ {rooms&&!p1&&<p className="helper">{ajudaDe(tipoDe(answers.property),node.modo)}</p>}
  {id==='X1'&&<p className="helper">Confira as informações. Você pode editar qualquer resposta.</p>}
  <form id="question-form" onSubmit={next} noValidate>
  {['entry','single','multi'].includes(node.type)&&!suggesting&&selectCards()}
  {id==='S1'&&value?.includes('Outro')&&<label className="text-field contextual-field">Qual serviço?<input maxLength={180} placeholder="Nome do serviço que você procura" value={answers.otherService??''} onChange={e=>patch({otherService:e.target.value})}/><span className="small-note">Regularização e avaliação técnica seguem para suas rotas, com os dados compatíveis preservados.</span></label>}
  {id==='CA1'&&<div className="route-shortcuts"><span>Já construiu ou ampliou e falta a documentação?</span><button type="button" className="text-button" onClick={()=>redirect('regularize',{REG_R1:'B'})}>Regularização</button></div>}
  {id==='S1'&&<div className="route-shortcuts"><span>É outro tipo de atendimento?</span><button type="button" className="text-button" onClick={()=>redirect('regularize')}>Regularização</button><button type="button" className="text-button" onClick={()=>redirect('problem')}>Avaliação técnica</button></div>}
- {suggesting&&<section className="suggestions" aria-labelledby="suggestions-title"><h2 id="suggestions-title">Projetos que fazem sentido avaliar</h2><p>Sugestão ilustrativa com base no tipo de empreendimento e nos pavimentos informados. Ajuste e confirme; não é uma definição técnica do escopo.</p><fieldset className="choices"><legend className="sr-only">Ajustar projetos sugeridos</legend>{nodes.CA7.options.filter(o=>o.value!=='Não sei quais preciso').map(o=><label className={`choice ${(answers.confirmedSuggestions??suggestedServices(answers)).includes(o.value)?'selected':''}`} key={o.value}><span>{o.label}</span><input type="checkbox" checked={(answers.confirmedSuggestions??suggestedServices(answers)).includes(o.value)} onChange={()=>patch({confirmedSuggestions:toggle(answers.confirmedSuggestions??suggestedServices(answers),o.value),suggestionConfirmed:false})}/></label>)}</fieldset><button type="button" className="secondary-button" disabled={!(answers.confirmedSuggestions??suggestedServices(answers)).length} onClick={()=>patch({confirmedSuggestions:answers.confirmedSuggestions??suggestedServices(answers),suggestionConfirmed:true})}>{answers.suggestionConfirmed?<><Check size={18}/>Seleção confirmada</>:'Confirmar projetos para avaliação'}</button><button type="button" className="text-button" onClick={()=>change([])}>Voltar à seleção de projetos</button></section>}
- {node.type==='location'&&<LocationPicker value={value} onChange={change}/>}
+ {suggesting&&<section className="suggestions" aria-labelledby="suggestions-title"><h2 id="suggestions-title">Projetos que fazem sentido avaliar</h2><p>Sugestão ilustrativa com base no tipo de empreendimento e nos pavimentos informados. Ajuste e confirme; não é uma definição técnica do escopo.</p><fieldset className="choices"><legend className="sr-only">Ajustar projetos sugeridos</legend>{nodes.CA7.options.filter(o=>o.value!=='Não sei quais preciso').map(o=><label className={`choice ${(answers.confirmedSuggestions??suggestedServices(answers)).includes(o.value)?'selected':''}`} key={o.value}><span>{o.label}</span><input type="checkbox" checked={(answers.confirmedSuggestions??suggestedServices(answers)).includes(o.value)} onChange={()=>patch({confirmedSuggestions:toggle(answers.confirmedSuggestions??suggestedServices(answers),o.value),suggestionConfirmed:false})}/></label>)}</fieldset><button type="button" className="secondary-button" disabled={!(answers.confirmedSuggestions??suggestedServices(answers)).length} onClick={()=>go({...answers,confirmedSuggestions:answers.confirmedSuggestions??suggestedServices(answers),suggestionConfirmed:true})}>{answers.suggestionConfirmed?<><Check size={18}/>Seleção confirmada</>:'Confirmar projetos para avaliação'}</button><button type="button" className="text-button" onClick={()=>change([])}>Voltar à seleção de projetos</button></section>}
+ {node.type==='location'&&<LocationPicker value={value} onChange={change} onPicked={pick}/>}
+ {rooms&&value&&<RoomsForm value={value} modo={node.modo} passo={p1?.id??null} onPicked={tocou} onChange={(v,k)=>{change(v);setRoom(k&&node.modo==='novo'?`novo-${k}`:k);}}/>}
+ {rooms&&!p1&&<div className="route-shortcuts"><span>Prefere não escolher agora?</span><button type="button" className="text-button" onClick={skipRooms}>Seguir sem a área</button></div>}
  {node.type==='program'&&<ProgramForm value={value} onChange={change}/>}
- {['area','integer','hours'].includes(node.type)&&<div className="area-fields"><label htmlFor="measure">{node.type==='integer'?'Número de pavimentos':(node.label??'Área informada')}</label><div className="measure"><input id="measure" inputMode={node.type==='integer'?'numeric':'decimal'} maxLength={node.type==='integer'?3:14} placeholder={node.type==='integer'?'Ex.: 2':node.type==='hours'?'Ex.: 5':'0,00'} disabled={value?.unknown??false} value={value?.value??''} onChange={e=>change({value:e.target.value,unknown:false})}/>{node.type==='area'&&<span>m²</span>}{node.type==='hours'&&<span>h</span>}</div>{node.type!=='hours'&&<label className="unknown"><input type="checkbox" checked={value?.unknown??false} onChange={e=>change({value:'',unknown:e.target.checked})}/>{id.startsWith('REG_')?'Não sei':'Ainda não sei'}</label>}{value?.value&&!canContinue&&<p className="field-error">{node.type==='integer'?'Informe um número inteiro entre 1 e 200.':areaZeroValid(id)?'Use um número igual ou maior que zero, sem separador de milhar e com até duas casas decimais.':'Use um valor maior que zero, sem separador de milhar, com até duas casas decimais.'}</p>}</div>}
+ {['area','integer','hours'].includes(node.type)&&<div className="area-fields">{node.type==='integer'&&<fieldset className="choices floor-picks" aria-describedby="pick-help" onPointerDown={watch.down} onKeyDown={watch.key}><legend className="sr-only">{node.title}</legend>{FLOOR_PICKS.map(n=>{const on=value?.unknown!==true&&value?.value===n,v={value:n,unknown:false};return <label className={`choice ${on?'selected':''}`} key={n}><span>{n}</span><input type="radio" name={id} checked={on} onChange={()=>change(v)} onClick={()=>{if(watch.take())pick(v);}}/></label>;})}</fieldset>}<label htmlFor="measure" id="measure-label">{node.type==='integer'?`Mais de ${FLOOR_PICKS.length}? Digite o número`:(node.label??'Área informada')}</label><div className="measure"><input id="measure" autoComplete="off" enterKeyHint="go" aria-labelledby="question-title measure-label" aria-describedby="measure-help" inputMode={node.type==='integer'?'numeric':'decimal'} maxLength={node.type==='integer'?3:14} placeholder={node.type==='integer'?'Ex.: 2':node.type==='hours'?'Ex.: 5':'0,00'} value={value?.value??''} onChange={e=>change({value:e.target.value,unknown:false})}/>{node.type==='area'&&<span>m²</span>}{node.type==='hours'&&<span>h</span>}</div>{node.type!=='hours'&&<button type="button" className={`secondary-button unknown-button ${value?.unknown?'selected':''}`} onClick={dontKnow}>{value?.unknown&&<Check size={18}/>}{id.startsWith('REG_')?'Não sei':'Ainda não sei'}{value?.unknown&&<span className="sr-only"> (sua resposta)</span>}</button>}{value?.value&&!canContinue&&<p className="field-error">{node.type==='integer'?'Informe um número inteiro entre 1 e 200.':areaZeroValid(id)?'Use um número igual ou maior que zero, sem separador de milhar e com até duas casas decimais.':'Use um valor maior que zero, sem separador de milhar, com até duas casas decimais.'}</p>}</div>}
  {['text','story'].includes(node.type)&&<><label className="text-field" htmlFor="story">{node.type==='story'?'Seu relato':id==='HRS_CTX'?'O que você precisa?':'O que está acontecendo?'}</label><textarea id="story" rows={3} maxLength={node.type==='story'?600:280} placeholder={node.type==='story'?'Conte em poucas palavras...':'Uma frase é suficiente.'} value={value??''} onChange={e=>change(e.target.value)}/><div className="character-count">{value?.length??0}/{node.type==='story'?600:280}</div></>}
  {id==='P2'&&<div className="photos"><input className="sr-only" ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Selecionar fotos opcionais" onChange={addPhotos}/><button type="button" className="secondary-button" onClick={()=>fileInput.current?.click()}><Plus size={20}/>Adicionar fotos</button><p className="small-note">Opcional · Até 6 fotos JPG, PNG ou WebP, de até 8 MB cada. As imagens ficam apenas nesta página, sem envio ou análise automática.</p>{!!answers.photos?.length&&<ul className="photo-list">{answers.photos.map((p,i)=><li key={p.url}><img src={p.url} alt={`Foto anexada: ${p.name}`}/><span>{p.name}</span><button type="button" className="icon-button" aria-label={`Remover foto ${i+1}`} onClick={()=>removePhoto(i)}><X size={18}/></button></li>)}</ul>}<p className="examples">Exemplos: “Apareceu uma rachadura depois da reforma.” · “Quero tirar uma parede.” · “Tem água aparecendo no teto.” · “Quero avaliar o imóvel antes de comprar.”</p></div>}
  {id==='X1'&&<div className="review-summary"><Summary rows={rows} onEdit={edit}/></div>}
@@ -327,10 +384,10 @@ export function App(){
  {id==='REG_C4'&&<p className="small-note">Não precisa enviar os documentos agora.</p>}
  {error&&<p className="field-error" role="alert">{error}</p>}
  {(id==='X1'||id.startsWith('X3'))&&<button type="button" className="text-button copy-button" onClick={copy}>{copied?'Resumo copiado':'Copiar resumo'}</button>}
- <div className="actions">{!home&&!submitted&&<button className="back-button" onClick={back}><ArrowLeft size={19}/>Voltar</button>}{submitted?(sendState==='sending'?<button className="primary-button" disabled>Enviando…</button>:<button className="primary-button" onClick={reset}>Recomeçar<ArrowRight size={22}/></button>):resultStep?<div className="intent-actions" role="group" aria-label="Como você quer continuar">{allowedIntents(answers,mode).map((intent,i)=><button key={intent} type="button" className={i===0?'primary-button':'secondary-button'} onClick={()=>chooseIntent(intent)}>{INTENT_LABEL[intent]}{i===0&&<ArrowRight size={22}/>}</button>)}</div>:<button className="primary-button" type="submit" form="question-form" disabled={!canContinue}>{id==='X4'?SUBMIT_LABEL[answers.request_intent]??'Enviar meu caso':'Continuar'}<ArrowRight size={22}/></button>}</div>
- {!canContinue&&!resultStep&&<p className="continue-hint">{home||node.type==='single'?'Selecione uma opção para continuar.':suggesting?'Confirme os projetos para avaliação.':node.type==='story'?'Escreva um relato curto ou adicione uma foto.':node.type==='program'?'Preencha quartos, suítes, banheiros, garagem, pavimentos e padrão — ou marque “Ainda não sei os ambientes”.':node.type==='contact'?(sqError?SCOPE_QUESTION_MESSAGE[sqError]:contactHint(value)):node.type==='location'?'Escolha a UF e, na lista, o município.':['area','integer'].includes(node.type)?'Informe o valor ou marque que ainda não sabe.':'Preencha a informação indicada para continuar.'}</p>}
+ <div className="actions">{!home&&!submitted&&<button className="back-button" onClick={back}><ArrowLeft size={19}/>Voltar</button>}{submitted?(sendState==='sending'?<button className="primary-button" disabled>Enviando…</button>:<button className="primary-button" onClick={reset}>Recomeçar<ArrowRight size={22}/></button>):resultStep?<div className="intent-actions" role="group" aria-label="Como você quer continuar">{allowedIntents(answers,mode).map((intent,i)=><button key={intent} type="button" className={i===0?'primary-button':'secondary-button'} onClick={()=>chooseIntent(intent)}>{INTENT_LABEL[intent]}{i===0&&<ArrowRight size={22}/>}</button>)}</div>:p1&&passo===0&&p1.escolha?<button type="button" className="text-button rooms-skip" onClick={skipRooms}>Seguir sem a área</button>:showContinue&&!p1?.escolha&&<button className="primary-button" type="submit" form="question-form" disabled={!canContinue}>{id==='X4'?SUBMIT_LABEL[answers.request_intent]??'Enviar meu caso':'Continuar'}<ArrowRight size={22}/></button>}</div>
+ {!canContinue&&!resultStep&&!waitsPick&&<p className="continue-hint">{node.type==='story'?'Escreva um relato curto ou adicione uma foto.':node.type==='program'?'Preencha quartos, suítes, banheiros, garagem, pavimentos e padrão — ou marque “Ainda não sei os ambientes”.':node.type==='contact'?(sqError?SCOPE_QUESTION_MESSAGE[sqError]:contactHint(value)):['area','integer'].includes(node.type)?'Informe o valor ou toque em que ainda não sabe.':'Preencha a informação indicada para continuar.'}</p>}
  </main>
- <aside className={`case-panel ${expanded?'expanded':''}`} aria-label="Resumo"><div className="case-heading"><h2>{home?'Seu caso, organizado.':project?'Seu projeto':'Seu caso'}</h2>{!home&&<button className="mobile-summary-toggle" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-controls="case-body">{/* R06: no celular este é o acesso à maquete; fechar volta à mesma pergunta, com as escolhas */}{project?(expanded?'Voltar à pergunta':'Ver maquete'):(expanded?'Recolher':'Expandir')}<CaretDown size={18}/></button>}</div>{home?<p className="entry-summary-intro">Suas escolhas vão formar o escopo da sua estimativa.</p>:<p className="case-subtitle">{routes[answers.route]}</p>}{!home&&!expanded&&<LiveChip answers={answers}/>}<div className="case-body" id="case-body"><LivePlan answers={answers} expanded={expanded||home} always={home||project} demo={home} focus={home?(peek??answers.route??null):null}/>{home?<div className="entry-promise"><ClipboardText size={38}/><div><strong>Primeiro, a estimativa.<br/> Depois, seu contato.</strong><p>Alguns casos precisam de avaliação técnica antes do valor.</p></div></div>:<details className="case-answers"><summary>Suas respostas</summary><Summary rows={rows} onEdit={edit}/></details>}</div></aside>
+ <aside className={`case-panel ${expanded||(rooms&&celular)?'expanded':''} ${types?'is-typing':''} ${rooms?'is-rooms':''}`} aria-label="Resumo"><div className="case-heading"><h2>{home?'Seu caso, organizado.':project?'Seu projeto':'Seu caso'}</h2>{!home&&!expanded&&!rooms&&<LiveChip answers={answers}/>}{!home&&<button className="mobile-summary-toggle" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-controls="case-body">{/* No celular a maquete fica sempre à vista; aqui abrem os controles dela, os valores e as respostas */}{expanded?'Voltar à pergunta':'Ver detalhes'}<CaretDown size={18}/></button>}{rooms&&<p className="rooms-area">Área pela soma dos ambientes. Não é projeto.</p>}</div>{home?<p className="entry-summary-intro">Suas escolhas vão formar o escopo da sua estimativa.</p>:<p className="case-subtitle">{routes[answers.route]}</p>}<div className="case-body" id="case-body"><LivePlan answers={answers} expanded={expanded||home||rooms} always={home||project} demo={home} rooms={rooms&&!closing} room={room} focus={home?(peek??answers.route??null):null}/>{home?<div className="entry-promise"><ClipboardText size={38}/><div><strong>Primeiro, a estimativa.<br/> Depois, seu contato.</strong><p>Alguns casos precisam de avaliação técnica antes do valor.</p></div></div>:<details className="case-answers"><summary>Suas respostas</summary><Summary rows={rows} onEdit={edit}/></details>}</div></aside>
  </div>
  <footer className="site-footer"><ol className="progress" aria-label="Etapas">{['Seu caso','Escopo','Estimativa',...(home?[]:['Contato'])].map((label,i)=><li key={label} className={`${i===stage?'active':''} ${i<stage?'done':''}`} aria-current={i===stage?'step':undefined}><span className="step-number">{i<stage?<Check size={12}/>:i+1}</span><span>{label}</span></li>)}</ol><nav aria-label="Informações"><button onClick={()=>setModal('how')}>Como funciona</button><button onClick={()=>setModal('privacy')}>Privacidade</button><a className="sa-badge" href="https://www.simpleanalytics.com?utm_source=demelloeng.com.br&utm_content=badge" referrerPolicy="origin" target="_blank"><img src="/assets/images/simple-analytics-badge.svg" width="100" height="24" alt="Simple Analytics" loading="lazy"/></a></nav>
   <p className="rodape-normas">Projetos conforme as normas técnicas da ABNT e do Corpo de Bombeiros do estado da obra. Cada projeto entregue com ART registrada no CREA.<br/>NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650</p>

@@ -508,6 +508,18 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media(max-width:360px){
   .global-v1{--footer:200px}
 }
+/* Celular (ordem de Marcos, 28/12/2026): o rodapé deixa de ser fixo e vai para o fim da página. O selo do Simple Analytics fica à vista e discreto: o plano grátis exige. */
+@media(max-width:900px),(max-height:500px){
+  .global-v1{--footer:0px}
+  .global-v1 .site-footer{position:static;height:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 24px 14px;text-align:center}
+  .global-v1 .site-footer .progress{flex:none;width:100%}
+  .global-v1 .site-footer nav{order:1;flex-wrap:wrap;justify-content:center;gap:0 24px}
+  .global-v1 .site-footer nav button{min-height:44px;font-size:14px}
+  .global-v1 .site-footer nav .sa-badge{flex-basis:100%;justify-content:center;min-height:44px;opacity:.7}
+  .global-v1 .site-footer nav .sa-badge:is(:hover,:focus-visible){opacity:1}
+  .global-v1 .demo-bar{position:static;height:auto;min-height:34px;font-size:12px}
+  .global-v1 .question-panel .actions{margin-top:0}
+}
 @media print{
   .global-v1 .site-footer{height:auto}
 }
@@ -558,3 +570,140 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 .v5-roof{background:rgba(20,27,34,.82);color:#e8f1fb;border-color:#9cc2ec}
 .v5-roof:hover{background:#27333f}.v5-roof[aria-pressed=true]{background:#e8f1fb;color:#16202a}
 @media(max-width:900px){.is-entry .v5-roof{display:none}}
+
+/* Avanço sozinho (28/12/2026): opções de pavimentos e "Ainda não sei" como botão. Cores e raio são os que a calculadora já usa. */
+.floor-picks{grid-template-columns:repeat(4,1fr);margin-bottom:26px}
+.floor-picks .choice{justify-content:center;gap:10px;padding:12px 8px;min-height:56px}
+.floor-picks .choice.selected{padding:11px 7px}
+.unknown-button{margin-top:24px;min-height:48px;display:inline-flex;align-items:center;gap:10px}
+/* ---- Celular: a maquete acompanha todas as perguntas, sem toque para abrir (ordem de Marcos, 28/12/2026) ---- */
+@media(max-width:900px){
+ .global-v1:not(.is-entry) .case-panel{padding:6px 16px 10px}
+ .global-v1 .case-panel:not(.expanded) .case-body:has(.live-plan){display:block;max-height:none;margin:0;overflow:visible}
+ .case-panel:not(.expanded) .live-plan{margin:0}
+ .case-panel:not(.expanded) :is(.case-answers,.lp-legend,.lp-budget,.v5-build,.v5-note,.v5-crono){display:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) :is(.case-subtitle,.mq-tabs,.v5-tool,.v5-roof,.v5-scale,.v5-levels,.v5-zoom button:nth-last-child(-n+2)){display:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .mq-stage{height:clamp(120px,21svh,190px)}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-figure{position:relative}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-figure figcaption{position:absolute;right:8px;bottom:8px;margin:0;font-size:0;pointer-events:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-tag{font-size:11px;line-height:1.2;font-weight:500;color:#cfe0f0;background:#141b22b8;border-radius:4px;padding:3px 6px}
+ .case-heading:has(.lp-chip) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .lp-chip{margin:0;padding:0;border:0;background:none}
+ .mobile-summary-toggle{white-space:nowrap}
+ .global-v1:not(.is-entry) .question-panel{padding-top:14px}
+ .global-v1:not(.is-entry) .question-panel h1{margin:10px 0 20px}
+ /* pergunta de digitar: maquete baixa, para o campo caber acima do teclado */
+ .global-v1:not(.is-entry) .case-panel.is-typing:not(.expanded) .mq-stage{height:96px}
+ .global-v1 .case-panel.is-typing:not(.expanded) :is(.v5-inside,.v5-spin){display:none}
+ .global-v1 .case-panel.is-typing:not(.expanded){position:relative}
+ .global-v1:not(.is-entry) .workspace:has(.is-typing) .question-panel h1{font-size:23px;margin:8px 0 14px}
+ .workspace:has(.is-typing) .question-panel h1 br{display:none}
+ .workspace:has(.is-typing) .helper{font-size:15px;line-height:1.35;margin:0 0 14px}
+ .question-panel :is(input,select,textarea){scroll-margin-bottom:130px}
+ /* primeira tela: as opções aparecem sem rolar */
+ .is-entry .v5-zoom button:nth-last-child(-n+2){display:none}
+ .global-v1.is-entry .case-panel{padding:8px 16px 8px}
+ .is-entry .live-plan{margin-bottom:4px}
+ .is-entry .lp-figure{position:relative}
+ .is-entry .lp-figure figcaption{position:absolute;right:8px;bottom:8px;margin:0;font-size:0;pointer-events:none}
+ .is-entry .lp-tag{font-size:11px;line-height:1.2;font-weight:500;color:#cfe0f0;background:#141b22b8;border-radius:4px;padding:3px 6px}
+ .is-entry .entry-promise{display:flex;align-items:center;min-height:44px;padding:0 56px 0 0}
+ .is-entry .entry-promise strong{font-size:13px}
+ .is-entry .case-panel .dm-fab--docked{right:16px;bottom:8px}
+ .is-entry .question-panel{padding-top:16px}
+ .is-entry .question-panel h1{font-size:24px;margin-bottom:18px}
+ .is-entry .question-panel h1 br{display:none}
+ .is-entry .entry-helper{font-size:15px;line-height:1.4;margin-bottom:14px}
+ .entry-grid{gap:8px}
+ .entry-grid .choice{min-height:0;padding:12px 14px}
+ .entry-grid small{margin-top:3px;line-height:1.35}
+ /* o Continuar fica à mão, sem rolar até o fim da lista */
+ .question-panel>.actions:has(>.primary-button){position:sticky;bottom:var(--footer);z-index:4;margin:0 -24px;padding:10px 24px;background:#1b2733}
+}
+/* a faixa do Continuar acompanha a margem menor das telas estreitas; se passar da tela, o navegador encolhe a página inteira */
+@media(max-width:390px){.question-panel>.actions:has(>.primary-button){margin:0 -18px;padding:10px 18px}}
+/* celular deitado: pouca altura; a maquete e o Continuar rolam com a página */
+@media(max-width:900px) and (max-height:500px){
+ .global-v1 .case-panel:not(.expanded){position:relative}
+ .question-panel>.actions:has(>.primary-button){position:static;background:none}
+}
+
+/* Ambientes da obra (28/12/2026): as mesmas opções da calculadora, com menos e mais; a maquete fica à vista enquanto a pessoa escolhe. */
+.rooms-form{display:grid;gap:14px}
+.rooms-row{margin-bottom:0;grid-template-columns:repeat(var(--n,3),1fr)}
+.rooms-2{--n:2}.rooms-4{--n:4}
+.rooms-cap{padding:0;margin:0 0 6px;font-size:15px;color:var(--muted)}
+.rooms-row .choice{min-height:52px;padding:6px 8px;justify-content:center;text-align:center}
+.rooms-row .choice.selected{padding:5px 7px}
+.rooms-row small{display:block;font-size:13px;color:var(--muted)}
+/* três ou quatro lado a lado: a cor marca a escolha; o botão redondo sai da vista, mas continua no teclado e no leitor de tela */
+:is(.rooms-3,.rooms-4) .choice{position:relative}
+:is(.rooms-3,.rooms-4) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+:is(.rooms-3,.rooms-4) .choice:has(input:focus-visible){outline:3px solid var(--g-light);outline-offset:2px}
+.rooms-many,.rooms-one{grid-template-columns:1fr 1fr}
+.rooms-many .choice,.rooms-one .choice{min-height:54px;padding:6px 14px}
+.rooms-many .choice.selected,.rooms-one .choice.selected{padding:5px 13px}
+.rooms-many .choice{flex-direction:row;justify-content:space-between;cursor:default}
+.stepper{display:flex;align-items:center;gap:2px;margin-right:-6px}
+.stepper button{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--glass-line-hi);background:#ffffff0d;color:var(--g-ice)}
+.stepper button:hover:not(:disabled){background:#35526c;border-color:var(--g-light)}
+.stepper button:disabled{opacity:.35}
+.stepper output{min-width:28px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.rooms-total{font-size:17px;line-height:1.4;margin:6px 0 0}
+.rooms-total strong{font-size:26px;letter-spacing:-.4px;color:var(--g-light);margin-left:4px;white-space:nowrap}
+.rooms-form .rooms-note{margin:-8px 0 0}
+.rooms-area{display:none}
+.v5-rooms{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.v5-rooms span{position:absolute;translate:-50% -50%;font:600 11.5px/1 var(--font);color:#fff;background:rgba(20,27,34,.72);border-radius:3px;padding:3px 5px;white-space:nowrap}
+.v5-rooms span.now{background:#ffb454;color:#16202a}
+.v5-rooms span[hidden]{display:none}
+.mq-v5.is-rooms .v5-row,.mq-v5.is-rooms .v5-spin{display:none}
+@media(max-width:900px){.mq-v5.is-rooms:not(.is-full) .v5-zoom button:not([aria-label^=Ampliar]){display:none}}
+@media(prefers-reduced-motion:no-preference){.v5-rooms span{transition:background-color .4s,color .4s}}
+.rooms-step{display:none}
+.rooms-why{margin:-4px 0 0}
+/* Ambientes no celular: tela inteira (o rodapé vem depois dela). A maquete cresce com o aparelho e fica sempre à vista; embaixo, uma decisão por vez. */
+@media(max-width:900px){
+ .app-shell:has(.is-rooms) .site-header{height:52px;min-height:0;padding-block:0}
+ .app-shell:has(.is-rooms) .site-header img{width:116px}
+ .app-shell:has(.is-rooms) .workspace{height:calc(100svh - 52px - var(--footer));min-height:500px;display:flex;flex-direction:column}
+ .global-v1:not(.is-entry) .case-panel.is-rooms{position:relative;flex:1 1 0;min-height:180px;padding:0;border:0;display:flex;flex-direction:column}
+ .case-panel.is-rooms .case-body:has(.live-plan){display:block;flex:1;min-height:0;max-height:none;margin:0;overflow:hidden}
+ .is-rooms :is(.live-plan,.lp-figure){height:100%;margin:0}
+ .is-rooms .lp-figure .mq-stage.mq-v5:not(.is-full){height:100%;border-radius:0;border-inline:0}
+ .is-rooms :is(.case-subtitle,.mobile-summary-toggle,.lp-figure figcaption,.lp-legend,.lp-budget,.case-answers,.v5-build,.v5-note,.v5-facts,.v5-scale){display:none}
+ .is-rooms .case-heading{position:absolute;left:8px;top:8px;z-index:2;min-height:0;padding:4px 8px;border-radius:4px;background:rgba(20,27,34,.78);pointer-events:none}
+ .is-rooms .case-heading h2{display:none}
+ .rooms-area{display:block;margin:0;max-width:calc(100vw - 124px);font-size:12px;line-height:1.3;color:var(--g-ice)}
+ /* o botão do WhatsApp fica ao lado do Ampliar, fora do aviso */
+ .global-v1 .case-panel.is-rooms .dm-fab--docked{right:56px;top:6px}
+ .global-v1:not(.is-entry) .question-panel[data-state^=CA_COM]{flex:0 0 316px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
+ .question-panel[data-state^=CA_COM] :is(.section-label,.helper){display:none}
+ .global-v1:not(.is-entry) .question-panel[data-state^=CA_COM] h1{margin:0;min-height:0;font-size:20px;line-height:1.2;letter-spacing:-.3px;outline-offset:2px}
+ .rooms-step{order:-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 -6px;font-size:14px;line-height:1.3;color:var(--g-ice)}
+ .rooms-step b{font-size:26px;line-height:1;letter-spacing:-.5px;font-weight:700;white-space:nowrap;color:var(--g-light);font-variant-numeric:tabular-nums}
+ .question-panel[data-state^=CA_COM]>.actions,.question-panel[data-state^=CA_COM]>.actions:has(>.primary-button){position:static;margin:auto 0 0;padding:0;background:none;align-items:center}
+ .question-panel[data-state^=CA_COM] .primary-button{min-height:50px;min-width:0;flex:1;max-width:240px;margin-left:auto}
+ .question-panel[data-state^=CA_COM] .back-button{min-height:50px}
+ .rooms-form.is-step{gap:8px}
+ .is-step .rooms-row{gap:8px}
+ .is-step .rooms-row .choice{min-height:62px;font-size:16px}
+ .is-step .rooms-why{margin:0;font-size:14px;line-height:1.4}
+ .is-step .rooms-many{grid-template-columns:1fr 1fr;gap:8px}
+ .is-step .rooms-many .choice{flex-direction:column;align-items:stretch;gap:4px;min-height:0;padding:8px 10px;font-size:15px;line-height:1.2}
+ .is-step .rooms-many .choice.selected{padding:7px 9px}
+ .is-step .stepper{justify-content:space-between;margin:0}
+ .is-step .stepper button{width:44px;height:40px}
+ .is-step .rooms-one{gap:8px}
+ .is-step .rooms-one .choice{position:relative;min-height:46px;padding:4px 8px;justify-content:center;text-align:center;font-size:15px;line-height:1.15}
+ .is-step .rooms-one .choice.selected{padding:3px 7px}
+ .is-step .rooms-one .choice.selected span::before{content:'✓ '}
+ .is-step .rooms-one input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+ .is-step .rooms-one .choice:has(input:focus-visible){outline:3px solid var(--g-light);outline-offset:2px}
+ .is-step .rooms-one-3{grid-template-columns:repeat(3,1fr)}
+ .rooms-skip{margin-left:auto;min-height:50px}
+}
+@media(max-width:900px) and (max-height:600px){
+ .app-shell:has(.is-rooms) .site-header{display:none}
+ .app-shell:has(.is-rooms) .workspace{height:calc(100svh - var(--footer))}
+}

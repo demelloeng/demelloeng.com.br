@@ -6,6 +6,27 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — calculadora: "Ainda não sei" a área monta a obra pelos ambientes (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **Fluxo:** nas perguntas de área de Construir (obra nova, ampliação e reforma) e em "Já sei o serviço", o botão grava `{unknown, montar:true}`. Depois do tipo de empreendimento, `journey.mjs` abre os nós `CA_COMODOS`, `CA_COM_HOJE`, `CA_COM_NOVO` ou `CA_COM_REFORMA`, e a soma responde a pergunta de área (`origem:'comodos'`), o padrão e os pavimentos. "Outro" segue sem a área. Área digitada desfaz os ambientes.
+> - **`orcamento-src/src/comodos.mjs` (novo):** tabela de medidas, conta, textos e passos do celular, sem DOM. Cada medida tem `fonte`: `casa`, `norma` ou `sugestao`. Sugestão não tem fonte e espera revisão do responsável técnico.
+> - **`pickers.jsx` (`RoomsForm`) e `GlobalApp.jsx`:** no computador, a pergunta inteira; até 900 px, uma decisão por vez, com a maquete em cima.
+> - **`maquete5_ambientes.mjs` (novo):** porta de `comodos_planta`, `comodos_casa`, `ambientes_planta`, `ambientes_edificio` e `mobilia` (novos). Entra por `import()` só no toque em "Ainda não sei" (`carregaAmbientes`, em `maquete5_building.mjs`). Sem ele, a maquete fica no volume de sempre e a conta segue.
+> - **Maquete:** vista `comodos` (corte na altura das janelas), nomes sobre o piso, móveis ilustrativos. Prédio e loja (Econômico e Alto) e galpão (Alto) passam a mudar de fachada também fora desta pergunta. Casa e padrão Médio ficam iguais.
+> - Motor de preço, tabela de preços e payload não mudam. `analytics.mjs` e `analytics-sink.js` só ganham os quatro nomes de etapa. Testes: `comodos.test.mjs` e `tests/visual/calculadora-comodos.spec.mjs`.
+
+> **Atualização de 28/12/2026 — funil da estimativa no celular: a maquete acompanha todas as perguntas (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`LivePlan.jsx`:** no celular o painel fechado mostra a maquete V05 baixa em vez de escondê-la; `LiveChip` traz só a estimativa. "Ver detalhes" abre respostas e valores por serviço.
+> - **`styles.css` (bloco "Celular: a maquete acompanha", no fim):** até 900 px o Continuar fica preso embaixo. `is-typing` (pergunta de digitar) abaixa a maquete e encurta o texto. A primeira tela mostra as opções sem rolar.
+> - **Rodapé no celular (até 900 px de largura ou 500 px de altura):** deixa de ser fixo e vai para o fim da página, com etapas, links e o selo do Simple Analytics (exigido pelo plano grátis). `--footer` vale 0.
+> - **`auto_advance.mjs`:** `fieldHidden` faz a página subir até o campo quando o teclado o cobre (`visualViewport`).
+> - **`GlobalApp.jsx`:** corrigida a falta de `TABLE_LABEL`, que apagava a página ao abrir "Como funciona".
+> - Computador, preço, payload e medição não mudam. Teste: `tests/visual/calculadora-celular.spec.mjs`.
+
+> **Atualização de 28/12/2026 — funil da estimativa: a calculadora avança sozinha na resposta única (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`orcamento-src/src/auto_advance.mjs` (novo):** regras puras. `picksOne` diz quais perguntas avançam com o toque; `createPointerWatch` separa o toque da seta do teclado, que também dispara clique e não avança; `opensOnField` e `pickDelay` abrem a pergunta de digitar com o cursor no campo; `FLOOR_PICKS` são as opções de pavimentos; `SETTLE` protege a tela nova do clique duplo.
+> - **`GlobalApp.jsx`:** `go(respostas)` é o avanço único (Continuar, toque, "Ainda não sei" e confirmação de projetos). O Continuar some nas perguntas de escolha até haver resposta e volta com ela (Voltar, teclado). "Ainda não sei" nas áreas passa de caixa a botão e grava o mesmo valor. `pickers.jsx`: tocar no município avança, e a UF escolhida por toque leva o cursor ao município.
+> - Transições (`journey.mjs`), preço, payload e eventos de medição não mudam: `estimate_step_viewed` continua saindo da troca de tela. Testes: `p01_confiabilidade.test.mjs` e `tests/visual/calculadora-avanco.spec.mjs`.
+
 > **Atualização de 28/12/2026 — YouTube, TikTok, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **Destinos:** `https://www.youtube.com/@demelloengenharia` (canal do vídeo "Os autos", já usado na Trajetória), `https://www.tiktok.com/@demello.eng`, `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026. A ordem no rodapé e no Contato é Instagram, Facebook, LinkedIn, YouTube, TikTok, X e Threads.
 > - **Rodapé V02:** os links entram nas seis fontes: `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py`, `gerar-construir-ou-ampliar-v02.py` (as institucionais herdam), `gerar-guias-v01.py`, `footer.template.html` do catálogo e `index.html` (à mão). Nenhum CSS muda.

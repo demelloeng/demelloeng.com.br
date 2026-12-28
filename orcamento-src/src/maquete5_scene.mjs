@@ -2,7 +2,7 @@
 // CÓPIA de docs/prototipos/calculadora-v05/src/scene.mjs; a única diferença é como o Three e os complementos são carregados.
 // A aparência (relevo, luz, jardim, brilho e folhas) fica em maquete5_visual.mjs.
 // Só DESENHA as peças do gerador (building.mjs). Não calcula preço e não expõe contagem de peças.
-import { generate, fitBox, FH, BASE_Y, LAYER_LABEL, ILLUSTRATIVE_NOTE, scaleBar } from './maquete5_building.mjs';
+import { generate, fitBox, FH, BASE_Y, LAYER_LABEL, ILLUSTRATIVE_NOTE, scaleBar, roomLabels } from './maquete5_building.mjs';
 import { surfaceKind, noiseTexture, duskEnvironment, visualUniforms, dress, dressGround, leafTree, haloMaterial, slowWatch, breathe } from './maquete5_visual.mjs';
 import { transition, waveProgress, paintDelay } from './maquete5_transicao.mjs';   // R2: lógica da transição, pura e testada
 
@@ -24,6 +24,7 @@ const VIEW_CAM = {
   disciplinas: { az: 38, el: 24, fov: 30, k: 1, ghost: true, cut: null },
   pavimentos: { az: 38, el: 18, fov: 30, k: 1.75, ghost: false, cut: null },
   corte: { az: 12, el: 15, fov: 30, k: 1, ghost: false, cut: 'v' },
+  comodos: { az: 18, el: 52, fov: 30, k: 1, ghost: false, cut: 'h' },     // a mesma casa, cortada na altura das janelas, para escolher os cômodos
   planta: { az: 0, el: 89.6, fov: 7, k: 1, ghost: false, cut: 'h' },
 };
 export const LAYER_COLOR = {
@@ -31,7 +32,7 @@ export const LAYER_COLOR = {
 };
 // Materiais foscos de caixa que só diferem na cor: viram UM grupo por camada, com a cor por peça (instanceColor).
 // Menos grupos = menos chamadas de desenho em todas as passadas (cena, sombra e oclusão).
-const MERGED = new Set(['parede', 'tinta_areia', 'tinta_palha', 'tinta_fendi', 'tinta_gelo', 'tinta_terracota', 'tinta_salvia', 'tinta_azul', 'tinta_petroleo', 'concreto', 'fundacao', 'porta', 'neutro', 'pedra', 'madeira', 'deck', 'escada', 'piso', 'fundo']);   // R2: esquadria fora, para manter o contorno forte
+const MERGED = new Set(['parede', 'tinta_areia', 'tinta_palha', 'tinta_fendi', 'tinta_gelo', 'tinta_terracota', 'tinta_salvia', 'tinta_azul', 'tinta_petroleo', 'concreto', 'fundacao', 'porta', 'neutro', 'pedra', 'madeira', 'deck', 'escada', 'piso', 'fundo', 'assoalho', 'ceramica', 'louca', 'tampo', 'grafite', 'nogueira', 'carvalho', 'epoxi', 'tecido', 'tapete', 'inox', 'papelao', 'carro', 'amarelo', 'faixa']);   // R2: esquadria fora, para manter o contorno forte
 export const MAT = {
   fosco: { color: 0xffffff, roughness: 0.9 },
   laje: { color: 0xe6e3dd, roughness: 0.9, skipY: true },
@@ -51,6 +52,10 @@ export const MAT = {
   porta: { color: 0x3a3936, roughness: 0.7 },          // R2: grafite, distinta do revestimento (antes 0x8a6f57, quase o tom da pedra)
   neutro: { color: 0xd2d5d7, roughness: 0.9 },
   piso: { color: 0x9a958c, roughness: 0.95 },          // R2: caminho, garagem e varanda no tom do chão (antes, placas claras soltas)
+  assoalho: { color: 0xc6a47c, roughness: 0.75 }, porcelanato: { color: 0xe4ddd0, roughness: 0.35 }, ceramica: { color: 0xd3dadd, roughness: 0.6 }, louca: { color: 0xf4f4f1, roughness: 0.4 }, tampo: { color: 0x4a5058, roughness: 0.5 }, vidrobox: { color: 0xcfe6f2, roughness: 0.1, opacity: 0.34, glass: true },   // pisos dos cômodos
+  // mobília ilustrativa dos ambientes
+  grafite: { color: 0x2c3440, roughness: 0.6 }, nogueira: { color: 0x7a4e33, roughness: 0.6 }, carvalho: { color: 0xb68e66, roughness: 0.7 }, epoxi: { color: 0xc3cfd8, roughness: 0.35 }, tecido: { color: 0x7e94a9, roughness: 0.95 }, tapete: { color: 0xb9c4ce, roughness: 1 }, inox: { color: 0xbcc3c9, roughness: 0.35 },
+  papelao: { color: 0xb58d63, roughness: 0.95 }, carro: { color: 0x3a638c, roughness: 0.35 }, amarelo: { color: 0xd9b13b, roughness: 0.6 }, faixa: { color: 0xe3c653, roughness: 0.8 }, folha: { color: 0x5d8a57, roughness: 0.95 },
   esquadria: { color: 0x2c3440, roughness: 0.5, metalness: 0.3 },
   pedra: { color: 0x9a7b5c, roughness: 0.95 },
   madeira: { color: 0xa9683c, roughness: 0.7 },
@@ -79,6 +84,7 @@ const LEAVE_S = 0.4;        // peça que sai encolhe neste tempo (s)
 const TINT_S = 0.9;         // peça que só muda de material troca a cor neste tempo (s)
 const PAINT_S = 1.7;        // pintura das paredes: a cor atravessa a fachada neste tempo (s), como uma passada de rolo
 const PAINT_WAVE = 2;       // quanto a passada demora em relação à troca de cor de uma peça
+const MOVE_S = 0.6;         // peça que ficou, mas mudou de lugar porque a casa cresceu (s)
 const REVEAL_ALPHA = 0.2;   // edificação translúcida enquanto a disciplina nova monta
 const REVEAL_HOLD = 900;    // depois que a montagem termina, a edificação ainda fica translúcida por este tempo (ms)
 
@@ -223,7 +229,7 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
   scene.add(stage);
 
   await breathe();
-  const geo = { box: boxGeometry(), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), gable: gableGeometry(), arvore: leafTree(THREE, ao ? 900 : 480), halo: new THREE.CylinderGeometry(1, 1, 1, 10, 1, true), bola: new THREE.IcosahedronGeometry(1, 2) };
+  const geo = { liso: new THREE.CylinderGeometry(1, 1, 1, 24), box: boxGeometry(), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), gable: gableGeometry(), arvore: leafTree(THREE, ao ? 900 : 480), halo: new THREE.CylinderGeometry(1, 1, 1, 10, 1, true), bola: new THREE.IcosahedronGeometry(1, 2) };
   await breathe();
   const hatch = hatchTexture();
   const capMat = new THREE.MeshBasicMaterial({
@@ -253,7 +259,7 @@ export async function createMaqueteV5(host, { reduced = false, mobile = false, a
     cutOn: 0, cutOnT: 0,
     band: 0.2, visible: true, running: false, raf: 0, safety: 0, destroyed: false, dragging: false, moved: 0,
     picked: null, dirty: true, shadowDirty: true, ground: null,
-    colorT: 1, paintWait: false, tintS: TINT_S, wave: 0, tintDirty: false, leaveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
+    colorT: 1, paintWait: false, tintS: TINT_S, wave: 0, tintDirty: false, leaveT: 1, moveT: 1, revealOn: false, revealTimer: 0, shadowBatch: null,
     spin: false,
     relT: slowDevice ? 0 : 1,   // relevo dos materiais: 1 ligado, 0 desligado pela trava
     roofK: 0, roofKT: 0, roofOff: false, roofTimer: 0,   // cobertura: 0 no lugar, 0,5 erguida (espiar), 1 retirada
@@ -386,7 +392,15 @@ uniform float uR;`)
       const m = 1.3; state.lot = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: (x1 - x0) / 2 + m, d: (z1 - z0) / 2 + m }; }
     buildGround(spec, dims);
     // R2: o que ficou não cresce de novo (e troca a cor se mudou de material); o que saiu encolhe (ver maquete5_transicao.mjs)
-    const tr = transition(prev, parts, (p) => (p.shape === 'box' && MERGED.has(p.mat) ? MAT[p.mat].color : 0xffffff), { reduced });
+    const tr = transition(prev, parts, (p) => (p.shape === 'box' && MERGED.has(p.mat) ? MAT[p.mat].color : 0xffffff), { reduced, slide: !!spec.programa && !reduced });
+    if (prev && spec.programa && !reduced) for (const p of parts) if (p.comodo && !p.settled && state.prevRooms) { p.fromHex = MAT.novo.color; tr.recolor = true; }   // cômodo recém-escolhido: chega na cor de peça nova e assenta
+    // a casa cresceu: a peça nova nasce já na posição da casa antiga e acompanha as outras; a parede que sai desce para o piso
+    if (prev && spec.programa && !reduced && state.spec) {
+      const kx = state.spec.w / spec.w; const kz = state.spec.d / spec.d;
+      for (const p of parts) if (p.id && !p.settled && (Math.abs(kx - 1) > 0.002 || Math.abs(kz - 1) > 0.002)) p.de = { p: [p.p[0] * kx, p.p[1], p.p[2] * kz], s: [p.s[0] * (p.s[0] > 0.3 ? kx : 1), p.s[1], p.s[2] * (p.s[2] > 0.3 ? kz : 1)] };
+      for (const p of tr.leaving) if (p.shape === 'box' && p.layer === 'volume') p.sink = true;
+    }
+    state.prevRooms = !!spec.programa;
     parts.push(...tr.leaving);                                     // no fim de cada grupo: a cena para de desenhá-las ao fim da saída
     const groups = new Map();
     for (const p of parts) {
@@ -408,7 +422,7 @@ uniform float uR;`)
       material.userData.base = def.opacity ?? 1;
       // R2 (ajuste 3): contorno fraco nas vedações e no acabamento; forte na estrutura
       const edge = def.edge ?? (def.glass ? 0.3 : matKey === 'fosco' && layer !== 'estrutura' ? 0.3 : matKey === 'laje' ? 0.45 : 0.72);
-      let g3 = geo[shape];
+      let g3 = shape === 'cyl' && (matKey === 'louca' || matKey === 'esquadria') ? geo.liso : geo[shape];   // louças: redondas de verdade
       if (shape === 'box') {
         g3 = new THREE.BufferGeometry(); g3.userData.own = true; g3.setIndex(geo.box.index);
         for (const n of Object.keys(geo.box.attributes)) g3.setAttribute(n, geo.box.attributes[n]);
@@ -424,11 +438,6 @@ uniform float uR;`)
       if (shape === 'gable') material.side = THREE.DoubleSide;      // telhado: casca oca no corte (sem tampa)
       const capped = !def.glass && shape !== 'gable' && shape !== 'arvore';   // entra na tampa do corte (vegetação não)
       let edges = null;
-      if (shape === 'gable') {
-        edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo.gable, 20), new THREE.LineBasicMaterial({ color: 0x3c4856, transparent: true, clippingPlanes: cutPlanes }));
-        edges.userData.noAO = true;
-        mesh.add(edges);
-      }
       stage.add(mesh);
       let halo = null;
       if (shape === 'cyl' && def.emissive && matKey !== 'reservatorio') {
@@ -494,7 +503,8 @@ uniform float uR;`)
         let [x, y, z] = p.p;
         let [sx, sy, sz] = p.s;
         if (p.shape === 'cyl' && sx < 0.1) { sx *= PIPE_VIS; sz *= PIPE_VIS; }   // tubos: espessura ampliada só no visual
-        if (p.leaving) { const g = 1 - ease(clamp01(state.leaveT / LEAVE_S)); sx *= g; sy *= g; sz *= g; } else if (e <= 0) { sx = sy = sz = 0; } else if (p.anim === 'drop') {
+        if (p.de && state.moveT < 1) { const t = 1 - ease(state.moveT); x += (p.de.p[0] - x) * t; y += (p.de.p[1] - y) * t; z += (p.de.p[2] - z) * t; sx += (p.de.s[0] - sx) * t; sy += (p.de.s[1] - sy) * t; sz += (p.de.s[2] - sz) * t; }
+        if (p.leaving) { const g = 1 - ease(clamp01(state.leaveT / LEAVE_S)); if (p.sink) { y += (sy * g - sy) / 2; sy *= g; } else { sx *= g; sy *= g; sz *= g; } } else if (e <= 0) { sx = sy = sz = 0; } else if (p.anim === 'drop') {
           y += (1 - e) * 1.6; sx *= 0.9 + 0.1 * e; sz *= 0.9 + 0.1 * e; sy *= e;
         } else if (p.anim === 'pop') { sx *= e; sy *= e; sz *= e; } else if ((p.axis ?? 'y') === 'y') {
           y = y - sy / 2 + (sy * e) / 2; sy *= e;
@@ -587,7 +597,7 @@ uniform float uR;`)
         && !(b.shape === 'arvore' && (VIEW_CAM[state.view].cut || VIEW_CAM[state.view].ghost));   // R2 (B3): vegetação só no Conjunto e nos Pavimentos
       b.mesh.count = state.leaveT >= LEAVE_S ? b.liveCount : b.list.length;   // R2: as que saíram ficam no fim do grupo e param de ser desenhadas
       if (b.edges) b.edges.material.opacity = a;
-      const gh = VIEW_CAM[state.view].ghost || state.spec?.xray;
+      const gh = VIEW_CAM[state.view].ghost || (state.spec?.xray && state.view !== 'comodos');
       if (b.material.userData.uGhost) b.material.userData.uGhost.value = VIEW_CAM[state.view].ghost && b.layer === 'volume' && !b.glass ? clamp01((1 - a) / 0.9) : 0;
       if (b.halo) { b.halo.visible = b.mesh.visible && a > 0.05 && !!gh; b.halo.count = b.mesh.count; b.halo.material.uniforms.uA.value = (ao ? 0.55 : 0.2) * a; }
       b.ghost = ghost || a <= 0.01;
@@ -630,6 +640,7 @@ uniform float uR;`)
   function viewBox(view) {
     const { spec, dims } = state;
     const cfg = VIEW_CAM[view];
+    if (view === 'comodos') { const e = dims.novo ? -spec.w / 2 - dims.novo.x0 : 0; return { box: { w: spec.w + e + (e ? 1.6 : 0.3), h: 0.9 + state.planFloor * 1.6, d: spec.d + 0.3 }, ty: BASE_Y + state.planFloor * (FH - 0.8) + 0.5 + (mobile ? spec.d * 0.035 : 0), tz: 0, tx: -e / 2 }; }
     if (view === 'planta') return { box: { w: spec.w + 2, h: 0.2, d: spec.d + 2 }, ty: BASE_Y + state.planFloor * FH + 1.2, tz: 0 };
     const under = view === 'corte' || view === 'disciplinas' ? 1.2 : 0;
     const h = dims.height + (cfg.k - 1) * FH * (spec.floors + 0.6) + under + 0.2;
@@ -648,7 +659,7 @@ uniform float uR;`)
     const cfg = VIEW_CAM[state.view];
     const vb = viewBox(state.view);
     state.fovT = cfg.fov;
-    state.distT = fitBox(vb.box, { az: state.azT, el: state.elT, fovDeg: cfg.fov, aspect: camera.aspect || 1.6, band: state.band, margin: 0.97 });
+    state.distT = fitBox(vb.box, { az: state.azT, el: state.elT, fovDeg: cfg.fov, aspect: camera.aspect || 1.6, band: state.band, margin: state.view === 'comodos' ? (mobile ? 1.1 : 1.06) : 0.97 });
     state.tyT = vb.ty; state.tzT = vb.tz; state.txT = vb.tx ?? 0;
     if (state.ty === undefined) { state.ty = vb.ty; state.tz = vb.tz; state.tx = state.txT; }
   }
@@ -710,7 +721,7 @@ uniform float uR;`)
       U.uKindB.value = { CASA: 0, PREDIO: 1, COMERCIAL: 2, INDUSTRIAL: 3 }[spec.kind];
       U.uSpill.value = spec.kind === 'INDUSTRIAL' ? 0 : spec.modern || spec.kind === 'COMERCIAL' ? 1 : spec.tier === 'eco' ? 0.2 : 0.6;
       U.uLit.value = spec.kind === 'PREDIO' && !VIEW_CAM[state.view].cut ? 0.62 : 1;
-      U.uInt.value = !VIEW_CAM[state.view].ghost ? clamp01((state.alpha.get('volume') ?? 1) * 1.6 - 0.6) * (state.view === 'planta' ? 0.3 : 1) : 0;
+      U.uInt.value = !VIEW_CAM[state.view].ghost ? clamp01((state.alpha.get('volume') ?? 1) * 1.6 - 0.6) * (state.view === 'planta' ? 0.3 : state.view === 'comodos' ? 0 : 1) : 0;
       if (state.newMin < 40) U.uInt.value *= clamp01((state.T + state.newMin - state.maxOrder + 3) / 2.5);   // na montagem, as luzes acendem no fim
       U.uLot.value.set(state.lot.x, state.lot.z, state.lot.w, state.lot.d); }
     applyCut();
@@ -758,6 +769,7 @@ uniform float uR;`)
       if (!state.paintWait) { state.colorT = Math.min(1, state.colorT + dt / state.tintS); state.tintDirty = true; }
       moving = true;
     }
+    if (state.moveT < 1) { state.moveT = Math.min(1, state.moveT + dt / MOVE_S); state.dirty = true; moving = true; }
     if (state.leaveT < LEAVE_S) { state.leaveT = Math.min(LEAVE_S, state.leaveT + dt); state.dirty = true; moving = true; }
     if (state.playing) {
       state.T = Math.min(state.TT, state.T + dt * state.rate);
@@ -772,7 +784,7 @@ uniform float uR;`)
     for (const [l, t] of state.alphaT) state.alpha.set(l, t);
     U.uRel.value = state.relT;
     state.T = state.TT; state.playing = false; state.dirty = true;
-    state.colorT = 1; state.paintWait = false; state.tintDirty = true; state.leaveT = LEAVE_S;
+    state.colorT = 1; state.paintWait = false; state.tintDirty = true; state.leaveT = LEAVE_S; state.moveT = 1;
     return false;
   }
   const watch = slowWatch();
@@ -839,7 +851,7 @@ uniform float uR;`)
         else if (state.isolate && state.isolate !== l) a = 0.07;
       }
       if (!cfg.ghost && state.revealOn && l === 'volume') a = REVEAL_ALPHA;   // R2: revelar ao marcar
-      if (!cfg.ghost && state.spec?.xray && (l === 'volume' || l === 'arquitetura')) a = Math.min(a, 0.3);   // reforma e compatibilização: ver por dentro
+      if (!cfg.ghost && state.view !== 'comodos' && state.spec?.xray && (l === 'volume' || l === 'arquitetura')) a = Math.min(a, 0.3);   // reforma e compatibilização: ver por dentro
       state.alphaT.set(l, a);
     }
   }
@@ -922,6 +934,7 @@ uniform float uR;`)
     canvas,
     debug: { renderer, scene, sun, camera, state },
     update(spec, view = state.view) {
+      if (state.preparing) return;   // a primeira imagem ainda compila: trocar os materiais agora derruba a espera; quem chama atualiza de novo quando a cena fica pronta
       const first = !state.spec;
       const tr = build(spec, first ? null : state.parts);
       state.spec = spec;
@@ -934,17 +947,20 @@ uniform float uR;`)
       state.tintS = state.wave ? PAINT_S : TINT_S;
       state.paintWait = !!(state.wave && tr.reveal);
       if (state.wave) for (const p of state.parts) if (p.fromHex != null) p.tintDelay = paintDelay(p.p[0], spec.w);
+      state.moveT = state.parts.some((p) => p.de) ? 0 : 1;
       state.leaveT = tr.leaving.length ? 0 : LEAVE_S;
       // R2 (ajuste 1): disciplina nova → a edificação fica translúcida enquanto ela monta, e depois volta
       clearTimeout(state.revealTimer);
       state.revealOn = tr.reveal;
       if (state.revealOn) state.revealTimer = setTimeout(() => { state.revealOn = false; state.paintWait = false; setAlphaTargets(); kick(); }, 1400 + REVEAL_HOLD);
       state.planFloor = Math.min(state.planFloor, spec.floors - 1);
-      const span = state.maxOrder - state.newMin;
-      state.T = 0; state.TT = span; state.span = span; state.rate = span / (first ? 4.2 : 1.4); state.playing = state.parts.some((p) => !p.settled);
+      const nova = spec.programa && !first && state.parts.filter((p) => !p.settled && p.order >= 39.5).map((p) => p.order);   // cômodos: só as paredes e o que está dentro montam
+      if (nova && nova.length) { state.newMin = Math.min(...nova); }
+      const span = nova && nova.length ? Math.max(...nova) + 1 - state.newMin : state.maxOrder - state.newMin;
+      state.T = 0; state.TT = span; state.span = span; state.rate = span / (first ? (view === 'comodos' ? 1.8 : 4.2) : nova && nova.length ? 0.9 : 1.4); state.playing = state.parts.some((p) => !p.settled);
       api.setView(view, !first);
       if (first) { state.az = state.azT - 35; state.el = state.elT; state.fov = state.fovT; state.dist = state.distT * 1.2; state.k = state.kT; }
-      if (first) state.prepared = prepare();
+      if (first) { state.preparing = true; state.prepared = prepare().finally(() => { state.preparing = false; }); }
       resize();
     },
     setView(view, keepAngle = false) {
@@ -953,7 +969,7 @@ uniform float uR;`)
       if (cfg.cut) state.lastCut = cfg.cut;
       state.view = view;
       placeSun();
-      if (!keepAngle || view === 'planta' || state.elT > 85) { state.azT = cfg.az; state.elT = cfg.el; }
+      if (!keepAngle || view === 'planta' || state.elT > 85) { if (view === 'comodos' || state.view === 'conjunto') state.az = cfg.az + ((((state.az - cfg.az + 180) % 360) + 360) % 360) - 180; state.azT = cfg.az; state.elT = cfg.el; }
       if (view === 'planta') { state.azT = Math.round(state.az / 360) * 360; }
       state.kT = cfg.k;
       state.cutOnT = cfg.cut ? 1 : 0;
@@ -991,6 +1007,16 @@ uniform float uR;`)
       }
       return out;
     },
+    // Nome dos cômodos: posição na tela de cada um (na vista dos cômodos e na planta).
+    rooms() {
+      if (!state.spec?.programa || (state.view !== 'comodos' && state.view !== 'planta')) return [];
+      const v = new THREE.Vector3(); const wpx = host.clientWidth; const hpx = host.clientHeight;
+      return roomLabels(state.dims, state.planFloor).map((r) => { v.set(r.x, r.y, r.z).project(camera); return { key: r.key, label: r.nome, a: r.a, x: (v.x * 0.5 + 0.5) * wpx, y: (-v.y * 0.5 + 0.5) * hpx }; });
+    },
+    // Pavimento em que um cômodo foi parar (-1 quando ele não está na casa)
+    roomFloor: (key) => state.dims?.pl?.pavimentos.findIndex((p) => p.comodos.some((r) => r.key === key)) ?? -1,
+    // Andar em que a obra montada pelos ambientes abre: no prédio, o primeiro de apartamentos; na ampliação, o térreo, onde está a parte nova
+    vista: () => (state.dims?.novo ? 0 : state.dims?.pl?.vista ?? 0),
     whenReady: () => state.prepared ?? Promise.resolve(),   // o primeiro quadro já pode ser desenhado
     setVisible(v) { state.visible = v; if (v) kick(); },
     setSpin(on) { state.spin = !!on; kick(); },
@@ -1016,11 +1042,15 @@ uniform float uR;`)
       cancelAnimationFrame(state.raf); clearTimeout(state.safety); clearTimeout(state.roofTimer); clearTimeout(state.revealTimer); ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       for (const [t, f] of [['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['wheel', onWheel], ['keydown', onKey]]) host.removeEventListener(t, f);
-      clearBuild();
-      Object.values(geo).forEach((g) => g.dispose());
-      U.uNz.value.dispose(); hatch.dispose(); capMat.dispose(); cap.geometry.dispose(); stBack.dispose(); stFront.dispose();
-      envRT?.dispose(); composer?.dispose?.(); gtao?.dispose?.();
-      renderer.dispose(); canvas.remove();
+      canvas.remove();
+      const solta = () => {
+        clearBuild();
+        Object.values(geo).forEach((g) => g.dispose());
+        U.uNz.value.dispose(); hatch.dispose(); capMat.dispose(); cap.geometry.dispose(); stBack.dispose(); stFront.dispose();
+        envRT?.dispose(); composer?.dispose?.(); gtao?.dispose?.();
+        renderer.dispose();
+      };
+      if (warming) warming.then(solta); else solta();   // saiu da tela com os materiais ainda em preparo: espera, para não derrubar a conferência deles
     },
   };
   return api;

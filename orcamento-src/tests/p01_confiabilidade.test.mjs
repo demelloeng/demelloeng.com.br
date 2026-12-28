@@ -246,3 +246,57 @@ test('limites: entradas inválidas nunca viram quantidade', () => {
   }
   for (const good of ['0,01', '1', '120,5', '10000', '10000,01']) assert.equal(valid('CA_AREA', { ...base, CA_AREA: { value: good } }), true, good);
 });
+
+// ---------------------------------------------------------------- avanço sozinho na resposta única (28/12/2026)
+import { picksOne, opensOnField, pickDelay, createPointerWatch, FLOOR_PICKS, PICK_DELAY, SETTLE, fieldHidden, hiddenBelow } from '../src/auto_advance.mjs';
+
+test('avanço sozinho: só as perguntas de resposta única; várias respostas, digitação e contato continuam com botão', () => {
+  for (const [id, node] of Object.entries(nodes)) assert.equal(picksOne(node), ['entry', 'single'].includes(node.type), id);
+  for (const id of ['HOME', 'CA1', 'CA2', 'CA4', 'CA6', 'CA8', 'P1', 'P3', 'P5', 'S2', 'S5', 'S6', 'SUP1', 'HRS_Q', 'REG_R1', 'REG_C1', 'REG_C3']) assert.equal(picksOne(nodes[id]), true, id);
+  for (const id of ['CA7', 'S1', 'REG_C4', 'CA_AREA', 'P2', 'X1', 'X3A', 'X4']) assert.equal(picksOne(nodes[id]), false, id);
+  assert.equal(picksOne(undefined), false);
+});
+
+test('avanço sozinho: tocar avança, seta do teclado não, e cada gesto vale uma vez', () => {
+  const w = createPointerWatch();
+  assert.equal(w.take(), false, 'clique sem gesto de apontar (tecnologia assistiva) só marca');
+  w.down(); assert.equal(w.take(), true); assert.equal(w.take(), false, 'o gesto não vale para o clique seguinte');
+  w.down(); w.key(); assert.equal(w.take(), false, 'seta depois de um toque não avança');
+});
+
+test('avanço sozinho: pergunta de digitar abre no campo, sem espera, e com resposta abre no título', () => {
+  for (const id of ['CA_AREA', 'CA_EXISTING', 'CA_NEW', 'CA_REFORMA', 'S3', 'Q_FUND', 'Q_GAS', 'HRS_V', 'HRS_CTX', 'REG_G1']) {
+    assert.equal(opensOnField(nodes[id], false), true, id);
+    assert.equal(opensOnField(nodes[id], true), false, `${id} respondida`);
+    assert.equal(pickDelay(nodes[id]), 0, id);
+  }
+  for (const id of ['CA2', 'CA3', 'CA5', 'CA7', 'P2', 'X1', 'X4']) { assert.equal(opensOnField(nodes[id], false), false, id); assert.equal(pickDelay(nodes[id]), PICK_DELAY, id); }
+  assert.ok(PICK_DELAY < SETTLE && SETTLE < 500, 'a proteção do clique duplo não vira espera');
+});
+
+test('avanço sozinho: as opções de pavimentos gravam o mesmo valor do campo digitado', () => {
+  for (const n of FLOOR_PICKS) assert.equal(valid('CA5', { CA5: { value: n, unknown: false } }), true, n);
+  const digitado = updateAnswer({ ...base }, 'CA5', { value: '2', unknown: false });
+  assert.deepEqual(packageForCRMv2(digitado).pricing_inputs, packageForCRMv2({ ...base, CA5: { value: '2' } }).pricing_inputs);
+});
+
+test('avanço sozinho: a tela avisa antes das opções, protege a tela nova e não muda a medição', async () => {
+  const app = await readFile(new URL('../src/GlobalApp.jsx', import.meta.url), 'utf8');
+  assert.ok(app.indexOf('id="pick-help"') < app.indexOf('<form id="question-form"'), 'o aviso vem antes das opções (WCAG 3.2.2)');
+  assert.match(app, /A próxima pergunta abre sozinha\./);
+  assert.match(app, /onClick=\{multi\?undefined:\(\)=>\{if\(watch\.take\(\)\)pick\(option\.value\);\}\}/, 'várias respostas nunca avançam sozinhas');
+  assert.match(app, /setTimeout\(\(\)=>\{el\.style\.pointerEvents='';\},SETTLE\)/);
+  assert.equal([...app.matchAll(/tracking\.stepViewed\(/g)].length, 1, 'a etapa continua medida só pela troca de tela');
+});
+
+test('celular: campo atrás do teclado pede para a página subir; campo à vista fica quieto', () => {
+  const livre = { offsetTop: 0, height: 380 };   // altura que sobra com o teclado aberto
+  assert.equal(fieldHidden({ top: 404, bottom: 462 }, livre), true);
+  assert.equal(fieldHidden({ top: 200, bottom: 258 }, livre), false);
+  assert.equal(fieldHidden({ top: -40, bottom: 18 }, livre), true);
+});
+
+test('tela baixa: a página sobe só o que falta para o campo sair de trás do Continuar', () => {
+  assert.equal(hiddenBelow({ bottom: 566 }, { top: 526 }), 52);
+  assert.equal(hiddenBelow({ bottom: 462 }, { top: 526 }), 0);
+});
