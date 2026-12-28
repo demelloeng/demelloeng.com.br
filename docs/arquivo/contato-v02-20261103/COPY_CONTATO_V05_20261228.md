@@ -25,6 +25,7 @@ GRUPO REDES: Redes sociais
 REDE INSTAGRAM: Instagram
 REDE FACEBOOK: Facebook
 REDE LINKEDIN: LinkedIn
+REDE YOUTUBE: YouTube
 REDE X: X
 REDE THREADS: Threads
 

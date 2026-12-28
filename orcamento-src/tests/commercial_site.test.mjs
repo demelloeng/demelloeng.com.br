@@ -57,9 +57,9 @@ test('Telefone 41: nenhum JSON-LD nem arquivo publicado fora de /contato/ o leva
   const org = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'].find((n) => n['@type'] === 'ProfessionalService');
   assert.equal(org.telephone, '+55-44-99820-2552');
   assert.deepEqual(org.contactPoint.map((c) => c.telephone), ['+55-44-99820-2552']);
-  // Decisão 4b (09/12/2026) e X e Threads (ordem de Marcos, 28/12/2026): os seis perfis da empresa, nessa ordem.
+  // Decisão 4b (09/12/2026) e YouTube, X e Threads (ordem de Marcos, 28/12/2026): os sete perfis da empresa, nessa ordem.
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/demelloeng/', 'https://www.linkedin.com/company/demello-engenharia/',
-    'https://www.facebook.com/demelloeng/', 'https://x.com/demelloeng', 'https://www.threads.com/@demelloeng', 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30']);
+    'https://www.facebook.com/demelloeng/', 'https://www.youtube.com/@demelloengenharia', 'https://x.com/demelloeng', 'https://www.threads.com/@demelloeng', 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30']);
 });
 
 const SERVICE_SLUGS = [
@@ -105,7 +105,7 @@ const EXTERNAL_ALLOWED = [
   /^https:\/\/wa\.me\/(?:5541985124056|554498202552)$/, /^mailto:marcos@demelloeng\.com\.br$/, /^tel:\+55\d{10,11}$/,
   /^https:\/\/www\.instagram\.com\/demelloeng\/$/, /^https:\/\/www\.linkedin\.com\/company\/demello-engenharia\/$/,
   /^https:\/\/www\.facebook\.com\/demelloeng\/$/,   // Contato V02 (IT039): Facebook oficial, URL personalizada confirmada pelo proprietário
-  /^https:\/\/x\.com\/demelloeng$/, /^https:\/\/www\.threads\.com\/@demelloeng$/,   // X e Threads oficiais (ordem de Marcos, 28/12/2026)
+  /^https:\/\/www\.youtube\.com\/@demelloengenharia$/, /^https:\/\/x\.com\/demelloeng$/, /^https:\/\/www\.threads\.com\/@demelloeng$/,   // YouTube, X e Threads oficiais (ordem de Marcos, 28/12/2026)
   // P04: badge oficial do Simple Analytics (plano gratuito). O link é o do gerador oficial; a imagem é cópia local inalterada.
   /^https:\/\/www\.simpleanalytics\.com\?utm_source=demelloeng\.com\.br&utm_content=badge$/,
   /^https:\/\/www\.google\.com\/maps\/place\/\?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30$/,
@@ -314,11 +314,12 @@ test('menu V02: mesmos itens, ordem e destinos em todas as páginas V02; "Constr
   for (const file of PAGINAS_V02) assert.equal(normaliza(file, HTML[file]), referencia, `${file}: menu diferente do das demais páginas V02`);
 });
 
-test('rodapé de todas as páginas: as cinco redes oficiais, uma vez cada e na mesma ordem, no mesmo padrão dos links sociais', () => {
+test('rodapé de todas as páginas: as seis redes oficiais, uma vez cada e na mesma ordem, no mesmo padrão dos links sociais', () => {
   const redes = [
     ['https://www.instagram.com/demelloeng/', 'Instagram'],
     ['https://www.facebook.com/demelloeng/', 'Facebook'],
     ['https://www.linkedin.com/company/demello-engenharia/', 'LinkedIn'],
+    ['https://www.youtube.com/@demelloengenharia', 'YouTube'],
     ['https://x.com/demelloeng', 'X'],
     ['https://www.threads.com/@demelloeng', 'Threads'],
   ];
@@ -326,7 +327,7 @@ test('rodapé de todas as páginas: as cinco redes oficiais, uma vez cada e na m
   for (const file of ALL) {
     const rodape = HTML[file].match(/<footer[\s\S]*?<\/footer>/)[0].replace(/\r\n/g, '\n');
     for (const [href, rotulo] of redes) assert.equal(rodape.split(`href="${href}"`).length - 1, 1, `${file}: um único link do ${rotulo} no rodapé`);
-    assert.ok(rodape.includes(bloco), `${file}: ordem Instagram → Facebook → LinkedIn → X → Threads`);
+    assert.ok(rodape.includes(bloco), `${file}: ordem Instagram → Facebook → LinkedIn → YouTube → X → Threads`);
   }
 });
 
@@ -336,7 +337,7 @@ test('Contato: as mesmas redes do rodapé na lista "Redes sociais", com nome vis
   const itens = [...lista.matchAll(/<a class="rede" href="([^"]+)" target="_blank" rel="noopener"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/a>/g)].map((m) => [m[1], m[2]]);
   const rodape = html.match(/<footer[\s\S]*?<\/footer>/)[0];
   const noRodape = [...rodape.matchAll(/<a href="(https:\/\/[^"]+)" target="_blank" rel="noopener">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
-  assert.equal(itens.length, 5);
+  assert.equal(itens.length, 6);
   assert.deepEqual(itens, noRodape);
 });
 

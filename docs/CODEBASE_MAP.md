@@ -6,12 +6,12 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
-> **Atualização de 28/12/2026 — X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
-> - **Destinos:** `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026 (os dois perfis apontam para `demelloeng.com.br`). A ordem em todo lugar é Instagram, Facebook, LinkedIn, X e Threads.
+> **Atualização de 28/12/2026 — YouTube, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **Destinos:** `https://www.youtube.com/@demelloengenharia` (canal do vídeo "Os autos", já usado na Trajetória), `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026. A ordem no rodapé e no Contato é Instagram, Facebook, LinkedIn, YouTube, X e Threads.
 > - **Rodapé V02:** os links entram nas seis fontes: `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py`, `gerar-construir-ou-ampliar-v02.py` (as institucionais herdam), `gerar-guias-v01.py`, `footer.template.html` do catálogo e `index.html` (à mão). Nenhum CSS muda.
-> - **Contato:** copy nova `COPY_CONTATO_V05_20261228.md` (campos `REDE X` e `REDE THREADS`) e dois ícones próprios no gerador, no mesmo traço dos outros.
-> - **Dados para buscadores:** o `sameAs` da `ProfessionalService` da Home passa a seis perfis, e `llms-full.txt` lista os dois novos.
-> - **Testes:** `commercial_site` confere as cinco redes, uma vez cada e na mesma ordem, no rodapé de todas as páginas, e compara a lista do Contato com o rodapé. A calculadora (`/orcamento/`) tem rodapé próprio, sem redes, e não muda.
+> - **Contato:** copy nova `COPY_CONTATO_V05_20261228.md` (campos `REDE YOUTUBE`, `REDE X` e `REDE THREADS`) e três ícones próprios no gerador, no mesmo traço dos outros.
+> - **Dados para buscadores:** o `sameAs` da `ProfessionalService` da Home passa a sete perfis, e `llms-full.txt` lista os três novos.
+> - **Testes:** `commercial_site` confere as seis redes, uma vez cada e na mesma ordem, no rodapé de todas as páginas, e compara a lista do Contato com o rodapé. A calculadora (`/orcamento/`) tem rodapé próprio, sem redes, e não muda.
 
 > **Atualização de 24/12/2026 — Home: `disambiguatingDescription` do JSON-LD alinhada ao hero (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`index.html` (`ProfessionalService`):** inclui `projeto arquitetônico`, `as built`, `regularização` e `modelagem` junto a estrutural, hidrossanitário, incêndio, gás, terraplanagem e compatibilização BIM. Sem mudança visual nem alteração de URL ou `sitemap.xml` (já datado em `2026-12-24`).
@@ -269,7 +269,7 @@ site/
 
 ### 2.1 As 21 páginas HTML
 
-"Menu e rodapé V02" = menu com o botão `nav-build` e `footer.site-footer.rodape` com `rodape-grade` (inclui Instagram, Facebook, LinkedIn, X e Threads). Em todas as páginas menu e rodapé andam juntos (nenhuma mistura os dois).
+"Menu e rodapé V02" = menu com o botão `nav-build` e `footer.site-footer.rodape` com `rodape-grade` (inclui Instagram, Facebook, LinkedIn, YouTube, X e Threads). Em todas as páginas menu e rodapé andam juntos (nenhuma mistura os dois).
 
 | Página | Origem | Layout | Menu e rodapé |
 |---|---|---|---|
@@ -351,8 +351,8 @@ Cada mudança de texto, mesmo de uma frase, gera `V<NN+1>` novo. Cada serviço t
 
 | Arquivo | Papel |
 |---|---|
-| `docs/arquivo/contato-v02-20261103/COPY_CONTATO_V05_20261228.md` | Copy vigente (28/12/2026, a V04 de 09/12 mais as redes X e Threads): telefone principal da empresa (44) uma vez com WhatsApp e Ligar; em outros contatos, "Marcos, direto" (41, só WhatsApp) e e-mail; Instagram, Facebook e LinkedIn. Um campo por linha. As copies V02 e V03 ficam preservadas. |
-| `scripts/gerar-contato-v02.py` | Só biblioteca padrão; recusa campo a mais ou a menos; confere que cada valor da copy aparece no HTML; grava o SHA-256 da copy num comentário do `<head>`; saída com fim de linha LF, idêntica em duas gerações. Cabeçalho, menu, JSON-LD e rodapé V02 são constantes do gerador, assim como os sete ícones (SVG inline de autoria própria, sem arquivo, CDN nem licença de terceiros). |
+| `docs/arquivo/contato-v02-20261103/COPY_CONTATO_V05_20261228.md` | Copy vigente (28/12/2026, a V04 de 09/12 mais as redes YouTube, X e Threads): telefone principal da empresa (44) uma vez com WhatsApp e Ligar; em outros contatos, "Marcos, direto" (41, só WhatsApp) e e-mail; Instagram, Facebook e LinkedIn. Um campo por linha. As copies V02 e V03 ficam preservadas. |
+| `scripts/gerar-contato-v02.py` | Só biblioteca padrão; recusa campo a mais ou a menos; confere que cada valor da copy aparece no HTML; grava o SHA-256 da copy num comentário do `<head>`; saída com fim de linha LF, idêntica em duas gerações. Cabeçalho, menu, JSON-LD e rodapé V02 são constantes do gerador, assim como os oito ícones (SVG inline de autoria própria, sem arquivo, CDN nem licença de terceiros). |
 | `assets/css/contato-v02.css` | CSS pequeno, escopo `.contato-v02`; o resto vem de `servicos-v02.css` e `rodape-v02.css`. |
 
 Não usa `gerar-paginas-servico-v02.py` nem `layout_rico.py`. O rodapé é o mesmo das seis páginas lançadas (o teste `commercial_site` compara oito rodapés). Os links de contato da página ficam fora de `.topbar`, `.nav`, `.site-footer` e `.cta-band`, para o evento sair com a posição `contact_page`.
