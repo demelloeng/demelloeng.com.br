@@ -103,3 +103,18 @@ test('primeira abertura: maior parada da página (medida)', async ({ page }) => 
   test.info().annotations.push({ type: 'primeira abertura', description: texto });
   console.log(texto);
 });
+
+test('voltar: a tela nova já nasce no histórico (voltar na hora não sai da calculadora)', async ({ page }) => {
+  await bloquearExterno(page);
+  await page.goto('/orcamento/');
+  await expect(titulo(page)).toHaveText('O que você precisa resolver?');
+  await page.evaluate(() => {
+    const push = history.pushState.bind(history); let empurrou = false;
+    history.pushState = (...a) => { empurrou = true; return push(...a); };
+    new MutationObserver(() => { if (window.__naHora === undefined && document.querySelector('h1')?.textContent === 'O que você vai fazer?') window.__naHora = empurrou; })
+      .observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  await construir(page).click();
+  await expect(titulo(page)).toHaveText('O que você vai fazer?');
+  expect(await page.evaluate(() => window.__naHora)).toBe(true);
+});

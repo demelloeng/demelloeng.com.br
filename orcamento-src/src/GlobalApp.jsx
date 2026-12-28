@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Check,CaretDown,PencilSimple,X,DownloadSimple,ClipboardText,Plus} from '@phosphor-icons/react';
 import {REFORMA,DISPLAY_LABELS,nodes,routes,starts,keyOf,titleOf,isProject,valid,toggle,updateAnswer,switchRoute,advance,routeNodes,summary,suggestedServices,safetyHold,missingData,ufs,areaZeroValid,HOURLY,canBuildArea,montar,openRooms,roomTarget} from './journey.mjs';
 import {packageForCRMv2} from './payload_v2.mjs';
@@ -241,7 +241,8 @@ export function App(){
   window.addEventListener('popstate',onPop);
   return()=>window.removeEventListener('popstate',onPop);
  },[]);
- useEffect(()=>{
+ // No mesmo instante da tela nova: se o registro viesse depois da pintura, quem voltasse logo em seguida sairia da calculadora.
+ useLayoutEffect(()=>{
   const n=nav.current;
   if(n.popping){n.popping=false;return;}
   const base={id,history,session:n.session};
