@@ -34,15 +34,13 @@ async function stubExternal(context, {waitForFirst} = {}) {
 const next = (page) => page.getByRole('button', {name: 'Continuar', exact: true}).click();
 
 async function choose(page, name) {
-  await page.getByRole('radio', {name, exact: true}).check();
-  await next(page);
+  await page.getByRole('radio', {name, exact: true}).click();   // resposta única: a próxima pergunta abre sozinha
 }
 
 async function location(page) {
   await page.getByRole('combobox', {name: 'UF', exact: true}).selectOption('PR');
   await page.getByRole('combobox', {name: 'Município'}).fill('Curitiba');
   await page.getByRole('option', {name: 'Curitiba', exact: true}).click();
-  await next(page);
 }
 
 async function fillContact(page, label) {
