@@ -11,6 +11,7 @@ import { plantar } from './arvores.mjs?v=1';
 
 const caixa = document.getElementById('caixa');
 const movel = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+const emPe = movel && innerHeight > innerWidth;
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
 const CORES = { terreno: 0x2b3b4b, entorno: 0x4c6177, piscina: 0x4fa3e0, pisos: 0xaebfcf, estrutura: 0xd3dde8, paredes: 0xe9eef3, escadas: 0x86a0ba, portas: 0x9db2c7, janelas: 0x56789a, vidros: 0x8ec9f5, cobertura: 0x3a72ad, mobiliario: 0x7f97b0, arvores: 0x5f8fae };
@@ -72,14 +73,20 @@ maquete({
   textoCarregando: 'Carregando a Chácara Primavera…',
   rotuloDialogo: 'Maquete 3D da Chácara Primavera',
   chao: 'min',
-  corteInicial: 0.74,          // o plano do corte passa pelo salão
+  corteInicial: emPe ? 0.323 : 0.587,   // o plano do corte passa pelo salão nas duas aberturas
   arestaVariavel: true,        // o contorno é forte no Projeto e suave no Realista
   oclusao: { raio: 1.2 },
   montagemAbertaMs: 9000,      // aberta, a primeira vez conta a obra inteira, devagar
-  vistas: {
-    '3d': { dir: [0.62, 0.42, 1], fov: 30, margem: 1.06 },
+  // em pé, no celular, a câmera olha ao longo do lote: a rodovia corre pela direita e o conjunto inteiro cabe na largura
+  vistas: emPe ? {
+    '3d': { dir: [0.694, 0.719, 0.036], fov: 22, margem: 1.15 },
+    frente: { dir: [0, 0.24, 1], fov: 30, margem: 1.75 },
+    corte: { dir: [0.35, 0.42, 1], fov: 30, margem: 1.4 },
+    planta: { dir: [1, 10000, 0], fov: 7, margem: 1.12 },
+  } : {
+    '3d': { dir: [0.68, 0.46, 0.95], fov: 30, margem: 1.0 },
     frente: { dir: [0, 0.24, 1], fov: 30, margem: 1.05 },
-    planta: { dir: [0, 1, 0.0001], fov: 7, margem: 0.58 },
+    planta: { dir: [0, 1, 0.0001], fov: 7, margem: 0.43 },
   },
   // na ordem da obra: o pilar antes do piso elevado, a parede antes do telhado, as árvores por último
   camadas: [
@@ -101,8 +108,8 @@ maquete({
   modelos: {
     chacara: {
       glb: caixa.dataset.glb, meta: caixa.dataset.meta,
-      // abre no salão, na piscina, nos chalés e na casa da árvore; em pé, no celular, só da piscina à casa da árvore
-      foco: () => (movel && innerHeight > innerWidth ? [3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8]),
+      // abre com o conjunto inteiro: das construções ao portal, com a cerca e a rodovia em volta
+      foco: () => (emPe ? null : [1, 2, 3, 4, 5, 6, 7, 8, 9]),
       sub: 'Chácara Primavera, obra modelada em BIM',
       dica: 'Chácara Primavera, obra real modelada em BIM pela DEMELLO. Passe o mouse ou toque nas peças.',
     },
