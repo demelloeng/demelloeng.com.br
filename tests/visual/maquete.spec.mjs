@@ -166,9 +166,8 @@ test.describe('arquitetura V03: estilos, vistas e chegada pela Home', () => {
     await page.locator('[data-vista="frente"]').click();
     await expect(page.locator('[data-vista="frente"]')).toHaveText('Fachada');
     await expect(page.locator('[data-vista="frente"]')).toHaveAttribute('aria-checked', 'true');
-    const tudo = page.locator('#ver-tudo');
-    await tudo.click();
-    await expect(tudo).toHaveAttribute('aria-pressed', 'true');
+    // em pé, no celular, a maquete já abre com o lote inteiro: o botão não teria o que fazer e não aparece
+    await expect(page.locator('#ver-tudo')).toBeHidden();
     // um botão por camada, sem o de vidros (ele acompanha as janelas)
     await expect(page.locator('#camadas .chip')).toHaveText(['Terreno', 'Entorno', 'Estrutura', 'Pisos', 'Escadas e guarda-corpos', 'Paredes', 'Portas', 'Janelas', 'Piscina', 'Mobiliário', 'Cobertura', 'Árvores']);
     const arvores = page.locator('#camadas .chip', { hasText: 'Árvores' });
@@ -177,6 +176,27 @@ test.describe('arquitetura V03: estilos, vistas e chegada pela Home', () => {
     await page.keyboard.press('Escape');
     await expect(caixa).toHaveAttribute('role', 'button', { timeout: 5_000 });
     await expect(caixa).toBeFocused();
+    expect(erros).toEqual([]);
+  });
+
+  test('no computador, Ver o lote todo liga e desliga', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await bloquearExterno(page);
+    const erros = errosDeConsole(page);
+    await page.goto(PAGINA);
+    const caixa = page.locator('#caixa');
+    await caixa.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      await caixa.focus();
+      await page.keyboard.press('Enter');
+      await expect(caixa).toHaveAttribute('role', 'dialog', { timeout: 1_500 });
+    }).toPass({ timeout: 120_000 });
+    const tudo = page.locator('#ver-tudo');
+    await tudo.click();
+    await expect(tudo).toHaveAttribute('aria-pressed', 'true');
+    await tudo.click();
+    await expect(tudo).toHaveAttribute('aria-pressed', 'false');
     expect(erros).toEqual([]);
   });
 
