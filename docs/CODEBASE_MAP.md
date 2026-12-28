@@ -6,6 +6,8 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — calculadora: rodapé solto no celular (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado. Em `orcamento-src/src/styles.css`, até 900 px de largura ou 500 px de altura (celular deitado), `.site-footer` e `.demo-bar` deixam de ser fixos e viram o fim da página: `--footer` vale 0. No computador nada muda. O selo do Simple Analytics fica à vista no fim, com opacidade 0,7, porque o plano grátis exige que ele apareça (`docs.simpleanalytics.com/free-plan-badge`). Testes: `p04_transversais.test.mjs` e `tests/visual/calculadora-rodape.spec.mjs`.
+
 > **Atualização de 28/12/2026 — YouTube, TikTok, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **Destinos:** `https://www.youtube.com/@demelloengenharia` (canal do vídeo "Os autos", já usado na Trajetória), `https://www.tiktok.com/@demello.eng`, `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026. A ordem no rodapé e no Contato é Instagram, Facebook, LinkedIn, YouTube, TikTok, X e Threads.
 > - **Rodapé V02:** os links entram nas seis fontes: `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py`, `gerar-construir-ou-ampliar-v02.py` (as institucionais herdam), `gerar-guias-v01.py`, `footer.template.html` do catálogo e `index.html` (à mão). Nenhum CSS muda.

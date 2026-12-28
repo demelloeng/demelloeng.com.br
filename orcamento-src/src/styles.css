@@ -508,6 +508,21 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media(max-width:360px){
   .global-v1{--footer:200px}
 }
+/* Celular (28/12/2026, ordem de Marcos): o rodapé e a faixa da estimativa saem da tela e viram o fim da página. Fixos, ocupavam
+   184 px (28% da tela de um iPhone com a barra do navegador). Vale também para o celular deitado, que passa de 900 px de largura.
+   O selo do Simple Analytics fica, porque o plano grátis exige que ele apareça; aqui, no fim e discreto. */
+@media(max-width:900px),(max-height:500px){
+  .global-v1{--footer:0px}
+  .global-v1 .site-footer{position:static;height:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 24px 14px;text-align:center}
+  .global-v1 .site-footer .progress{flex:none;width:100%}
+  .global-v1 .site-footer nav{order:1;flex-wrap:wrap;justify-content:center;gap:0 24px}
+  .global-v1 .site-footer nav button{min-height:44px;font-size:14px}
+  .global-v1 .site-footer nav .sa-badge{flex-basis:100%;justify-content:center;min-height:44px;opacity:.7}
+  .global-v1 .site-footer nav .sa-badge:is(:hover,:focus-visible){opacity:1}
+  .global-v1 .demo-bar{position:static;height:auto;min-height:34px;font-size:12px}
+  /* sem o rodapé fixo, o Continuar vem logo depois da resposta, e não colado no pé da tela */
+  .global-v1 .question-panel .actions{margin-top:0}
+}
 @media print{
   .global-v1 .site-footer{height:auto}
 }
