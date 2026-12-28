@@ -6,6 +6,11 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — funil da estimativa: a calculadora avança sozinha na resposta única (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`orcamento-src/src/auto_advance.mjs` (novo):** regras puras. `picksOne` diz quais perguntas avançam com o toque; `createPointerWatch` separa o toque da seta do teclado, que também dispara clique e não avança; `opensOnField` e `pickDelay` abrem a pergunta de digitar com o cursor no campo; `FLOOR_PICKS` são as opções de pavimentos; `SETTLE` protege a tela nova do clique duplo.
+> - **`GlobalApp.jsx`:** `go(respostas)` é o avanço único (Continuar, toque, "Ainda não sei" e confirmação de projetos). O Continuar some nas perguntas de escolha até haver resposta e volta com ela (Voltar, teclado). "Ainda não sei" nas áreas passa de caixa a botão e grava o mesmo valor. `pickers.jsx`: tocar no município avança, e a UF escolhida por toque leva o cursor ao município.
+> - Transições (`journey.mjs`), preço, payload e eventos de medição não mudam: `estimate_step_viewed` continua saindo da troca de tela. Testes: `p01_confiabilidade.test.mjs` e `tests/visual/calculadora-avanco.spec.mjs`.
+
 > **Atualização de 24/12/2026 — Home: `disambiguatingDescription` do JSON-LD alinhada ao hero (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`index.html` (`ProfessionalService`):** inclui `projeto arquitetônico`, `as built`, `regularização` e `modelagem` junto a estrutural, hidrossanitário, incêndio, gás, terraplanagem e compatibilização BIM. Sem mudança visual nem alteração de URL ou `sitemap.xml` (já datado em `2026-12-24`).
 

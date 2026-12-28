@@ -36,8 +36,7 @@ for (const [nome, viewport] of TAMANHOS) {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Girar maquete' })).toBeVisible();
     // avançar mantém o mesmo palco (computador) e a escolha de pausar
-    await page.getByRole('radio', { name: /^Construir, ampliar ou reformar/ }).check();
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await page.getByRole('radio', { name: /^Construir, ampliar ou reformar/ }).click();   // a próxima pergunta abre sozinha
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você vai fazer?');
     if (nome === 'computador') {
       await expect(page.locator('.mq-stage.mq-v5')).toHaveAttribute('data-3d', 'ready');
