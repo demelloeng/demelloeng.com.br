@@ -10,6 +10,7 @@
 import { derivePricingInputs } from './payload_v2.mjs';
 import { routeNodes } from './journey.mjs';
 import { programValid } from './architecture_estimator.mjs';
+import { respostaValida, areaDaResposta, tipoDe } from './comodos.mjs';
 import { MAX_DECLARED_FLOORS } from './maquete5_building.mjs';
 
 const num = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
@@ -42,9 +43,9 @@ export function maquetteFacts(answers) {
     return null;
   }
   const prog = active.has('ARQ_PROG') && programValid(a.arq_programa) ? a.arq_programa : null;
-  const floors = (active.has('CA5') ? floorsOf(a.CA5) : null) ?? (prog ? Number(prog.pavimentos) : null);
+  let floors = (active.has('CA5') ? floorsOf(a.CA5) : null) ?? (prog ? Number(prog.pavimentos) : null);
   const ca6 = active.has('CA6') ? raw(a.CA6) : null;
-  const standard = STANDARDS.includes(ca6) ? ca6 : prog ? prog.padrao : null;
+  let standard = STANDARDS.includes(ca6) ? ca6 : prog ? prog.padrao : null;
   const has = (k) => pi[k] !== null && pi[k] !== undefined;
   let area = null;
   if (has('area_total')) {
@@ -74,7 +75,20 @@ export function maquetteFacts(answers) {
   scope.work = ca1 === 'Construir do zero' ? 'new' : ca1 === 'Ampliar um imóvel existente' ? 'extend' : ca1 === 'Reformar sem aumentar a área' ? 'reform' : null;
   const nNew = num(pi.area_new); const nTot = num(pi.area_total);
   scope.extendRatio = scope.work === 'extend' && nNew && nTot && nNew < nTot ? nNew / nTot : null;
-  return { pi, floors, standard, area, scope };
+  // obra montada pelos ambientes: só enquanto a resposta vale para o tipo e a etapa está na jornada
+  const tipo = tipoDe(raw(a.property));
+  const amb = (id, modo) => (active.has(id) && respostaValida(a[id], tipo, modo) ? a[id] : null);
+  const base = amb('CA_COMODOS', 'tudo') ?? amb('CA_COM_HOJE', 'hoje');
+  const novo = amb('CA_COM_NOVO', 'novo');
+  const reforma = amb('CA_COM_REFORMA', 'reforma');
+  const programa = base || novo || reforma ? { tipo, base, novo, reforma, areaNova: novo ? areaDaResposta(novo, 'novo') : null, aguardaNovo: !novo && active.has('CA_COM_NOVO'), areaHoje: active.has('CA_EXISTING') && a.CA_EXISTING?.unknown === false ? num(pi.area_existing) : null } : null;
+  if (programa) {
+    const v = base ?? novo ?? reforma;
+    // em "Já sei o serviço" não há pergunta de pavimentos nem de padrão: valem os escolhidos junto com os ambientes
+    if (floors === null && base) floors = Number(base.pavimentos);
+    if (standard === null && !active.has('CA6')) standard = v.padrao;
+  }
+  return { pi, floors, standard, area, scope, programa };
 }
 
 export function maquete5Input(answers) {
@@ -83,7 +97,8 @@ export function maquete5Input(answers) {
   const { pi } = f;
   return {
     areaProj: num(pi.area_fundacao),
-    areaTotal: f.area && f.area.kind === 'building' ? num(f.area.value) : null,   // só a área da edificação
+    // só a área da edificação; com a ampliação montada pelos ambientes, a casa é a que existe e a parte nova vai ao lado
+    areaTotal: f.programa && f.scope.work === 'extend' ? f.programa.areaHoje : f.area && f.area.kind === 'building' ? num(f.area.value) : null,
     areaTerreno: num(pi.area_terreno),
     floors: f.floors,
     // o motor não tem código para Industrial; a maquete lê a resposta ativa para desenhar o galpão (o preço não muda)
@@ -95,6 +110,7 @@ export function maquete5Input(answers) {
     foundationOnly: f.scope.foundationOnly,
     work: f.scope.work,
     extendRatio: f.scope.extendRatio,
+    programa: f.programa,
   };
 }
 

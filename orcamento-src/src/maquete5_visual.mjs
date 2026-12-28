@@ -3,8 +3,8 @@
 
 // Tipo de superfície de cada peça (vai por instância no atributo `aK`)
 const KIND = {
-  parede: 1, tinta_areia: 1, tinta_palha: 1, tinta_fendi: 1, tinta_gelo: 1, tinta_terracota: 1, tinta_salvia: 1, tinta_azul: 1, tinta_petroleo: 1, neutro: 1,
-  concreto: 2, fundacao: 2, laje: 12, escada: 12, madeira: 3, pedra: 4, deck: 5, piso: 6, porta: 8, telhado: 7, fundo: 11,
+  parede: 1, tinta_areia: 1, tinta_palha: 1, tinta_fendi: 1, tinta_gelo: 1, tinta_terracota: 1, tinta_salvia: 1, tinta_azul: 1, tinta_petroleo: 1, neutro: 1, louca: 0, tampo: 0,
+  concreto: 2, fundacao: 2, laje: 12, escada: 12, madeira: 3, nogueira: 3, carvalho: 3, pedra: 4, deck: 5, assoalho: 5, ceramica: 6, porcelanato: 6, piso: 6, porta: 8, telhado: 7, fundo: 11,
 };
 export function surfaceKind(p) {
   if (p.name === 'Portão de doca') return 9;

@@ -18,7 +18,7 @@ const TOUR_LAYERS=['estrutura','hidrossanitario','drenagem','eletrica','incendio
 // O que a maquete mostra quando a pessoa aponta ou escolhe uma opção da primeira pergunta: [vista, montar de novo]
 const FOCUS_VIEW={build:['conjunto',true],regularize:['planta'],problem:['corte'],known:['disciplinas'],support:['pavimentos']};
 
-export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=null}){
+export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=null,rooms=false,room=null}){
  const [spin,setSpinState]=useState(()=>spinPref&&!reduced);
  const setSpin=on=>{spinPref=on;setSpinState(on);};
  const [tourTag,setTourTag]=useState(null);
@@ -26,9 +26,9 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
  const tourAt=useRef(0);
  const smooth=useRef(false);
  const stage=useRef(null),host=useRef(null),api=useRef(null);
- const scaleBox=useRef(null),scaleBar=useRef(null),scaleTxt=useRef(null),levels=useRef(null),scrub=useRef(null),stageName=useRef(null),crono=useRef(null),prevWork=useRef(null);
+ const scaleBox=useRef(null),scaleBar=useRef(null),scaleTxt=useRef(null),levels=useRef(null),names=useRef(null),scrub=useRef(null),stageName=useRef(null),crono=useRef(null),prevWork=useRef(null);
  const [ready,setReady]=useState(false);
- const [view,setView]=useState('conjunto');
+ const [view,setView]=useState(rooms?'comodos':'conjunto');
  // R11: ampliação voluntária do palco no MESMO nó (classe CSS): mesma cena, mesmo estado, nenhum segundo canvas.
  const [full,setFull]=useState(false);
  const back=useRef(null);
@@ -49,8 +49,10 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
  const [floor,setFloor]=useState(0);
  const [pick,setPick]=useState(null);
  const [layers,setLayers]=useState([]);
- const latest=useRef({spec,view});
- latest.current={spec,view};
+ const firstRooms=useRef(true),hadNew=useRef(0);
+ const lastRoom=useRef(null);lastRoom.current=room;
+ const latest=useRef({spec,view,rooms});
+ latest.current={spec,view,rooms};
  const specKey=JSON.stringify(spec);
 
  // Chamado pela cena a cada quadro desenhado: atualiza escala, níveis e etapa direto no DOM (sem renderizar o React por quadro).
@@ -67,6 +69,13 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
    const lv=a.levels();
    while(box.children.length<lv.length)box.append(document.createElement('span'));
    [...box.children].forEach((el,i)=>{const l=lv[i];el.hidden=!l;if(l){el.textContent=l.label;el.style.left=`${Math.max(l.x,el.offsetWidth+6).toFixed(1)}px`;el.style.top=`${l.y.toFixed(1)}px`;}});
+  }
+  // Nome de cada cômodo sobre o piso dele. Se dois nomes se encostam, fica o do cômodo recém-posto ou o do maior.
+  const nb=names.current;
+  if(nb){
+   const ls=a.rooms().sort((p,q)=>(q.key===lastRoom.current)-(p.key===lastRoom.current)||q.a-p.a),put=[];
+   while(nb.children.length<ls.length)nb.append(document.createElement('span'));
+   [...nb.children].forEach((el,i)=>{const l=ls[i];if(!l){el.hidden=true;return;}el.hidden=false;if(el.textContent!==l.label)el.textContent=l.label;const w=el.offsetWidth/2+3,W=nb.clientWidth;if(W)l.x=Math.max(w,Math.min(W-w,l.x));const h=el.offsetHeight/2+3,livre=[0,-13,13,-22,22].map(dy=>l.y+dy).find(ny=>!put.some(([x,y,pw,ph])=>Math.abs(x-l.x)<w+pw&&Math.abs(y-ny)<h+ph));el.classList.toggle('now',l.key===lastRoom.current);if(livre===undefined){el.hidden=true;return;}put.push([l.x,livre,w,h]);el.style.left=`${l.x.toFixed(1)}px`;el.style.top=`${livre.toFixed(1)}px`;});
   }
   const p=a.progress();
   if(scrub.current&&document.activeElement!==scrub.current)scrub.current.value=String(Math.round(p*1000));
@@ -114,6 +123,8 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
    const ls=sc.layers().filter(l=>l!=='volume');
    setLayers(ls);
    setIsolate(cur=>{if(cur&&!ls.includes(cur)){sc.setIsolate(null);return null;}return cur;});
+   // o andar em que o ambiente recém-posto ficou; no prédio, os apartamentos
+   if(latest.current.rooms){const pr=latest.current.spec.programa,novo=pr?(pr.novo?2:1):0;if(novo!==hadNew.current){hadNew.current=novo;firstRooms.current=true;}const f=room?sc.roomFloor(room):-1;if(f>=0||firstRooms.current||room){const g=f>=0?f:sc.vista();sc.setPlanFloor(g);setFloor(g);}firstRooms.current=false;}
    setFloor(cur=>{if(cur>=latest.current.spec.floors){sc.setPlanFloor(0);return 0;}return cur;});
    // "Construir do zero" e "Orçamento e cronograma" respondem ao clique montando a obra de novo
    const now={work:latest.current.spec.work??null,schedule:!!latest.current.spec.schedule,frame:!!latest.current.spec.roofFrame},was=prevWork.current;
@@ -125,6 +136,9 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
  },[specKey,ready]);
  useEffect(()=>{const a=api.current;if(!a)return;if(smooth.current&&view!=='corte'&&view!=='planta')a.tourView(view);else a.setView(view);},[view,ready]);
  useEffect(()=>{api.current?.setSpin(spin);},[spin,ready]);
+ // Pergunta dos cômodos: a casa se abre; ao seguir, se fecha. É a mesma cena, só muda a vista.
+ const wasRooms=useRef(rooms);
+ useEffect(()=>{if(rooms===wasRooms.current)return;wasRooms.current=rooms;firstRooms.current=true;setView(rooms?'comodos':'conjunto');},[rooms]);
  useEffect(()=>{api.current?.setRoof(roofOff);},[roofOff,ready]);
  const touring=tour&&spin&&!reduced&&!focus&&ready;
  smooth.current=tour&&spin&&!reduced;
@@ -154,13 +168,13 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
   setIsolate(null);sc.setIsolate(null);setView(f[0]);if(f[1])sc.replay();setTourTag(null);
  },[focus,tour,ready]);
  useEffect(()=>{if(!touring&&!focus)setTourTag(null);},[touring,focus]);
- useEffect(()=>{if(!tour){setView('conjunto');setIsolate(null);api.current?.setIsolate(null);setTourTag(null);}},[tour]);
+ useEffect(()=>{if(!tour){setView(wasRooms.current?'comodos':'conjunto');setIsolate(null);api.current?.setIsolate(null);setTourTag(null);}},[tour]);
 
  const pickIsolate=id=>{setIsolate(id);api.current?.setIsolate(id);};
  const pickFloor=i=>{setFloor(i);api.current?.setPlanFloor(i);};
 
  return <>
-  <div className={`mq-stage mq-v5${full?' is-full':''}${touring?' is-touring':''}`} ref={stage} onClickCapture={e=>{if(tour&&spin&&!e.target.closest('.v5-spin'))setSpin(false);}} data-3d={ready?'ready':'loading'} role={full?'dialog':undefined} aria-modal={full?'true':undefined} aria-label={full?'Maquete ampliada':undefined}>
+  <div className={`mq-stage mq-v5${full?' is-full':''}${touring?' is-touring':''}${rooms?' is-rooms':''}`} ref={stage} onClickCapture={e=>{if(tour&&spin&&!e.target.closest('.v5-spin'))setSpin(false);}} data-3d={ready?'ready':'loading'} role={full?'dialog':undefined} aria-modal={full?'true':undefined} aria-label={full?'Maquete ampliada':undefined}>
    <div className="mq-host" ref={host} onPointerDown={()=>{if(spin)setSpin(false);}} onKeyDown={e=>{if(spin&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))setSpin(false);}} tabIndex={ready?0:-1} role={ready?'group':undefined} aria-label={ready?`${label} Arraste para girar; toque em uma peça para ver o nome.`:undefined}/>
    {!ready&&<p className="v5-loading" role="status">Carregando a maquete…</p>}
    <div className="v5-topleft">
@@ -171,6 +185,7 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
    {full&&<button type="button" className="v5-close" onClick={closeFull}>Fechar ✕</button>}
    <div className="v5-zoom">{!reduced&&(tour||view==='conjunto')&&<button type="button" className="v5-spin" aria-label={spin?'Pausar giro':'Girar maquete'} title={spin?'Pausar giro':'Girar maquete'} onClick={()=>setSpin(!spin)}>{spin?'❚❚':'▶'}</button>}{!full&&<button type="button" aria-label="Ampliar maquete" title="Ampliar maquete" onClick={openFull}>⤢</button>}<button type="button" aria-label="Aproximar" onClick={()=>api.current?.zoomBy(0.87)}>+</button><button type="button" aria-label="Afastar" onClick={()=>api.current?.zoomBy(1.15)}>−</button></div>
    <div className="v5-levels" ref={levels} aria-hidden="true"/>
+   <div className="v5-rooms" ref={names} aria-hidden="true"/>
    {pick&&<div className="v5-pick" role="status" aria-live="polite"><b>{pick.name} <i>· {pick.layerLabel}</i></b>{pick.note}</div>}
    <div className="v5-bottom">
     <div className="v5-tool">
@@ -179,7 +194,7 @@ export function Stage5({spec,mobile,reduced,label,onFail,facts,tour=false,focus=
       {layers.map(l=><button key={l} type="button" className="v5-chip" aria-pressed={isolate===l} onClick={()=>pickIsolate(l)}><i style={{background:LAYER_COLOR[l]}}/>{LAYER_LABEL[l]}</button>)}
      </>}
      {view==='corte'&&<label>Posição do corte <input type="range" min="5" max="95" defaultValue="36" aria-label="Posição do corte" onInput={e=>api.current?.setCut(Number(e.target.value)/100)}/></label>}
-     {view==='planta'&&spec.floors>1&&Array.from({length:spec.floors},(_,i)=><button key={i} type="button" className="v5-chip" aria-pressed={floor===i} onClick={()=>pickFloor(i)}>{i===0?'Térreo':`${i+1}º pav.`}</button>)}
+     {(view==='planta'||view==='comodos')&&spec.floors>1&&!spec.shed&&Array.from({length:view==='comodos'?2:spec.floors},(_,i)=><button key={i} type="button" className="v5-chip" aria-pressed={floor===i} onClick={()=>pickFloor(i)}>{i===0?'Térreo':view==='comodos'&&spec.kind==='PREDIO'?'Apartamentos':`${i+1}º pav.`}</button>)}
     </div>
     <div className="v5-row">
      {/* R06: atalho principal — Ver por dentro (Corte) / Voltar ao exterior (Conjunto) */}

@@ -6,6 +6,14 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — calculadora: "Ainda não sei" a área monta a obra pelos ambientes (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **Fluxo:** nas perguntas de área de Construir (obra nova, ampliação e reforma) e em "Já sei o serviço", o botão grava `{unknown, montar:true}`. Depois do tipo de empreendimento, `journey.mjs` abre os nós `CA_COMODOS`, `CA_COM_HOJE`, `CA_COM_NOVO` ou `CA_COM_REFORMA`, e a soma responde a pergunta de área (`origem:'comodos'`), o padrão e os pavimentos. "Outro" segue sem a área. Área digitada desfaz os ambientes.
+> - **`orcamento-src/src/comodos.mjs` (novo):** tabela de medidas, conta, textos e passos do celular, sem DOM. Cada medida tem `fonte`: `casa`, `norma` ou `sugestao`. Sugestão não tem fonte e espera revisão do responsável técnico.
+> - **`pickers.jsx` (`RoomsForm`) e `GlobalApp.jsx`:** no computador, a pergunta inteira; até 900 px, uma decisão por vez, com a maquete em cima.
+> - **`maquete5_ambientes.mjs` (novo):** porta de `comodos_planta`, `comodos_casa`, `ambientes_planta`, `ambientes_edificio` e `mobilia` (novos). Entra por `import()` só no toque em "Ainda não sei" (`carregaAmbientes`, em `maquete5_building.mjs`). Sem ele, a maquete fica no volume de sempre e a conta segue.
+> - **Maquete:** vista `comodos` (corte na altura das janelas), nomes sobre o piso, móveis ilustrativos. Prédio, loja e galpão passam a mudar de fachada com o padrão Econômico e Alto também fora desta pergunta. Casa e padrão Médio ficam iguais.
+> - Motor de preço, tabela de preços e payload não mudam. `analytics.mjs` e `analytics-sink.js` só ganham os quatro nomes de etapa. Testes: `comodos.test.mjs` e `tests/visual/calculadora-comodos.spec.mjs`.
+
 > **Atualização de 28/12/2026 — calculadora: rodapé solto no celular (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado. Em `orcamento-src/src/styles.css`, até 900 px de largura ou 500 px de altura (celular deitado), `.site-footer` e `.demo-bar` deixam de ser fixos e viram o fim da página: `--footer` vale 0. No computador nada muda. O selo do Simple Analytics fica à vista no fim, com opacidade 0,7, porque o plano grátis exige que ele apareça (`docs.simpleanalytics.com/free-plan-badge`). Testes: `p04_transversais.test.mjs` e `tests/visual/calculadora-rodape.spec.mjs`.
 
 > **Atualização de 28/12/2026 — YouTube, TikTok, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.

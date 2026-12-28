@@ -1,4 +1,6 @@
 import {useEffect,useId,useRef,useState} from 'react';
+import {Minus,Plus} from '@phosphor-icons/react';
+import {programa,mudar,pode,respostaValida,areaDaResposta,fraseArea,efeitoDoPadrao,PADROES} from './comodos.mjs';
 import {ufs} from './flow.mjs';
 import {loadCatalog,getIndex,search} from './municipios.mjs';
 import {contactCheck,parsePhone} from './phone.mjs';
@@ -64,5 +66,26 @@ export function ContactFields({value,onChange}){
   {field('whatsapp','WhatsApp','tel',{autoComplete:'tel',inputMode:'tel',maxLength:24,placeholder:'(41) 98765-4321'})}
   {phone&&phone.ok&&<p className="field-hint ok" role="status">Vamos usar {phone.display}. Se estiver errado, corrija antes de enviar.</p>}
   {field('email','E-mail','email',{autoComplete:'email',inputMode:'email',maxLength:160})}
+ </div>;
+}
+
+// Ambientes da obra: quem não sabe a área escolhe o que quer. Cada toque muda a maquete e a área na hora.
+// Um só na obra: marca e desmarca, como nas outras perguntas. Mais de um: menos e mais. Fileira de botões: escolha única.
+// `passo`: no celular, só aquele pedaço da resposta aparece; `onPicked` avisa que uma escolha única foi tocada.
+export function RoomsForm({value:v,modo,onChange,passo=null,onPicked}){
+ const p=programa(v.tipo,modo),de=id=>p.itens.find(c=>c.id===id),um=passo!==null,mostra=id=>!um||passo===id;
+ const set=(id,sentido)=>{const n=mudar(v,modo,id,sentido);if(n!==v)onChange(n,sentido>0?`${id}-${n.qtd[id]}`:null);};
+ const escolhe=(n,k)=>{onChange(n,k);if(um)onPicked?.();};
+ const fila=(nome,titulo,lista,atual,toca,legenda=true)=><fieldset className={`choices floor-picks rooms-row rooms-${lista.length}`}><legend className={legenda&&!um?'rooms-cap':'sr-only'}>{titulo}</legend>{lista.map(([k,t,m])=><label className={`choice ${atual===k?'selected':''}`} key={k}><span>{t}{m!=null&&<small>{m} m²</small>}</span><input type="radio" name={`rooms-${nome}`} checked={atual===k} onChange={()=>toca(k)} onClick={()=>{if(um&&atual===k)onPicked?.();}}/></label>)}</fieldset>;
+ const conta=(c,n,menos,mais,podeMenos,podeMais)=><div className={`choice ${n?'selected':''}`} key={c.varios} role="group" aria-label={c.varios}><span>{um?c.curto??c.varios:c.varios}</span><div className="stepper"><button type="button" aria-label={`Menos: ${c.um}`} disabled={!podeMenos} onClick={menos}><Minus size={18}/></button><output aria-live="polite">{n}</output><button type="button" aria-label={`Mais: ${c.um}`} disabled={!podeMais} onClick={mais}><Plus size={18}/></button></div></div>;
+ const andares=Number(v.pavimentos),comAndar=!p.parte,area=areaDaResposta(v,modo);
+ return <div className={`rooms-form${um?' is-step':''}`}>
+  {mostra('andar')&&comAndar&&p.pavimentos&&fila('floors','Pavimentos',p.pavimentos,v.pavimentos,k=>escolhe({...v,pavimentos:k},null),false)}
+  {mostra('padrao')&&<>{fila('padrao','Padrão',PADROES.map(t=>[t,t,areaDaResposta({...v,padrao:t},modo)]),v.padrao,k=>escolhe({...v,padrao:k},v.tipo==='predio'?'vista':null))}<p className="small-note rooms-why">{efeitoDoPadrao(v.tipo,modo)}</p></>}
+  {mostra('tam')&&p.aberto&&fila('tam',p.aberto.legenda,p.parte?[['0','Não'],...p.aberto.tam]:p.aberto.tam,v.tam,k=>{const n={...v,tam:k};if(respostaValida(n,v.tipo,modo))escolhe(n,null);})}
+  {mostra('vezes')&&<fieldset className="choices rooms-many"><legend className="sr-only">Quantos de cada</legend>{comAndar&&p.andares&&conta({um:'Pavimento',varios:'Pavimentos, com o térreo',curto:'Pavimentos'},andares,()=>onChange({...v,pavimentos:String(andares-1)},null),()=>onChange({...v,pavimentos:String(andares+1)},null),andares>p.andares.min,andares<p.andares.max)}{p.vezes.map(id=>conta(de(id),v.qtd[id],()=>set(id,-1),()=>set(id,1),pode(v,modo,id,-1),pode(v,modo,id,1)))}</fieldset>}
+  {mostra('um')&&<fieldset className={`choices rooms-one${v.tipo==='casa'?' rooms-one-3':''}`}><legend className="sr-only">Também quer</legend>{p.um.map(de).map(c=><label className={`choice ${v.qtd[c.id]?'selected':''}`} key={c.id}><span>{c.um}</span><input type="checkbox" checked={!!v.qtd[c.id]} onChange={()=>set(c.id,v.qtd[c.id]?-1:1)}/></label>)}</fieldset>}
+  <p className={um?'sr-only':'rooms-total'} role="status">{fraseArea(v.tipo,modo)} <strong>{area} m²</strong></p>
+  {!um&&<p className="small-note rooms-note">Área estimada pela soma dos ambientes, com paredes e circulação. É ponto de partida, não é projeto.</p>}
  </div>;
 }
