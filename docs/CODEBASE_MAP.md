@@ -6,6 +6,11 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — funil da estimativa: a calculadora avança sozinha na resposta única (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`orcamento-src/src/auto_advance.mjs` (novo):** regras puras. `picksOne` diz quais perguntas avançam com o toque; `createPointerWatch` separa o toque da seta do teclado, que também dispara clique e não avança; `opensOnField` e `pickDelay` abrem a pergunta de digitar com o cursor no campo; `FLOOR_PICKS` são as opções de pavimentos; `SETTLE` protege a tela nova do clique duplo.
+> - **`GlobalApp.jsx`:** `go(respostas)` é o avanço único (Continuar, toque, "Ainda não sei" e confirmação de projetos). O Continuar some nas perguntas de escolha até haver resposta e volta com ela (Voltar, teclado). "Ainda não sei" nas áreas passa de caixa a botão e grava o mesmo valor. `pickers.jsx`: tocar no município avança, e a UF escolhida por toque leva o cursor ao município.
+> - Transições (`journey.mjs`), preço, payload e eventos de medição não mudam: `estimate_step_viewed` continua saindo da troca de tela. Testes: `p01_confiabilidade.test.mjs` e `tests/visual/calculadora-avanco.spec.mjs`.
+
 > **Atualização de 28/12/2026 — YouTube, TikTok, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **Destinos:** `https://www.youtube.com/@demelloengenharia` (canal do vídeo "Os autos", já usado na Trajetória), `https://www.tiktok.com/@demello.eng`, `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026. A ordem no rodapé e no Contato é Instagram, Facebook, LinkedIn, YouTube, TikTok, X e Threads.
 > - **Rodapé V02:** os links entram nas seis fontes: `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py`, `gerar-construir-ou-ampliar-v02.py` (as institucionais herdam), `gerar-guias-v01.py`, `footer.template.html` do catálogo e `index.html` (à mão). Nenhum CSS muda.
