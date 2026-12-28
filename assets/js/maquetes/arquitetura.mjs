@@ -73,20 +73,20 @@ maquete({
   textoCarregando: 'Carregando a Chácara Primavera…',
   rotuloDialogo: 'Maquete 3D da Chácara Primavera',
   chao: 'min',
-  corteInicial: 0.587,         // o plano do corte passa pelo salão
+  corteInicial: emPe ? 0.323 : 0.587,   // o plano do corte passa pelo salão nas duas aberturas
   arestaVariavel: true,        // o contorno é forte no Projeto e suave no Realista
   oclusao: { raio: 1.2 },
   montagemAbertaMs: 9000,      // aberta, a primeira vez conta a obra inteira, devagar
-  // o lote é comprido: em pé, no celular, a câmera olha ao longo dele e o conjunto inteiro cabe na tela
+  // em pé, no celular, a câmera olha ao longo do lote: a rodovia corre pela direita e o conjunto inteiro cabe na largura
   vistas: emPe ? {
-    '3d': { dir: [0.94, 0.7, 0.4], fov: 30, margem: 0.91 },
-    frente: { dir: [0, 0.24, 1], fov: 30, margem: 1.5 },
-    corte: { dir: [0.35, 0.42, 1], fov: 30, margem: 1.15 },
-    planta: { dir: [1, 10000, 0], fov: 7, margem: 0.74 },
+    '3d': { dir: [0.694, 0.719, 0.036], fov: 22, margem: 1.15 },
+    frente: { dir: [0, 0.24, 1], fov: 30, margem: 1.75 },
+    corte: { dir: [0.35, 0.42, 1], fov: 30, margem: 1.4 },
+    planta: { dir: [1, 10000, 0], fov: 7, margem: 1.12 },
   } : {
-    '3d': { dir: [0.68, 0.46, 0.95], fov: 30, margem: 0.96 },
+    '3d': { dir: [0.68, 0.46, 0.95], fov: 30, margem: 1.0 },
     frente: { dir: [0, 0.24, 1], fov: 30, margem: 1.05 },
-    planta: { dir: [0, 1, 0.0001], fov: 7, margem: 0.47 },
+    planta: { dir: [0, 1, 0.0001], fov: 7, margem: 0.43 },
   },
   // na ordem da obra: o pilar antes do piso elevado, a parede antes do telhado, as árvores por último
   camadas: [
@@ -109,7 +109,7 @@ maquete({
     chacara: {
       glb: caixa.dataset.glb, meta: caixa.dataset.meta,
       // abre com o conjunto inteiro: das construções ao portal, com a cerca e a rodovia em volta
-      foco: () => [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      foco: () => (emPe ? null : [1, 2, 3, 4, 5, 6, 7, 8, 9]),
       sub: 'Chácara Primavera, obra modelada em BIM',
       dica: 'Chácara Primavera, obra real modelada em BIM pela DEMELLO. Passe o mouse ou toque nas peças.',
     },

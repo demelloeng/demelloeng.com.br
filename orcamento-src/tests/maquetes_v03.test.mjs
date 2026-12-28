@@ -38,7 +38,7 @@ const MODELOS = {
   'assets/models/terraplanagem-residencial.glb': 'a88e6f21d7bd95d767bbcccb790929bbb5ebc4ce4ffde0eec794cd98bb4c9e13',
   'assets/models/terraplanagem-residencial.json': 'fdbcc71051a1b397738e5ca7f06d21c7be9d6acb96aeb575a2579cff49774902',
   // arquitetura (24/12/2026): Chácara Primavera, convertida do modelo BIM
-  'assets/models/chacara-primavera.glb': '84cbed4f0fcc6921f52b6f24a34e25df7143b3197d3b013562705a858b34fa9a',
+  'assets/models/chacara-primavera.glb': '95d5bf4467d920948588ec13af23e7a11a6ef29b19ea74fc2b4e45d94aabed76',
   'assets/models/chacara-primavera.json': '7dca8a6903700626c768017eddc6558b0f6209639dcb66d42287102c95f1a6b3',
 };
 
@@ -530,7 +530,7 @@ test('arquitetura: o que é publicado não leva coordenada, identificador nem no
 test('arquitetura: página, configuração e chegada pela Home', async () => {
   const cfg = await texto('assets/js/maquetes/arquitetura.mjs');
   assert.match(cfg, /import \{ maquete \} from '\.\/motor\.mjs\?v=\d+';/);
-  for (const k of ['arestaVariavel: true', "chao: 'min'", 'corteInicial: 0.587']) assert.ok(cfg.includes(k), k);
+  for (const k of ['arestaVariavel: true', "chao: 'min'", 'corteInicial: emPe ? 0.323 : 0.587']) assert.ok(cfg.includes(k), k);
   const janela = (id) => cfg.match(new RegExp(`camada\\('${id}', '[^']+', \\[([-\\d.]+), ([-\\d.]+)\\]`)).slice(1).map(Number);
   assert.ok(janela('estrutura')[0] < janela('pisos')[0] && janela('pisos')[0] < janela('paredes')[0] && janela('paredes')[1] <= janela('cobertura')[0] + 0.02 && janela('cobertura')[0] < janela('arvores')[0], 'ordem de obra');
   const markup = await texto('docs/arquivo/paginas-servico-v02/maquete-arquitetura-v03-markup.html');
