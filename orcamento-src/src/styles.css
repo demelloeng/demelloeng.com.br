@@ -508,6 +508,18 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media(max-width:360px){
   .global-v1{--footer:200px}
 }
+/* Celular (ordem de Marcos, 28/12/2026): o rodapé deixa de ser fixo e vai para o fim da página. O selo do Simple Analytics fica à vista e discreto: o plano grátis exige. */
+@media(max-width:900px),(max-height:500px){
+  .global-v1{--footer:0px}
+  .global-v1 .site-footer{position:static;height:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 24px 14px;text-align:center}
+  .global-v1 .site-footer .progress{flex:none;width:100%}
+  .global-v1 .site-footer nav{order:1;flex-wrap:wrap;justify-content:center;gap:0 24px}
+  .global-v1 .site-footer nav button{min-height:44px;font-size:14px}
+  .global-v1 .site-footer nav .sa-badge{flex-basis:100%;justify-content:center;min-height:44px;opacity:.7}
+  .global-v1 .site-footer nav .sa-badge:is(:hover,:focus-visible){opacity:1}
+  .global-v1 .demo-bar{position:static;height:auto;min-height:34px;font-size:12px}
+  .global-v1 .question-panel .actions{margin-top:0}
+}
 @media print{
   .global-v1 .site-footer{height:auto}
 }
@@ -566,11 +578,6 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 .unknown-button{margin-top:24px;min-height:48px;display:inline-flex;align-items:center;gap:10px}
 /* ---- Celular: a maquete acompanha todas as perguntas, sem toque para abrir (ordem de Marcos, 28/12/2026) ---- */
 @media(max-width:900px){
- /* rodapé: só as etapas ficam presas embaixo; o resto vai para o fim da página e devolve a altura à pergunta */
- .global-v1{--footer:40px}
- .global-v1 .site-footer{position:static;height:auto;padding:16px 24px 10px;-webkit-backdrop-filter:none;backdrop-filter:none}
- .global-v1 .demo-bar{position:static;-webkit-backdrop-filter:none;backdrop-filter:none}
- .global-v1 .site-footer .progress{position:fixed;left:0;right:0;bottom:0;z-index:10;box-sizing:border-box;max-width:none;height:var(--footer);margin:0;padding:0 24px;background:#1b2733;border-top:1px solid var(--line)}
  .global-v1:not(.is-entry) .case-panel{padding:6px 16px 10px}
  .global-v1 .case-panel:not(.expanded) .case-body:has(.live-plan){display:block;max-height:none;margin:0;overflow:visible}
  .case-panel:not(.expanded) .live-plan{margin:0}
@@ -615,8 +622,8 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 }
 /* a faixa do Continuar acompanha a margem menor das telas estreitas; se passar da tela, o navegador encolhe a página inteira */
 @media(max-width:390px){.question-panel>.actions:has(>.primary-button){margin:0 -18px;padding:10px 18px}}
-/* celular deitado: pouca altura; a maquete e o Continuar rolam com a página, só as etapas ficam presas */
-@media(max-width:900px) and (max-height:480px){
+/* celular deitado: pouca altura; a maquete e o Continuar rolam com a página */
+@media(max-width:900px) and (max-height:500px){
  .global-v1 .case-panel:not(.expanded){position:relative}
  .question-panel>.actions:has(>.primary-button){position:static;background:none}
 }
@@ -655,7 +662,7 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 @media(prefers-reduced-motion:no-preference){.v5-rooms span{transition:background-color .4s,color .4s}}
 .rooms-step{display:none}
 .rooms-why{margin:-4px 0 0}
-/* Ambientes no celular: tela inteira, menos a barra de etapas. A maquete cresce com o aparelho e fica sempre à vista; embaixo, uma decisão por vez. */
+/* Ambientes no celular: tela inteira (o rodapé vem depois dela). A maquete cresce com o aparelho e fica sempre à vista; embaixo, uma decisão por vez. */
 @media(max-width:900px){
  .app-shell:has(.is-rooms) .site-header{height:52px;min-height:0;padding-block:0}
  .app-shell:has(.is-rooms) .site-header img{width:116px}
