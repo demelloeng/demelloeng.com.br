@@ -8,7 +8,8 @@ branch: claude/visual-gvl-9-paginas
 
 > **Atualização de 28/12/2026 — funil da estimativa no celular: a maquete acompanha todas as perguntas (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`LivePlan.jsx`:** no celular o painel fechado mostra a maquete V05 baixa em vez de escondê-la; `LiveChip` traz só a estimativa. "Ver detalhes" abre respostas e valores por serviço.
-> - **`styles.css` (bloco "Celular: a maquete acompanha", no fim):** até 900 px, só a barra de etapas fica presa embaixo (`--footer:40px`); o resto do rodapé vai para o fim da página. O Continuar fica preso acima da barra. `is-typing` (pergunta de digitar) abaixa a maquete e encurta o texto. A primeira tela mostra as opções sem rolar.
+> - **`styles.css` (bloco "Celular: a maquete acompanha", no fim):** até 900 px o Continuar fica preso embaixo. `is-typing` (pergunta de digitar) abaixa a maquete e encurta o texto. A primeira tela mostra as opções sem rolar.
+> - **Rodapé no celular (até 900 px de largura ou 500 px de altura):** deixa de ser fixo e vai para o fim da página, com etapas, links e o selo do Simple Analytics (exigido pelo plano grátis). `--footer` vale 0.
 > - **`auto_advance.mjs`:** `fieldHidden` faz a página subir até o campo quando o teclado o cobre (`visualViewport`).
 > - **`GlobalApp.jsx`:** corrigida a falta de `TABLE_LABEL`, que apagava a página ao abrir "Como funciona".
 > - Computador, preço, payload e medição não mudam. Teste: `tests/visual/calculadora-celular.spec.mjs`.

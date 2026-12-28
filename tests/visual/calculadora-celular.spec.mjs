@@ -9,19 +9,17 @@ const titulo = (page) => page.getByRole('heading', { level: 1 });
 const opcao = (page, name) => page.getByRole('radio', { name, exact: true });
 
 // Maquete inteira dentro da tela, nada passando da largura e a primeira resposta à vista sem rolar.
-async function conferir(page, altura) {
+async function conferir(page) {
   await expect(page.locator('.mq-stage')).toBeVisible();
   const m = await page.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect();
-    const barra = r('.site-footer .progress');
     const continuar = document.querySelector('.question-panel > .actions:has(> .primary-button)')?.getBoundingClientRect().top ?? Infinity;
-    return { palco: r('.mq-stage').toJSON(), resposta: r('.question-panel :is(.choice, #measure)').toJSON(), barra: barra.toJSON(), limite: Math.min(barra.top, continuar), largura: document.documentElement.scrollWidth, tela: screen.width };
+    return { palco: r('.mq-stage').toJSON(), resposta: r('.question-panel :is(.choice, #measure)').toJSON(), limite: Math.min(innerHeight, continuar), largura: document.documentElement.scrollWidth, tela: screen.width };
   });
   expect(m.palco.top).toBeGreaterThanOrEqual(0);
   expect(m.palco.height).toBeGreaterThanOrEqual(90);
   expect(m.largura).toBeLessThanOrEqual(m.tela);
-  expect(Math.round(m.barra.bottom)).toBeLessThanOrEqual(altura);
-  expect(m.resposta.bottom).toBeLessThanOrEqual(m.limite);   // nem a barra de etapas nem o Continuar cobrem a resposta
+  expect(m.resposta.bottom).toBeLessThanOrEqual(m.limite);   // a resposta cabe na tela e o Continuar não a cobre
 }
 
 for (const [width, height] of [[360, 640], [375, 664], [390, 750], [412, 780]]) {
@@ -33,17 +31,17 @@ for (const [width, height] of [[360, 640], [375, 664], [390, 750], [412, 780]]) 
     const erros = errosDeConsole(page);
     await page.goto('/orcamento/');
     await expect(titulo(page)).toHaveText('O que você precisa resolver?');
-    await conferir(page, height);
+    await conferir(page);
     await page.getByRole('radio', { name: /^Construir, ampliar ou reformar/ }).tap();
     await expect(titulo(page)).toHaveText('O que você vai fazer?');
-    await conferir(page, height);
+    await conferir(page);
     await opcao(page, 'Construir do zero').tap();
     await expect(titulo(page)).toHaveText('Qual será a área aproximada?');
-    await conferir(page, height);
+    await conferir(page);
     await page.locator('#measure').fill('150');
     await page.getByRole('button', { name: 'Continuar', exact: true }).tap();
     await expect(titulo(page)).toHaveText('Que tipo de empreendimento é?');
-    await conferir(page, height);
+    await conferir(page);
     // pergunta de texto mais longo: o campo tem de caber acima do Continuar
     await opcao(page, 'Casa / sobrado').tap();
     await page.getByRole('combobox', { name: 'UF', exact: true }).selectOption('PR');
@@ -55,7 +53,7 @@ for (const [width, height] of [[360, 640], [375, 664], [390, 750], [412, 780]]) 
     await page.getByRole('checkbox', { name: 'Estruturas', exact: true }).check();
     await page.getByRole('button', { name: 'Continuar', exact: true }).tap();
     await expect(titulo(page)).toHaveText(/área aproximada de projeção/);
-    await conferir(page, height);
+    await conferir(page);
     expect(erros).toEqual([]);
     await contexto.close();
   });
@@ -83,4 +81,19 @@ test('celular deitado: maquete e Continuar rolam com a página e deixam a pergun
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect.poll(() => page.locator('.case-panel').evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
   await contexto.close();
+});
+
+test('rodapé: no celular fica no fim da página, com o selo à vista; no computador segue fixo', async ({ page }) => {
+  await bloquearExterno(page);
+  const estilo = (s) => page.locator(s).evaluate((e) => getComputedStyle(e).position);
+  await page.setViewportSize({ width: 390, height: 750 });
+  await page.goto('/orcamento/');
+  await expect(titulo(page)).toHaveText('O que você precisa resolver?');
+  expect([await estilo('.site-footer'), await estilo('.demo-bar')]).toEqual(['static', 'static']);
+  expect(await page.locator('.site-footer').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(750);
+  const selo = page.locator('.site-footer .sa-badge');
+  await selo.scrollIntoViewIfNeeded();
+  await expect(selo).toBeInViewport();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(() => estilo('.site-footer')).toBe('fixed');
 });
