@@ -89,6 +89,7 @@ def footer_html(base: str) -> str:
         f'<a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a>'
         f'<a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a>'
         f'<a href="https://www.youtube.com/@demelloengenharia" target="_blank" rel="noopener">YouTube</a>'
+        f'<a href="https://www.tiktok.com/@demello.eng" target="_blank" rel="noopener">TikTok</a>'
         f'<a href="https://x.com/demelloeng" target="_blank" rel="noopener">X</a>'
         f'<a href="https://www.threads.com/@demelloeng" target="_blank" rel="noopener">Threads</a></div>\n'
         f'<div class="rodape-col"><p class="t">Onde estamos</p>'
