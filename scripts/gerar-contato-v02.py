@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera contato/index.html (página Contato V02) a partir da copy aprovada.
 
-Fonte única do texto: docs/arquivo/contato-v02-20261103/COPY_CONTATO_V04_20261209.md
+Fonte única do texto: docs/arquivo/contato-v02-20261103/COPY_CONTATO_V05_20261228.md
 Saída (a única): contato/index.html
 
 Uso:
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-COPY = REPO / "docs/arquivo/contato-v02-20261103/COPY_CONTATO_V04_20261209.md"
+COPY = REPO / "docs/arquivo/contato-v02-20261103/COPY_CONTATO_V05_20261228.md"
 SAIDA = REPO / "contato/index.html"
 ORIGEM = "https://demelloeng.com.br"
 
@@ -33,15 +33,19 @@ CAMPOS = (
     "H2 CANAIS", "RESPONSAVEL", "CREDENCIAL",
     "GRUPO PRINCIPAL", "TELEFONE PRINCIPAL", "ACAO WHATSAPP", "ACAO LIGAR",
     "GRUPO OUTROS", "ROTULO CONTATO DIRETO", "CONTATO DIRETO", "ROTULO EMAIL", "EMAIL",
-    "GRUPO REDES", "REDE INSTAGRAM", "REDE FACEBOOK", "REDE LINKEDIN",
+    "GRUPO REDES", "REDE INSTAGRAM", "REDE FACEBOOK", "REDE LINKEDIN", "REDE YOUTUBE", "REDE TIKTOK", "REDE X", "REDE THREADS",
     "H2 ESTIMATIVA", "TEXTO ESTIMATIVA", "ACAO ESTIMATIVA",
     "H2 DOCUMENTOS", "TEXTO DOCUMENTOS", "H2 SEDE", "SEDE", "ATENDIMENTO",
 )
-# Destinos das redes (confirmados por Marcos; o Facebook, com URL personalizada, na IT039).
+# Destinos das redes (confirmados por Marcos; o Facebook, com URL personalizada, na IT039; YouTube, TikTok, X e Threads em 28/12/2026).
 REDES = (
     ("REDE INSTAGRAM", "instagram", "https://www.instagram.com/demelloeng/"),
     ("REDE FACEBOOK", "facebook", "https://www.facebook.com/demelloeng/"),
     ("REDE LINKEDIN", "linkedin", "https://www.linkedin.com/company/demello-engenharia/"),
+    ("REDE YOUTUBE", "youtube", "https://www.youtube.com/@demelloengenharia"),
+    ("REDE TIKTOK", "tiktok", "https://www.tiktok.com/@demello.eng"),
+    ("REDE X", "x", "https://x.com/demelloeng"),
+    ("REDE THREADS", "threads", "https://www.threads.com/@demelloeng"),
 )
 # Telefone único da empresa: o 44 (WhatsApp Business, o mesmo da Receita). O 41 pessoal de Marcos aparece
 # só nesta página, uma vez, como "Marcos, direto", com o link de WhatsApp dele (decisão 3 de Marcos, 09/12/2026).
@@ -74,6 +78,18 @@ ICONES = {
         '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>'
         '<circle cx="8.2" cy="8.3" r="1.3" fill="currentColor"/><rect x="7.2" y="10.6" width="2" height="6.4" fill="currentColor"/>'
         '<path d="M11.3 10.6h1.9v.9c.5-.7 1.2-1.1 2.2-1.1 1.9 0 2.6 1.2 2.6 3.1V17h-2v-3.1c0-1-.3-1.6-1.2-1.6s-1.5.7-1.5 1.7V17h-2z" fill="currentColor"/>'),
+    "youtube": _SVG.format(
+        '<rect x="2.9" y="5.5" width="18.2" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+        '<path d="M10.2 9.3v5.4l4.6-2.7z" fill="currentColor"/>'),
+    "tiktok": _SVG.format(
+        '<path d="M13.4 3.6v11.8a4 4 0 1 1-4-4M13.4 3.6c.3 3 2.4 5.1 5.6 5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "x": _SVG.format(
+        f'<path d="M4.2 4.5h4.1l11.5 15h-4.1z" {_TRACO}/>'
+        '<path d="M18.9 4.5l-5.7 6.4M10.7 13.6l-5.3 5.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+    "threads": _SVG.format(
+        '<path d="M18.2 8.3C17.4 5.3 15.3 3.6 12.1 3.6 7.6 3.6 5.1 6.7 5.1 12s2.5 8.4 7 8.4c3.7 0 6.2-2 6.2-4.7 0-2.9-2.7-4.4-6-4.4'
+        '-2.3 0-3.7.9-3.7 2.5 0 1.4 1.2 2.4 2.9 2.4 2.3 0 3.5-1.5 3.5-4.2 0-2.6-1.1-3.9-3.1-3.9-1.2 0-2.1.4-2.7 1.3" '
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'),
 }
 
 # Menu V02 (mesmo de Serviços e das páginas de projeto); aqui o item atual é "Contato".
@@ -88,7 +104,7 @@ RODAPE = '''<footer class="site-footer rodape"><div class="wrap rodape-grade">
 <div class="rodape-marca"><img src="../assets/images/logo-branca.png" alt="DEMELLO Engenharia" width="230" height="67"><p class="tag">projetos possíveis, planos reais</p>
 <p class="legal">Marcos de Mello Silva Engenharia LTDA<br>CNPJ 65.613.230/0001-71<br>CREA-PR PJ nº 92585<br>Responsável técnico: CREA-PR 146906/D</p></div>
 <nav class="rodape-col" aria-label="Rodapé"><p class="t">Navegação</p><a href="../">Início</a><a href="../servicos/">Serviços</a><a href="../experiencia-tecnica/">Portfólio</a><a href="../metodologia/">Como trabalhamos</a><a href="../empresa/">Empresa</a><a href="../empresa/trajetoria-do-fundador.html">Trajetória do fundador</a><a href="../contato/">Contato</a><a href="../privacidade/">Privacidade</a></nav>
-<div class="rodape-col"><p class="t">Contato</p><a href="mailto:marcos@demelloeng.com.br">marcos@demelloeng.com.br</a><a href="tel:+5544998202552">(44) 99820-2552</a><a href="https://wa.me/554498202552">WhatsApp</a><a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="rodape-col"><p class="t">Contato</p><a href="mailto:marcos@demelloeng.com.br">marcos@demelloeng.com.br</a><a href="tel:+5544998202552">(44) 99820-2552</a><a href="https://wa.me/554498202552">WhatsApp</a><a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.youtube.com/@demelloengenharia" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@demello.eng" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/demelloeng" target="_blank" rel="noopener">X</a><a href="https://www.threads.com/@demelloeng" target="_blank" rel="noopener">Threads</a></div>
 <div class="rodape-col"><p class="t">Onde estamos</p><span>R. Pedro Ivo, 730, Centro</span><span>Curitiba/PR · CEP 80010-020</span><span>Atendimento em todo o Brasil</span></div>
 </div><div class="wrap rodape-barra"><p class="rodape-normas">Projetos conforme as normas técnicas da ABNT e do Corpo de Bombeiros do estado da obra. Cada projeto entregue com ART registrada no CREA.<br>NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650</p><p>© 2026 Marcos de Mello Silva Engenharia LTDA</p><p class="sa-badge-wrap" style="margin:14px 0 0"><a class="sa-badge" href="https://www.simpleanalytics.com?utm_source=demelloeng.com.br&amp;utm_content=badge" referrerpolicy="origin" target="_blank"><img src="/assets/images/simple-analytics-badge.svg" width="126" height="30" alt="Simple Analytics" loading="lazy"></a></p></div></footer>'''
 

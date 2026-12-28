@@ -110,7 +110,10 @@ class TrajetoriaTests(unittest.TestCase):
         self.assertEqual(m.VIDEO['youtube_id'], 'JyULEB8npXs')
         m.VIDEO['youtube_id'] = None
         pagina = m.montar(self.fonte())
-        self.assertNotIn('youtube', pagina.lower())
+        # O link do canal no rodapé (ordem de Marcos, 28/12/2026) é só um link: nada do YouTube fora dele.
+        canal = '<a href="https://www.youtube.com/@demelloengenharia" target="_blank" rel="noopener">YouTube</a>'
+        self.assertEqual(pagina.count(canal), 1)
+        self.assertNotIn('youtube', pagina.replace(canal, '').lower())
         self.assertNotIn('trajetoria-video.mjs', pagina)
 
     def test_com_id_a_fachada_nao_carrega_o_youtube_antes_do_clique(self):
