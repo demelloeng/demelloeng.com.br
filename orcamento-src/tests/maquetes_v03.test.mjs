@@ -38,8 +38,8 @@ const MODELOS = {
   'assets/models/terraplanagem-residencial.glb': 'a88e6f21d7bd95d767bbcccb790929bbb5ebc4ce4ffde0eec794cd98bb4c9e13',
   'assets/models/terraplanagem-residencial.json': 'fdbcc71051a1b397738e5ca7f06d21c7be9d6acb96aeb575a2579cff49774902',
   // arquitetura (24/12/2026): Chácara Primavera, convertida do modelo BIM
-  'assets/models/chacara-primavera.glb': '95d5bf4467d920948588ec13af23e7a11a6ef29b19ea74fc2b4e45d94aabed76',
-  'assets/models/chacara-primavera.json': '7dca8a6903700626c768017eddc6558b0f6209639dcb66d42287102c95f1a6b3',
+  'assets/models/chacara-primavera.glb': 'a0fc65be3482e9a5c47a0dbab80b0139c42c27cb021169c0d0de82fcaf90f8ec',
+  'assets/models/chacara-primavera.json': 'd267eae76c8fd7d477db8d225f9845432caee58a3ba53b9d9371243bea1db702',
 };
 
 // Páginas com maquete V03: página, capa e módulo de configuração em assets/js/maquetes/.
@@ -491,6 +491,9 @@ test('arquitetura: ficha e cor cobrem todas as faces de cada camada, em trechos 
 test('arquitetura: o conjunto está completo, com cerca, portal de entrada e rodovia', async () => {
   const meta = JSON.parse(await texto(`${CHACARA}.json`)); const { malhas } = await glb(`${CHACARA}.glb`);
   const nomes = meta.grupos.entorno.map(([n]) => n); for (const n of ['Cerca', 'Rodovia']) assert.ok(nomes.includes(n), n);
+  // o acesso ao portal não está no modelo: a ficha e a nota da página avisam que o traçado é ilustrativo
+  assert.ok(meta.grupos.entorno.some((g) => g.includes('Acesso, traçado ilustrativo.')), 'aviso na ficha');
+  assert.match(await texto('servicos/projeto-arquitetura/index.html'), /estrada interna é ilustrativo\./);
   const iP = meta.pavimentos.indexOf('Portal de entrada'); assert.ok(iP > 0 && Object.values(meta.grupos).some((g) => g.some(([, p]) => p === iP)), 'portal');
   const caixa = (cam, nome) => { const m = malhas[cam]; const [, , f0, n] = meta.grupos[cam].find(([x]) => x === nome); const r = [Infinity, -Infinity, Infinity, -Infinity];
     for (const i of m.idx.slice(f0 * 3, (f0 + n) * 3)) { const x = m.pos[i * 3]; const z = m.pos[i * 3 + 2]; r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); r[2] = Math.min(r[2], z); r[3] = Math.max(r[3], z); } return r; };
