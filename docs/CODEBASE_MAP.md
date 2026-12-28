@@ -6,6 +6,12 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — funil da estimativa: aparência das maquetes (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`orcamento-src/src/maquete5_visual.mjs` (novo):** concentra a aparência da cena. `surfaceKind` diz a superfície de cada peça (atributo `aK`, por instância); `noiseTexture` cria a única textura, na hora; `duskEnvironment` desenha o céu que substitui o `RoomEnvironment` nesta cena; `dress` e `dressGround` escrevem relevo, luz interna, lote e contorno de vidro no shader; `leafTree` monta a árvore com folhas; `haloMaterial` faz o brilho dos tubos sem passe de tela; `breathe` devolve a vez ao navegador entre os preparos; `slowWatch` é a trava de aparelho lento.
+> - **`maquete5_scene.mjs`:** usa o módulo novo, calcula o lote (`state.lot`) pela caixa das peças no chão e faz a base alcançar o lote inteiro (na loja e no galpão, o estacionamento passava para fora do disco). As luzes internas acendem no fim da montagem e ficam apagadas na vista Disciplinas. A grade de 5 m saiu; a escala gráfica continua. `withEdges` e `treeGeometry` ficam no arquivo porque `assets/js/hero-maquetes-cena.mjs` os importa.
+> - **Trava:** no giro e no arrasto, se a maioria dos quadros de 1,5 s passa de 42 ms, o relevo dos materiais sai (`state.relT`) e não volta nesta visita. `stats().relief` mostra o estado.
+> - Nenhum arquivo novo para baixar, nenhum evento de medição, nenhuma copy. Gerador (`maquete5_building.mjs`), preço e payload não mudam. Testes: `maquete5_transicao.test.mjs` (trava, superfícies e ruído).
+
 > **Atualização de 24/12/2026 — Home: `disambiguatingDescription` do JSON-LD alinhada ao hero (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`index.html` (`ProfessionalService`):** inclui `projeto arquitetônico`, `as built`, `regularização` e `modelagem` junto a estrutural, hidrossanitário, incêndio, gás, terraplanagem e compatibilização BIM. Sem mudança visual nem alteração de URL ou `sitemap.xml` (já datado em `2026-12-24`).
 
