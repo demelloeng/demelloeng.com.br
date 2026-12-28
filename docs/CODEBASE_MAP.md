@@ -11,7 +11,7 @@ branch: claude/visual-gvl-9-paginas
 > - **Rodapé V02:** os links entram nas seis fontes: `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py`, `gerar-construir-ou-ampliar-v02.py` (as institucionais herdam), `gerar-guias-v01.py`, `footer.template.html` do catálogo e `index.html` (à mão). Nenhum CSS muda.
 > - **Contato:** copy nova `COPY_CONTATO_V05_20261228.md` (campos `REDE YOUTUBE`, `REDE X` e `REDE THREADS`) e três ícones próprios no gerador, no mesmo traço dos outros.
 > - **Dados para buscadores:** o `sameAs` da `ProfessionalService` da Home passa a sete perfis, e `llms-full.txt` lista os três novos.
-> - **Testes:** `commercial_site` confere as seis redes, uma vez cada e na mesma ordem, no rodapé de todas as páginas, e compara a lista do Contato com o rodapé. A calculadora (`/orcamento/`) tem rodapé próprio, sem redes, e não muda.
+> - **Testes:** `commercial_site` confere as seis redes, uma vez cada e na mesma ordem, no rodapé de todas as páginas, e compara a lista do Contato com o rodapé. `test_trajetoria` aceita o link do canal no rodapé e continua reprovando qualquer outro YouTube sem o vídeo. A calculadora (`/orcamento/`) tem rodapé próprio, sem redes, e não muda.
 
 > **Atualização de 24/12/2026 — Home: `disambiguatingDescription` do JSON-LD alinhada ao hero (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`index.html` (`ProfessionalService`):** inclui `projeto arquitetônico`, `as built`, `regularização` e `modelagem` junto a estrutural, hidrossanitário, incêndio, gás, terraplanagem e compatibilização BIM. Sem mudança visual nem alteração de URL ou `sitemap.xml` (já datado em `2026-12-24`).
