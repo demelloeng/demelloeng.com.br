@@ -564,3 +564,54 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
 .floor-picks .choice{justify-content:center;gap:10px;padding:12px 8px;min-height:56px}
 .floor-picks .choice.selected{padding:11px 7px}
 .unknown-button{margin-top:24px;min-height:48px;display:inline-flex;align-items:center;gap:10px}
+/* ---- Celular: a maquete acompanha todas as perguntas, sem toque para abrir (ordem de Marcos, 28/12/2026) ---- */
+@media(max-width:900px){
+ /* rodapé: só as etapas ficam presas embaixo; o resto vai para o fim da página e devolve a altura à pergunta */
+ .global-v1{--footer:40px}
+ .global-v1 .site-footer{position:static;height:auto;padding:16px 24px 10px;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .global-v1 .demo-bar{position:static;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .global-v1 .site-footer .progress{position:fixed;left:0;right:0;bottom:0;z-index:10;box-sizing:border-box;max-width:none;height:var(--footer);margin:0;padding:0 24px;background:#1b2733;border-top:1px solid var(--line)}
+ .global-v1:not(.is-entry) .case-panel{padding:6px 16px 10px}
+ .global-v1 .case-panel:not(.expanded) .case-body:has(.live-plan){display:block;max-height:none;margin:0;overflow:visible}
+ .case-panel:not(.expanded) .live-plan{margin:0}
+ .case-panel:not(.expanded) :is(.case-answers,.lp-legend,.lp-budget,.v5-build,.v5-note,.v5-crono){display:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) :is(.case-subtitle,.mq-tabs,.v5-tool,.v5-roof,.v5-scale,.v5-levels,.v5-zoom button:nth-last-child(-n+2)){display:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .mq-stage{height:clamp(120px,21svh,190px)}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-figure{position:relative}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-figure figcaption{position:absolute;right:8px;bottom:8px;margin:0;font-size:0;pointer-events:none}
+ .global-v1:not(.is-entry) .case-panel:not(.expanded) .lp-tag{font-size:11px;line-height:1.2;font-weight:500;color:#cfe0f0;background:#141b22b8;border-radius:4px;padding:3px 6px}
+ .case-heading:has(.lp-chip) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .lp-chip{margin:0;padding:0;border:0;background:none}
+ .mobile-summary-toggle{white-space:nowrap}
+ .global-v1:not(.is-entry) .question-panel{padding-top:14px}
+ .global-v1:not(.is-entry) .question-panel h1{margin:10px 0 20px}
+ /* pergunta de digitar: maquete baixa, para o campo caber acima do teclado */
+ .global-v1:not(.is-entry) .case-panel.is-typing:not(.expanded) .mq-stage{height:96px}
+ .global-v1 .case-panel.is-typing:not(.expanded) :is(.v5-inside,.v5-spin){display:none}
+ .global-v1 .case-panel.is-typing:not(.expanded){position:relative}
+ .global-v1:not(.is-entry) .workspace:has(.is-typing) .question-panel h1{font-size:23px;margin:8px 0 14px}
+ .workspace:has(.is-typing) .question-panel h1 br{display:none}
+ .workspace:has(.is-typing) .helper{font-size:15px;line-height:1.35;margin:0 0 14px}
+ .question-panel :is(input,select,textarea){scroll-margin-bottom:130px}
+ /* primeira tela: as opções aparecem sem rolar */
+ .is-entry .v5-zoom button:nth-last-child(-n+2){display:none}
+ .global-v1.is-entry .case-panel{padding:8px 16px 8px}
+ .is-entry .live-plan{margin-bottom:4px}
+ .is-entry .lp-figure{position:relative}
+ .is-entry .lp-figure figcaption{position:absolute;right:8px;bottom:8px;margin:0;font-size:0;pointer-events:none}
+ .is-entry .lp-tag{font-size:11px;line-height:1.2;font-weight:500;color:#cfe0f0;background:#141b22b8;border-radius:4px;padding:3px 6px}
+ .is-entry .entry-promise{display:flex;align-items:center;min-height:44px;padding:0 56px 0 0}
+ .is-entry .entry-promise strong{font-size:13px}
+ .is-entry .case-panel .dm-fab--docked{right:16px;bottom:8px}
+ .is-entry .question-panel{padding-top:16px}
+ .is-entry .question-panel h1{font-size:24px;margin-bottom:18px}
+ .is-entry .question-panel h1 br{display:none}
+ .is-entry .entry-helper{font-size:15px;line-height:1.4;margin-bottom:14px}
+ .entry-grid{gap:8px}
+ .entry-grid .choice{min-height:0;padding:12px 14px}
+ .entry-grid small{margin-top:3px;line-height:1.35}
+ /* o Continuar fica à mão, sem rolar até o fim da lista */
+ .question-panel>.actions:has(>.primary-button){position:sticky;bottom:var(--footer);z-index:4;margin:0 -24px;padding:10px 24px;background:#1b2733}
+}
+/* a faixa do Continuar acompanha a margem menor das telas estreitas; se passar da tela, o navegador encolhe a página inteira */
+@media(max-width:390px){.question-panel>.actions:has(>.primary-button){margin:0 -18px;padding:10px 18px}}

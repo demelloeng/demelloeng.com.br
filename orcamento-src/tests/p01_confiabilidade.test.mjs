@@ -248,7 +248,7 @@ test('limites: entradas inválidas nunca viram quantidade', () => {
 });
 
 // ---------------------------------------------------------------- avanço sozinho na resposta única (28/12/2026)
-import { picksOne, opensOnField, pickDelay, createPointerWatch, FLOOR_PICKS, PICK_DELAY, SETTLE } from '../src/auto_advance.mjs';
+import { picksOne, opensOnField, pickDelay, createPointerWatch, FLOOR_PICKS, PICK_DELAY, SETTLE, fieldHidden, hiddenBelow } from '../src/auto_advance.mjs';
 
 test('avanço sozinho: só as perguntas de resposta única; várias respostas, digitação e contato continuam com botão', () => {
   for (const [id, node] of Object.entries(nodes)) assert.equal(picksOne(node), ['entry', 'single'].includes(node.type), id);
@@ -287,4 +287,16 @@ test('avanço sozinho: a tela avisa antes das opções, protege a tela nova e n�
   assert.match(app, /onClick=\{multi\?undefined:\(\)=>\{if\(watch\.take\(\)\)pick\(option\.value\);\}\}/, 'várias respostas nunca avançam sozinhas');
   assert.match(app, /setTimeout\(\(\)=>\{el\.style\.pointerEvents='';\},SETTLE\)/);
   assert.equal([...app.matchAll(/tracking\.stepViewed\(/g)].length, 1, 'a etapa continua medida só pela troca de tela');
+});
+
+test('celular: campo atrás do teclado pede para a página subir; campo à vista fica quieto', () => {
+  const livre = { offsetTop: 0, height: 380 };   // altura que sobra com o teclado aberto
+  assert.equal(fieldHidden({ top: 404, bottom: 462 }, livre), true);
+  assert.equal(fieldHidden({ top: 200, bottom: 258 }, livre), false);
+  assert.equal(fieldHidden({ top: -40, bottom: 18 }, livre), true);
+});
+
+test('tela baixa: a página sobe só o que falta para o campo sair de trás do Continuar', () => {
+  assert.equal(hiddenBelow({ bottom: 566 }, { top: 526 }), 52);
+  assert.equal(hiddenBelow({ bottom: 462 }, { top: 526 }), 0);
 });

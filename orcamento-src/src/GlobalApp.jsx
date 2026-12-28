@@ -7,14 +7,14 @@ import {REASON_ABOVE_AUTOMATIC_LIMIT} from './pricing/engine.mjs';
 import {initialState,deeplinkInfo} from './deeplink.mjs';
 import {allowedIntents,isIntentAllowed,estimateState,canSend,advanceJourney,INTENT_LABEL,LEAD_STAGE,SCOPE_QUESTION_MAX,scopeQuestionError,SCOPE_QUESTION_MESSAGE} from './funnel.mjs';
 import {snapshot,readSnapshot,navKey,backMode,staleOffset,newSession} from './nav_history.mjs';
-import {picksOne,pickDelay,opensOnField,createPointerWatch,FLOOR_PICKS,SETTLE} from './auto_advance.mjs';
+import {picksOne,pickDelay,opensOnField,createPointerWatch,FLOOR_PICKS,SETTLE,fieldHidden,hiddenBelow} from './auto_advance.mjs';
 import {LocationPicker,ContactFields} from './pickers.jsx';
 import {LivePlan,LiveChip} from './LivePlan.jsx';
 import {contactCheck} from './phone.mjs';
 import {architectureReturn} from './architecture_return.mjs';
 import {PADROES} from './architecture_estimator.mjs';
 import {tracking} from './tracking.mjs';
-import {ENTRY_COUNT_WORD,Q_PT} from './labels.mjs';
+import {ENTRY_COUNT_WORD,Q_PT,TABLE_LABEL} from './labels.mjs';
 import {submitToCRM} from './submit.mjs';
 import {postSubmitWhatsAppHref} from './post_submit_contact.mjs';
 import {issuePreview,fetchCoupon,newEmissionKey,caseSummaryFromRows,OUTDATED_MESSAGE,FACTOR_CHANGED_MESSAGE,COUPON_CHANGED_MESSAGE,COUPON_INVALID_MESSAGE,PREVIEW_ENDPOINT,VERIFY_DISPLAY} from './preview.mjs';
@@ -177,6 +177,11 @@ export function Result({answers,isPreview,cupom=COUPON_EMPTY,setCupom=()=>{},onE
    :<><h2>{missing.length?'Falta confirmar:':'O escopo precisa ser confirmado antes da estimativa.'}</h2>{missing.length>0&&<ul>{missing.map(x=><li key={x}>{x}</li>)}</ul>}{notes}</>}
  </div>;}
 
+// Tela baixa: se o Continuar preso embaixo cobrir o campo que acabou de abrir, a página sobe só o que falta.
+function revealField(field,panel){
+ const bar=field&&panel.querySelector(':scope > .actions');
+ if(bar)window.scrollBy({top:hiddenBelow(field.getBoundingClientRect(),bar.getBoundingClientRect()),behavior:'instant'});
+}
 export function App(){
  const [init]=useState(()=>initialState(typeof window!=='undefined'?window.location.search:''));
  const [deeplink]=useState(()=>deeplinkInfo(typeof window!=='undefined'?window.location.search:''));
@@ -210,7 +215,7 @@ export function App(){
  const node=nodes[id],sqError=answers.request_intent==='scope_question'?scopeQuestionError(answers.scope_question):null,key=keyOf(id),value=answers[key],rows=summary(answers).map(row=>row.label==='Serviços também informados'?{...row,value:row.value.split(' · ').map(value=>DISPLAY_LABELS[value]??value).join(' · ')}:row),home=id==='HOME',canContinue=valid(id,answers)&&(id!=='X4'||canSend(answers,mode))&&!id.startsWith('X3'),resultStep=id==='X3A'||id==='X3B',project=isProject(answers),suggesting=id==='CA7'&&answers.services?.includes('Não sei quais preciso');
  // Avanço sozinho: `picked` esconde o Continuar enquanto a opção recém-tocada aparece marcada; `settle` protege a tela nova do clique duplo.
  const [watch]=useState(createPointerWatch),pending=useRef(0),settle=useRef(false),[picked,setPicked]=useState(false);
- const waitsPick=picksOne(node)||node.type==='location'||suggesting,showContinue=(!waitsPick||canContinue)&&!picked;
+ const types=['area','hours','text','story','contact'].includes(node.type),waitsPick=picksOne(node)||node.type==='location'||suggesting,showContinue=(!waitsPick||canContinue)&&!picked;
  nav.current.key=navKey(id,history);
  useEffect(()=>{
   const n=nav.current,{session}=n;
@@ -241,11 +246,17 @@ export function App(){
  useEffect(()=>()=>photoRef.current.forEach(p=>URL.revokeObjectURL(p.url)),[]);
  useEffect(()=>{
   const field=opensOnField(node,valid(id,answers))?panel.current?.querySelector('#measure,#story'):null;
-  (field??heading.current)?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});setError('');setCopied(false);setPicked(false);
+  (field??heading.current)?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});revealField(field,panel.current);setError('');setCopied(false);setPicked(false);
   const el=panel.current;let calm=0;
   if(settle.current&&el){settle.current=false;el.style.pointerEvents='none';calm=setTimeout(()=>{el.style.pointerEvents='';},SETTLE);}
   return()=>{clearTimeout(pending.current);clearTimeout(calm);if(el)el.style.pointerEvents='';};
  },[id]);
+ // Celular: o teclado encolhe a área visível sem avisar a página. Se ele cobrir o campo em uso, a página sobe até o campo.
+ useEffect(()=>{
+  const vv=window.visualViewport;if(!vv)return undefined;
+  const show=()=>{const el=document.activeElement;if(!el?.matches?.('.question-panel :is(input:not([type=radio],[type=checkbox]),textarea)'))return;if(fieldHidden(el.getBoundingClientRect(),vv))el.scrollIntoView({block:'center'});};
+  vv.addEventListener('resize',show);return()=>vv.removeEventListener('resize',show);
+ },[]);
  // Mensuração (adaptador neutro; só parâmetros controlados; deduplicada — ver src/tracking.mjs e docs/MENSURACAO_FUNIL.md).
  useEffect(()=>{tracking.pageView();},[]);
  useEffect(()=>{const route=answers.route;if(!route||id!==starts[route])return;let rec=entries.current.byRoute[route];if(!rec){const first=entries.current.first;entries.current.first=false;const entry=first&&deeplink&&deeplink.route===route?'deeplink':answers.redirectedFrom?'redirect':'manual';rec={entry,service:entry==='deeplink'?deeplink.analyticsService:null};entries.current.byRoute[route]=rec;}tracking.situation({route,entry:rec.entry,service:rec.service??undefined,step:id});},[id,answers.route]);
@@ -354,7 +365,7 @@ export function App(){
  <div className="actions">{!home&&!submitted&&<button className="back-button" onClick={back}><ArrowLeft size={19}/>Voltar</button>}{submitted?(sendState==='sending'?<button className="primary-button" disabled>Enviando…</button>:<button className="primary-button" onClick={reset}>Recomeçar<ArrowRight size={22}/></button>):resultStep?<div className="intent-actions" role="group" aria-label="Como você quer continuar">{allowedIntents(answers,mode).map((intent,i)=><button key={intent} type="button" className={i===0?'primary-button':'secondary-button'} onClick={()=>chooseIntent(intent)}>{INTENT_LABEL[intent]}{i===0&&<ArrowRight size={22}/>}</button>)}</div>:showContinue&&<button className="primary-button" type="submit" form="question-form" disabled={!canContinue}>{id==='X4'?SUBMIT_LABEL[answers.request_intent]??'Enviar meu caso':'Continuar'}<ArrowRight size={22}/></button>}</div>
  {!canContinue&&!resultStep&&!waitsPick&&<p className="continue-hint">{node.type==='story'?'Escreva um relato curto ou adicione uma foto.':node.type==='program'?'Preencha quartos, suítes, banheiros, garagem, pavimentos e padrão — ou marque “Ainda não sei os ambientes”.':node.type==='contact'?(sqError?SCOPE_QUESTION_MESSAGE[sqError]:contactHint(value)):['area','integer'].includes(node.type)?'Informe o valor ou toque em que ainda não sabe.':'Preencha a informação indicada para continuar.'}</p>}
  </main>
- <aside className={`case-panel ${expanded?'expanded':''}`} aria-label="Resumo"><div className="case-heading"><h2>{home?'Seu caso, organizado.':project?'Seu projeto':'Seu caso'}</h2>{!home&&<button className="mobile-summary-toggle" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-controls="case-body">{/* R06: no celular este é o acesso à maquete; fechar volta à mesma pergunta, com as escolhas */}{project?(expanded?'Voltar à pergunta':'Ver maquete'):(expanded?'Recolher':'Expandir')}<CaretDown size={18}/></button>}</div>{home?<p className="entry-summary-intro">Suas escolhas vão formar o escopo da sua estimativa.</p>:<p className="case-subtitle">{routes[answers.route]}</p>}{!home&&!expanded&&<LiveChip answers={answers}/>}<div className="case-body" id="case-body"><LivePlan answers={answers} expanded={expanded||home} always={home||project} demo={home} focus={home?(peek??answers.route??null):null}/>{home?<div className="entry-promise"><ClipboardText size={38}/><div><strong>Primeiro, a estimativa.<br/> Depois, seu contato.</strong><p>Alguns casos precisam de avaliação técnica antes do valor.</p></div></div>:<details className="case-answers"><summary>Suas respostas</summary><Summary rows={rows} onEdit={edit}/></details>}</div></aside>
+ <aside className={`case-panel ${expanded?'expanded':''} ${types?'is-typing':''}`} aria-label="Resumo"><div className="case-heading"><h2>{home?'Seu caso, organizado.':project?'Seu projeto':'Seu caso'}</h2>{!home&&!expanded&&<LiveChip answers={answers}/>}{!home&&<button className="mobile-summary-toggle" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-controls="case-body">{/* No celular a maquete fica sempre à vista; aqui abrem os controles dela, os valores e as respostas */}{expanded?'Voltar à pergunta':'Ver detalhes'}<CaretDown size={18}/></button>}</div>{home?<p className="entry-summary-intro">Suas escolhas vão formar o escopo da sua estimativa.</p>:<p className="case-subtitle">{routes[answers.route]}</p>}<div className="case-body" id="case-body"><LivePlan answers={answers} expanded={expanded||home} always={home||project} demo={home} focus={home?(peek??answers.route??null):null}/>{home?<div className="entry-promise"><ClipboardText size={38}/><div><strong>Primeiro, a estimativa.<br/> Depois, seu contato.</strong><p>Alguns casos precisam de avaliação técnica antes do valor.</p></div></div>:<details className="case-answers"><summary>Suas respostas</summary><Summary rows={rows} onEdit={edit}/></details>}</div></aside>
  </div>
  <footer className="site-footer"><ol className="progress" aria-label="Etapas">{['Seu caso','Escopo','Estimativa',...(home?[]:['Contato'])].map((label,i)=><li key={label} className={`${i===stage?'active':''} ${i<stage?'done':''}`} aria-current={i===stage?'step':undefined}><span className="step-number">{i<stage?<Check size={12}/>:i+1}</span><span>{label}</span></li>)}</ol><nav aria-label="Informações"><button onClick={()=>setModal('how')}>Como funciona</button><button onClick={()=>setModal('privacy')}>Privacidade</button><a className="sa-badge" href="https://www.simpleanalytics.com?utm_source=demelloeng.com.br&utm_content=badge" referrerPolicy="origin" target="_blank"><img src="/assets/images/simple-analytics-badge.svg" width="100" height="24" alt="Simple Analytics" loading="lazy"/></a></nav>
   <p className="rodape-normas">Projetos conforme as normas técnicas da ABNT e do Corpo de Bombeiros do estado da obra. Cada projeto entregue com ART registrada no CREA.<br/>NBR 6118 · 6120 · 6122 · 5626 · 8160 · 10844 · 15526 · 15575 · 9050 · ISO 19650</p>

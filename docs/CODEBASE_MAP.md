@@ -6,6 +6,13 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — funil da estimativa no celular: a maquete acompanha todas as perguntas (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **`LivePlan.jsx`:** no celular o painel fechado mostra a maquete V05 baixa em vez de escondê-la; `LiveChip` traz só a estimativa. "Ver detalhes" abre respostas e valores por serviço.
+> - **`styles.css` (bloco "Celular: a maquete acompanha", no fim):** até 900 px, só a barra de etapas fica presa embaixo (`--footer:40px`); o resto do rodapé vai para o fim da página. O Continuar fica preso acima da barra. `is-typing` (pergunta de digitar) abaixa a maquete e encurta o texto. A primeira tela mostra as opções sem rolar.
+> - **`auto_advance.mjs`:** `fieldHidden` faz a página subir até o campo quando o teclado o cobre (`visualViewport`).
+> - **`GlobalApp.jsx`:** corrigida a falta de `TABLE_LABEL`, que apagava a página ao abrir "Como funciona".
+> - Computador, preço, payload e medição não mudam. Teste: `tests/visual/calculadora-celular.spec.mjs`.
+
 > **Atualização de 28/12/2026 — funil da estimativa: a calculadora avança sozinha na resposta única (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`orcamento-src/src/auto_advance.mjs` (novo):** regras puras. `picksOne` diz quais perguntas avançam com o toque; `createPointerWatch` separa o toque da seta do teclado, que também dispara clique e não avança; `opensOnField` e `pickDelay` abrem a pergunta de digitar com o cursor no campo; `FLOOR_PICKS` são as opções de pavimentos; `SETTLE` protege a tela nova do clique duplo.
 > - **`GlobalApp.jsx`:** `go(respostas)` é o avanço único (Continuar, toque, "Ainda não sei" e confirmação de projetos). O Continuar some nas perguntas de escolha até haver resposta e volta com ela (Voltar, teclado). "Ainda não sei" nas áreas passa de caixa a botão e grava o mesmo valor. `pickers.jsx`: tocar no município avança, e a UF escolhida por toque leva o cursor ao município.

@@ -110,7 +110,7 @@ function LivePlanInner({answers,expanded,always,demo,focus}){
  // Primeiro passo: sem serviço nem área ainda, a maquete já aparece com o volume genérico do gerador (nenhum dado inventado
  // junto dela: sem área, sem pavimentos, sem valor). É o mesmo palco das etapas seguintes, então não recarrega ao avançar.
  if(!m){
-  if(!always||v5Failed||FORCE_OLD||(mobile&&!expanded))return null;
+  if(!always||v5Failed||FORCE_OLD)return null;
   const base0=maquete5Input(answers)??{};
   const spec0=buildingSpec(demo?{...base0,floors:2,standard:'Alto',services:DEMO_SERVICES,drainage:true,hydro:true}:base0);
   return <section className="live-plan lp-entry" aria-label="Maquete">
@@ -121,10 +121,10 @@ function LivePlanInner({answers,expanded,always,demo,focus}){
    {(demo||spec0.layers.length>0)&&<ul className="lp-legend" aria-label="Disciplinas da maquete">{(demo?['arquitetura',...spec0.layers.filter(l=>l!=='arquitetura')]:spec0.layers).map(l=><li key={l} className="lp-key"><span className="lp-swatch" style={{background:LAYER_COLOR[l]??SWATCH5[l]??ARQ_SWATCH}} aria-hidden="true"/>{LAYER_LABEL5[l]??LAYER_LABEL[l]}</li>)}</ul>}
   </section>;
  }
- const compact=mobile&&!expanded;
+ const compact=mobile&&!expanded;   // painel fechado no celular: a V05 aparece do mesmo jeito; só a maquete antiga fica no desenho parado
  const in5=maquete5Input(answers);
  const spec5=in5?buildingSpec(in5):null;
- const useV5=!compact&&!!spec5&&!v5Failed&&!FORCE_OLD;   // se a V05 falhar, a maquete anterior assume
+ const useV5=!!spec5&&!v5Failed&&!FORCE_OLD;   // se a V05 falhar, a maquete anterior assume
  const view=picked??(spec.layers.length?'camadas':'conjunto');
  const total=tween??m.total;
  const legend=legendLayers(m.layers,useV5?spec5.layers:null);   // R05: Arquitetura só quando a V05 a desenha
@@ -154,14 +154,10 @@ class Guard extends Component{
 }
 export function LivePlan({answers,expanded,always=false,demo=false,focus=null}){return <Guard><LivePlanInner answers={answers} expanded={expanded} always={always} demo={demo} focus={focus}/></Guard>;}
 
-// Miniatura e resumo de uma linha para o painel recolhido no celular: a maquete em ponto pequeno e a estimativa quando o motor calculou.
+// Painel recolhido no celular: a maquete já está à vista; aqui fica só a estimativa, quando o motor calculou.
 function LiveChipInner({answers}){
  const m=livePlanModel(answers);
- if(!m)return null;
- const spec=sceneSpec(m);
- return <div className="lp-chip">
-  <span className="lp-thumb"><IsoSvg spec={spec} view="conjunto" label=""/></span>
-  {m.total!==null&&<p>Estimativa inicial <strong>{brlStr(m.total)}</strong></p>}
- </div>;
+ if(!m||m.total===null)return null;
+ return <div className="lp-chip"><p>Estimativa inicial <strong>{brlStr(m.total)}</strong></p></div>;
 }
 export function LiveChip({answers}){return <Guard><LiveChipInner answers={answers}/></Guard>;}
