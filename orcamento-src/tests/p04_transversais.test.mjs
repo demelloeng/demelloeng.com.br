@@ -271,3 +271,17 @@ test('botão: símbolo e texto brancos também nas páginas que pintam todo link
   }
   assert.ok(conferidas >= 3, 'achou as regras gerais de link (style.css, home, servicos-v02)');
 });
+
+test('rodapé da calculadora no celular: fim da página, sem nada fixo, e o selo do Simple Analytics à vista', async () => {
+  const css = await read('orcamento-src/src/styles.css');
+  const i = css.indexOf('@media(max-width:900px),(max-height:500px){');
+  assert.ok(i > css.indexOf('.global-v1{--footer:200px}'), 'vem depois das alturas do rodapé fixo, para valer sobre elas');
+  const bloco = css.slice(i, css.indexOf('\n}', i));
+  assert.match(bloco, /\.global-v1\{--footer:0px\}/, 'nenhuma altura reservada na tela');
+  assert.match(bloco, /\.site-footer\{position:static;height:auto/);
+  assert.match(bloco, /\.demo-bar\{position:static;height:auto/);
+  const selo = [...bloco.matchAll(/\.sa-badge[^{]*\{[^}]*\}/g)].map((m) => m[0]).join('');
+  assert.match(selo, /opacity:\.7/);
+  // https://docs.simpleanalytics.com/free-plan-badge: no plano grátis o selo tem de aparecer; sem ele, os dados são bloqueados
+  assert.doesNotMatch(selo, /display:none|visibility|opacity:0|clip|width:0|height:0/, 'discreto, nunca escondido');
+});
