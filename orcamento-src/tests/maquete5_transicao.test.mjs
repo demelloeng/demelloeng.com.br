@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildingSpec, generate } from '../src/maquete5_building.mjs';
 import { transition, keyParts, waveProgress, paintDelay } from '../src/maquete5_transicao.mjs';
+import { slowWatch, surfaceKind, noiseTexture } from '../src/maquete5_visual.mjs';
 
 // Mesma regra de cor da cena: material fosco tem cor por peça; os demais, branco.
 const FOSCO = { parede: 0xf3f1ec, tinta_areia: 0xe6d6ba, tinta_palha: 0xecd79e, tinta_fendi: 0xd6ccbd, tinta_gelo: 0xdfe5ea, tinta_terracota: 0xb46c52, tinta_salvia: 0x86a392, tinta_azul: 0x3f6f9e, tinta_petroleo: 0x2f6170, concreto: 0xb4bbc3, fundacao: 0x8d969f, porta: 0x3a3936, neutro: 0xd2d5d7, pedra: 0x9a7b5c, madeira: 0xa9683c, deck: 0xcdb999, escada: 0xd6d1c8, piso: 0x9a958c, fundo: 0x1f5f7d };
@@ -116,4 +117,44 @@ test('passada de rolo: a pintura começa na esquerda, termina na direita e todas
   // posição: borda esquerda 0, centro 0,5, borda direita 1; fora da largura fica preso em 0 e 1
   assert.equal(paintDelay(-5, 10), 0); assert.equal(paintDelay(0, 10), 0.5); assert.equal(paintDelay(5, 10), 1);
   assert.equal(paintDelay(-9, 10), 0); assert.equal(paintDelay(9, 10), 1); assert.equal(paintDelay(1, 0), 0);
+});
+
+// ---- aparência (maquete5_visual.mjs): a parte que não depende do desenho ----
+const run = (w, ms, n) => { for (let i = 0; i < n; i += 1) if (w.push(ms)) return i + 1; return 0; };
+
+test('trava do relevo: 60 e 30 quadros por segundo não disparam, lentidão contínua dispara', () => {
+  assert.equal(run(slowWatch(), 16.7, 3000), 0);
+  assert.equal(run(slowWatch(), 33.4, 3000), 0, 'o modo de economia do iPhone limita a 30 quadros e não é lentidão');
+  for (const ms of [50, 90, 240]) {
+    const n = run(slowWatch(), ms, 400);
+    assert.ok(n > 0 && n * ms <= 3000, `a ${ms} ms por quadro, dispara em até 3 s (${n} quadros)`);
+  }
+});
+
+test('trava do relevo: soluço isolado, começo da cena e pausa não disparam', () => {
+  const w = slowWatch();
+  for (let i = 0; i < 2000; i += 1) assert.equal(w.push(i % 4 === 0 ? 120 : 16.7), false, 'um quadro lento em cada quatro');
+  const c = slowWatch();
+  assert.equal(run(c, 100, 5), 0, 'os primeiros quadros, que compilam o desenho, não contam');
+  for (let i = 0; i < 50; i += 1) { assert.equal(run(c, 60, 20), 0); c.reset(); }
+  for (const ms of [0, -5, NaN]) assert.equal(slowWatch({ warm: 0, min: 1, span: 0 }).push(ms), false);
+});
+
+test('toda peça opaca de caixa tem superfície definida, em todas as tipologias', () => {
+  const SEM = new Set(['esquadria', 'novo', 'conflito', 'eletrica', 'incendio', 'pluvial', 'vidro', 'agua', 'fantasma']);   // metal, vidro e instalação ficam lisos
+  const all = ['ARQUITETURA', 'ESTRUTURAL', 'HIDROSSANITARIO', 'ELETRICA', 'INCENDIO', 'GAS_GLP'];
+  for (const typology of ['CASA', 'PREDIO', 'COMERCIAL', 'INDUSTRIAL']) for (const standard of ['Econômico', 'Médio', 'Alto']) {
+    const faltam = parts({ areaTotal: 600, floors: 2, typology, standard, services: all, drainage: true }).filter((p) => p.shape === 'box' && !surfaceKind(p) && p.name !== 'Vaga' && !SEM.has(p.mat));
+    assert.deepEqual([...new Set(faltam.map((p) => p.mat))], [], `${typology} ${standard}`);
+  }
+  assert.equal(surfaceKind({ mat: 'esquadria', name: 'Portão de doca' }), 9);
+  assert.equal(surfaceKind({ mat: 'esquadria', name: 'Letreiro' }), 10);
+});
+
+test('ruído dos materiais: sempre o mesmo, e emenda de um lado ao outro', () => {
+  const T = { DataTexture: class { constructor(d, w, h) { Object.assign(this, { d, w, h }); } } };
+  const a = noiseTexture(T); const b = noiseTexture(T);
+  assert.deepEqual(a.d, b.d);
+  const N = a.w; const at = (x, y, c) => a.d[(y * N + x) * 4 + c];
+  for (let y = 0; y < N; y += 1) assert.ok(Math.abs(at(0, y, 0) - at(N - 1, y, 0)) < 40, 'a mancha larga não tem degrau na emenda');
 });

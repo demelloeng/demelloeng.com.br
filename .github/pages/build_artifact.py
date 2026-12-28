@@ -38,7 +38,7 @@ FORBIDDEN_EXACT = [
 FORBIDDEN_PREFIX = ["orcamento-src/", ".github/"]
 
 # G5 anchors — bytes that must survive untouched (no rebuild / rename / minify).
-RUNTIME_BUNDLE = "orcamento/assets/index-CW6kxktI.js"
+RUNTIME_BUNDLE = "orcamento/assets/index-BN0s6F5Q.js"
 RUNTIME_CSS = "orcamento/assets/index-DDFeCJg3.css"
 
 TERRAPLANAGEM = "servicos/projeto-terraplanagem/index.html"
@@ -79,7 +79,7 @@ SMOKE_POSITIVE_URLS = [
     "/guias/projeto-corte-e-aterro-online/",
     "/guias/terraplanagem-e-drenagem-para-loteamento/",
     "/assets/css/guias-v01.css",
-    "/orcamento/assets/index-CW6kxktI.js", "/orcamento/assets/index-DDFeCJg3.css",
+    "/orcamento/assets/index-BN0s6F5Q.js", "/orcamento/assets/index-DDFeCJg3.css",
 ]
 
 # §9 negative smoke — must be 404 after the new pipeline.
@@ -287,7 +287,7 @@ def cmd_smoke_local(a) -> int:
     orc = os.path.join(artifact, "orcamento", "index.html")
     if os.path.isfile(orc):
         html = open(orc, encoding="utf-8", errors="replace").read()
-        for asset in ("index-CW6kxktI.js", "index-DDFeCJg3.css"):
+        for asset in ("index-BN0s6F5Q.js", "index-DDFeCJg3.css"):
             if asset not in html:
                 fails.append(f"/orcamento/index.html does not reference {asset}")
             if not os.path.isfile(os.path.join(artifact, "orcamento", "assets", asset)):
