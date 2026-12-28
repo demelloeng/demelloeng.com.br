@@ -57,9 +57,9 @@ test('Telefone 41: nenhum JSON-LD nem arquivo publicado fora de /contato/ o leva
   const org = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'].find((n) => n['@type'] === 'ProfessionalService');
   assert.equal(org.telephone, '+55-44-99820-2552');
   assert.deepEqual(org.contactPoint.map((c) => c.telephone), ['+55-44-99820-2552']);
-  // Decisão 4b (09/12/2026): os quatro perfis da empresa, nessa ordem.
+  // Decisão 4b (09/12/2026) e X e Threads (ordem de Marcos, 28/12/2026): os seis perfis da empresa, nessa ordem.
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/demelloeng/', 'https://www.linkedin.com/company/demello-engenharia/',
-    'https://www.facebook.com/demelloeng/', 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30']);
+    'https://www.facebook.com/demelloeng/', 'https://x.com/demelloeng', 'https://www.threads.com/@demelloeng', 'https://www.google.com/maps/place/?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30']);
 });
 
 const SERVICE_SLUGS = [
@@ -105,6 +105,7 @@ const EXTERNAL_ALLOWED = [
   /^https:\/\/wa\.me\/(?:5541985124056|554498202552)$/, /^mailto:marcos@demelloeng\.com\.br$/, /^tel:\+55\d{10,11}$/,
   /^https:\/\/www\.instagram\.com\/demelloeng\/$/, /^https:\/\/www\.linkedin\.com\/company\/demello-engenharia\/$/,
   /^https:\/\/www\.facebook\.com\/demelloeng\/$/,   // Contato V02 (IT039): Facebook oficial, URL personalizada confirmada pelo proprietário
+  /^https:\/\/x\.com\/demelloeng$/, /^https:\/\/www\.threads\.com\/@demelloeng$/,   // X e Threads oficiais (ordem de Marcos, 28/12/2026)
   // P04: badge oficial do Simple Analytics (plano gratuito). O link é o do gerador oficial; a imagem é cópia local inalterada.
   /^https:\/\/www\.simpleanalytics\.com\?utm_source=demelloeng\.com\.br&utm_content=badge$/,
   /^https:\/\/www\.google\.com\/maps\/place\/\?q=place_id:ChIJcxQHw0vl3JQRnwC8YeftM30$/,
@@ -313,15 +314,30 @@ test('menu V02: mesmos itens, ordem e destinos em todas as páginas V02; "Constr
   for (const file of PAGINAS_V02) assert.equal(normaliza(file, HTML[file]), referencia, `${file}: menu diferente do das demais páginas V02`);
 });
 
-test('rodapé V02: Facebook oficial entre Instagram e LinkedIn, no mesmo padrão dos links sociais', () => {
-  const ig = '<a href="https://www.instagram.com/demelloeng/" target="_blank" rel="noopener">Instagram</a>';
-  const fb = '<a href="https://www.facebook.com/demelloeng/" target="_blank" rel="noopener">Facebook</a>';
-  const li = '<a href="https://www.linkedin.com/company/demello-engenharia/" target="_blank" rel="noopener">LinkedIn</a>';
-  for (const file of PAGINAS_V02) {
+test('rodapé de todas as páginas: as cinco redes oficiais, uma vez cada e na mesma ordem, no mesmo padrão dos links sociais', () => {
+  const redes = [
+    ['https://www.instagram.com/demelloeng/', 'Instagram'],
+    ['https://www.facebook.com/demelloeng/', 'Facebook'],
+    ['https://www.linkedin.com/company/demello-engenharia/', 'LinkedIn'],
+    ['https://x.com/demelloeng', 'X'],
+    ['https://www.threads.com/@demelloeng', 'Threads'],
+  ];
+  const bloco = redes.map(([href, rotulo]) => `<a href="${href}" target="_blank" rel="noopener">${rotulo}</a>`).join('');
+  for (const file of ALL) {
     const rodape = HTML[file].match(/<footer[\s\S]*?<\/footer>/)[0].replace(/\r\n/g, '\n');
-    assert.equal([...rodape.matchAll(/facebook\.com/g)].length, 1, `${file}: um único link do Facebook no rodapé`);
-    assert.ok(rodape.includes(ig + fb + li), `${file}: ordem Instagram → Facebook → LinkedIn`);
+    for (const [href, rotulo] of redes) assert.equal(rodape.split(`href="${href}"`).length - 1, 1, `${file}: um único link do ${rotulo} no rodapé`);
+    assert.ok(rodape.includes(bloco), `${file}: ordem Instagram → Facebook → LinkedIn → X → Threads`);
   }
+});
+
+test('Contato: as mesmas redes do rodapé na lista "Redes sociais", com nome visível e ícone decorativo', () => {
+  const html = HTML['contato/index.html'];
+  const lista = html.match(/<ul class="redes">[\s\S]*?<\/ul>/)[0];
+  const itens = [...lista.matchAll(/<a class="rede" href="([^"]+)" target="_blank" rel="noopener"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/a>/g)].map((m) => [m[1], m[2]]);
+  const rodape = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+  const noRodape = [...rodape.matchAll(/<a href="(https:\/\/[^"]+)" target="_blank" rel="noopener">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+  assert.equal(itens.length, 5);
+  assert.deepEqual(itens, noRodape);
 });
 
 test('navegação: item atual marcado com aria-current na página correspondente', () => {
