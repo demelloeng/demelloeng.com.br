@@ -71,3 +71,16 @@ test('"Como funciona" abre a explicação e não apaga a página', async ({ page
   await expect(page.locator('.question-panel')).toBeAttached();
   expect(erros).toEqual([]);
 });
+
+test('celular deitado: maquete e Continuar rolam com a página e deixam a pergunta livre', async ({ browser }) => {
+  const contexto = await browser.newContext({ viewport: { width: 812, height: 375 }, screen: { width: 812, height: 375 }, isMobile: true, hasTouch: true });
+  const page = await contexto.newPage();
+  await bloquearExterno(page);
+  await page.goto('/orcamento/');
+  await page.getByRole('radio', { name: /^Construir, ampliar ou reformar/ }).tap();
+  await expect(titulo(page)).toHaveText('O que você vai fazer?');
+  await expect(page.locator('.mq-stage')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect.poll(() => page.locator('.case-panel').evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+  await contexto.close();
+});

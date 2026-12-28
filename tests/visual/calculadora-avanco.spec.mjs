@@ -1,9 +1,11 @@
 // Calculadora que avança sozinha nas perguntas de resposta única (ordem de Marcos, 28/12/2026).
 // Toque avança; seta do teclado não; Voltar preserva a resposta; clique duplo não responde duas perguntas.
 // Só 127.0.0.1; todo domínio externo bloqueado. Exige o pacote de /orcamento/ já compilado com a fonte nova.
-import { test, expect } from '@playwright/test';
+import { test, expect as base } from '@playwright/test';
 import { bloquearExterno, errosDeConsole } from './comum.mjs';
 
+// Sem placa de vídeo, o 3D é desenhado pelo processador: numa máquina ocupada a troca de tela passa de 5 s.
+const expect = base.configure({ timeout: 20_000 });
 const TAMANHOS = [['celular', { width: 390, height: 844 }], ['computador', { width: 1280, height: 800 }]];
 const titulo = (page) => page.getByRole('heading', { level: 1 });
 const continuar = (page) => page.getByRole('button', { name: 'Continuar', exact: true });
