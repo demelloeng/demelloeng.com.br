@@ -38,8 +38,8 @@ const MODELOS = {
   'assets/models/terraplanagem-residencial.glb': 'a88e6f21d7bd95d767bbcccb790929bbb5ebc4ce4ffde0eec794cd98bb4c9e13',
   'assets/models/terraplanagem-residencial.json': 'fdbcc71051a1b397738e5ca7f06d21c7be9d6acb96aeb575a2579cff49774902',
   // arquitetura (24/12/2026): Chácara Primavera, convertida do modelo BIM
-  'assets/models/chacara-primavera.glb': 'f2e00edcdadcfd899c8832794e60ca95caaf31c33eb41dab597f09fc674dc224',
-  'assets/models/chacara-primavera.json': 'cdda04713fd8cdd34dfd2135688369c51eb239c4a6235c2ea99b5c27552a9a06',
+  'assets/models/chacara-primavera.glb': '84cbed4f0fcc6921f52b6f24a34e25df7143b3197d3b013562705a858b34fa9a',
+  'assets/models/chacara-primavera.json': '7dca8a6903700626c768017eddc6558b0f6209639dcb66d42287102c95f1a6b3',
 };
 
 // Páginas com maquete V03: página, capa e módulo de configuração em assets/js/maquetes/.
@@ -488,6 +488,16 @@ test('arquitetura: ficha e cor cobrem todas as faces de cada camada, em trechos 
   assert.ok((await ler(`${CHACARA}.glb`)).length <= 2000 * 1024, 'teto de peso do GLB');
 });
 
+test('arquitetura: o conjunto está completo, com cerca, portal de entrada e rodovia', async () => {
+  const meta = JSON.parse(await texto(`${CHACARA}.json`)); const { malhas } = await glb(`${CHACARA}.glb`);
+  const nomes = meta.grupos.entorno.map(([n]) => n); for (const n of ['Cerca', 'Rodovia']) assert.ok(nomes.includes(n), n);
+  const iP = meta.pavimentos.indexOf('Portal de entrada'); assert.ok(iP > 0 && Object.values(meta.grupos).some((g) => g.some(([, p]) => p === iP)), 'portal');
+  const caixa = (cam, nome) => { const m = malhas[cam]; const [, , f0, n] = meta.grupos[cam].find(([x]) => x === nome); const r = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const i of m.idx.slice(f0 * 3, (f0 + n) * 3)) { const x = m.pos[i * 3]; const z = m.pos[i * 3 + 2]; r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); r[2] = Math.min(r[2], z); r[3] = Math.max(r[3], z); } return r; };
+  const c = caixa('entorno', 'Cerca'); const t = caixa('terreno', 'Terreno');
+  assert.ok(c[1] - c[0] > 170 && c[3] - c[2] > 90, 'a cerca dá a volta no lote'); assert.ok(c[0] > t[0] && c[1] < t[1] && c[2] > t[2] && c[3] < t[3], 'a cerca inteira está sobre o terreno');
+});
+
 test('arquitetura: nenhuma parede no cinza genérico do exportador; casa da árvore em madeira e chalés em salmão', async () => {
   const meta = JSON.parse(await texto(`${CHACARA}.json`)); const faces = [];
   for (const [n, c] of meta.cores.paredes) for (let i = 0; i < n; i += 1) faces.push(c);
@@ -520,7 +530,7 @@ test('arquitetura: o que é publicado não leva coordenada, identificador nem no
 test('arquitetura: página, configuração e chegada pela Home', async () => {
   const cfg = await texto('assets/js/maquetes/arquitetura.mjs');
   assert.match(cfg, /import \{ maquete \} from '\.\/motor\.mjs\?v=\d+';/);
-  for (const k of ['arestaVariavel: true', "chao: 'min'", 'corteInicial: 0.74']) assert.ok(cfg.includes(k), k);
+  for (const k of ['arestaVariavel: true', "chao: 'min'", 'corteInicial: 0.587']) assert.ok(cfg.includes(k), k);
   const janela = (id) => cfg.match(new RegExp(`camada\\('${id}', '[^']+', \\[([-\\d.]+), ([-\\d.]+)\\]`)).slice(1).map(Number);
   assert.ok(janela('estrutura')[0] < janela('pisos')[0] && janela('pisos')[0] < janela('paredes')[0] && janela('paredes')[1] <= janela('cobertura')[0] + 0.02 && janela('cobertura')[0] < janela('arvores')[0], 'ordem de obra');
   const markup = await texto('docs/arquivo/paginas-servico-v02/maquete-arquitetura-v03-markup.html');
