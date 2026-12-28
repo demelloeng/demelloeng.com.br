@@ -6,6 +6,13 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 28/12/2026 — YouTube, TikTok, X e Threads no rodapé de todas as páginas e no Contato (ordem direta de Marcos).** Nota dirigida; o Cartographer não foi executado.
+> - **Destinos:** `https://www.youtube.com/@demelloengenharia` (canal do vídeo "Os autos", já usado na Trajetória), `https://www.tiktok.com/@demello.eng`, `https://x.com/demelloeng` e `https://www.threads.com/@demelloeng`, abertos e conferidos em 28/12/2026. A ordem no rodapé e no Contato é Instagram, Facebook, LinkedIn, YouTube, TikTok, X e Threads.
+> - **Rodapé V02:** os links entram nas seis fontes: `gerar-paginas-servico-v02.py`, `gerar-contato-v02.py`, `gerar-construir-ou-ampliar-v02.py` (as institucionais herdam), `gerar-guias-v01.py`, `footer.template.html` do catálogo e `index.html` (à mão). Nenhum CSS muda.
+> - **Contato:** copy nova `COPY_CONTATO_V05_20261228.md` (campos `REDE YOUTUBE`, `REDE TIKTOK`, `REDE X` e `REDE THREADS`) e quatro ícones próprios no gerador, no mesmo traço dos outros.
+> - **Dados para buscadores:** o `sameAs` da `ProfessionalService` da Home passa a oito perfis, e `llms-full.txt` lista os quatro novos.
+> - **Testes:** `commercial_site` confere as sete redes, uma vez cada e na mesma ordem, no rodapé de todas as páginas, e compara a lista do Contato com o rodapé. `test_trajetoria` aceita o link do canal no rodapé e continua reprovando qualquer outro YouTube sem o vídeo. A calculadora (`/orcamento/`) tem rodapé próprio, sem redes, e não muda.
+
 > **Atualização de 28/12/2026 — funil da estimativa: aparência das maquetes (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **`orcamento-src/src/maquete5_visual.mjs` (novo):** concentra a aparência da cena. `surfaceKind` diz a superfície de cada peça (atributo `aK`, por instância); `noiseTexture` cria a única textura, na hora; `duskEnvironment` desenha o céu que substitui o `RoomEnvironment` nesta cena; `dress` e `dressGround` escrevem relevo, luz interna, lote e contorno de vidro no shader; `leafTree` monta a árvore com folhas; `haloMaterial` faz o brilho dos tubos sem passe de tela; `breathe` devolve a vez ao navegador entre os preparos; `slowWatch` é a trava de aparelho lento.
 > - **`maquete5_scene.mjs`:** usa o módulo novo, calcula o lote (`state.lot`) pela caixa das peças no chão e faz a base alcançar o lote inteiro (na loja e no galpão, o estacionamento passava para fora do disco). As luzes internas acendem no fim da montagem e ficam apagadas na vista Disciplinas. A grade de 5 m saiu; a escala gráfica continua. `withEdges` e `treeGeometry` ficam no arquivo porque `assets/js/hero-maquetes-cena.mjs` os importa.
@@ -269,7 +276,7 @@ site/
 
 ### 2.1 As 21 páginas HTML
 
-"Menu e rodapé V02" = menu com o botão `nav-build` e `footer.site-footer.rodape` com `rodape-grade` (inclui Facebook). Em todas as páginas menu e rodapé andam juntos (nenhuma mistura os dois).
+"Menu e rodapé V02" = menu com o botão `nav-build` e `footer.site-footer.rodape` com `rodape-grade` (inclui Instagram, Facebook, LinkedIn, YouTube, TikTok, X e Threads). Em todas as páginas menu e rodapé andam juntos (nenhuma mistura os dois).
 
 | Página | Origem | Layout | Menu e rodapé |
 |---|---|---|---|
@@ -351,8 +358,8 @@ Cada mudança de texto, mesmo de uma frase, gera `V<NN+1>` novo. Cada serviço t
 
 | Arquivo | Papel |
 |---|---|
-| `docs/arquivo/contato-v02-20261103/COPY_CONTATO_V04_20261209.md` | Copy vigente (09/12/2026): telefone principal da empresa (44) uma vez com WhatsApp e Ligar; em outros contatos, "Marcos, direto" (41, só WhatsApp) e e-mail; Instagram, Facebook e LinkedIn. Um campo por linha. As copies V02 e V03 ficam preservadas. |
-| `scripts/gerar-contato-v02.py` | Só biblioteca padrão; recusa campo a mais ou a menos; confere que cada valor da copy aparece no HTML; grava o SHA-256 da copy num comentário do `<head>`; saída com fim de linha LF, idêntica em duas gerações. Cabeçalho, menu, JSON-LD e rodapé V02 são constantes do gerador, assim como os cinco ícones (SVG inline de autoria própria, sem arquivo, CDN nem licença de terceiros). |
+| `docs/arquivo/contato-v02-20261103/COPY_CONTATO_V05_20261228.md` | Copy vigente (28/12/2026, a V04 de 09/12 mais as redes YouTube, TikTok, X e Threads): telefone principal da empresa (44) uma vez com WhatsApp e Ligar; em outros contatos, "Marcos, direto" (41, só WhatsApp) e e-mail; Instagram, Facebook e LinkedIn. Um campo por linha. As copies V02 e V03 ficam preservadas. |
+| `scripts/gerar-contato-v02.py` | Só biblioteca padrão; recusa campo a mais ou a menos; confere que cada valor da copy aparece no HTML; grava o SHA-256 da copy num comentário do `<head>`; saída com fim de linha LF, idêntica em duas gerações. Cabeçalho, menu, JSON-LD e rodapé V02 são constantes do gerador, assim como os nove ícones (SVG inline de autoria própria, sem arquivo, CDN nem licença de terceiros). |
 | `assets/css/contato-v02.css` | CSS pequeno, escopo `.contato-v02`; o resto vem de `servicos-v02.css` e `rodape-v02.css`. |
 
 Não usa `gerar-paginas-servico-v02.py` nem `layout_rico.py`. O rodapé é o mesmo das seis páginas lançadas (o teste `commercial_site` compara oito rodapés). Os links de contato da página ficam fora de `.topbar`, `.nav`, `.site-footer` e `.cta-band`, para o evento sair com a posição `contact_page`.
