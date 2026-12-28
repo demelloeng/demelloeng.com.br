@@ -674,7 +674,9 @@ input:not([type=radio]):not([type=checkbox]):focus-visible, select:focus-visible
  .is-rooms :is(.case-subtitle,.mobile-summary-toggle,.lp-figure figcaption,.lp-legend,.lp-budget,.case-answers,.v5-build,.v5-note,.v5-facts,.v5-scale){display:none}
  .is-rooms .case-heading{position:absolute;left:8px;top:8px;z-index:2;min-height:0;padding:4px 8px;border-radius:4px;background:rgba(20,27,34,.78);pointer-events:none}
  .is-rooms .case-heading h2{display:none}
- .rooms-area{display:block;margin:0;font-size:12px;line-height:1.3;color:var(--g-ice)}
+ .rooms-area{display:block;margin:0;max-width:calc(100vw - 124px);font-size:12px;line-height:1.3;color:var(--g-ice)}
+ /* o botão do WhatsApp fica ao lado do Ampliar, fora do aviso */
+ .global-v1 .case-panel.is-rooms .dm-fab--docked{right:56px;top:6px}
  .global-v1:not(.is-entry) .question-panel[data-state^=CA_COM]{flex:0 0 316px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
  .question-panel[data-state^=CA_COM] :is(.section-label,.helper){display:none}
  .global-v1:not(.is-entry) .question-panel[data-state^=CA_COM] h1{margin:0;min-height:0;font-size:20px;line-height:1.2;letter-spacing:-.3px;outline-offset:2px}

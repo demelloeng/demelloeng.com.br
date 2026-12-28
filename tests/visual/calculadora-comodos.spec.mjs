@@ -1,8 +1,10 @@
 // "Ainda não sei" a área: a obra montada pelos ambientes (ordem de Marcos, 28/12/2026).
 // Só 127.0.0.1; todo domínio externo bloqueado. Exige o pacote de /orcamento/ já compilado com a fonte nova.
-import { test, expect } from '@playwright/test';
+import { test, expect as base } from '@playwright/test';
 import { bloquearExterno, errosDeConsole } from './comum.mjs';
 
+// A maquete mobiliada roda sem placa de vídeo no teste: com a máquina cheia, a troca de tela leva alguns segundos.
+const expect = base.configure({ timeout: 20_000 });
 const IPHONES = [['iPhone SE', { width: 375, height: 553 }], ['iPhone 14', { width: 390, height: 664 }], ['iPhone Pro Max', { width: 430, height: 739 }]];
 const titulo = (page) => page.getByRole('heading', { level: 1 });
 const continuar = (page) => page.getByRole('button', { name: 'Continuar', exact: true });
@@ -32,6 +34,9 @@ for (const [nome, viewport] of IPHONES) {
       expect(palco.height).toBeGreaterThanOrEqual(180);
       const m2 = page.locator('.rooms-step b'); await expect(m2).toBeInViewport({ ratio: 1 }); await expect(m2).toHaveText(/^\d+ m²$/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      const [aviso, zap, ampliar] = await Promise.all(['.rooms-area', '.dm-fab__link', '.is-rooms .v5-zoom button[aria-label^=Ampliar]'].map((c) => page.locator(c).first().boundingBox()));
+      expect(aviso.x + aviso.width, 'o WhatsApp não cobre o aviso').toBeLessThanOrEqual(zap.x);
+      expect(zap.x + zap.width, 'nem o Ampliar').toBeLessThanOrEqual(ampliar.x);
       const painel = page.locator('.question-panel');
       expect(await painel.evaluate((e) => e.scrollHeight - e.clientHeight), 'painel sem rolagem interna').toBeLessThanOrEqual(1);
     };
