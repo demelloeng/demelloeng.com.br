@@ -6,6 +6,8 @@ commit: d8f89cc
 branch: claude/visual-gvl-9-paginas
 ---
 
+> **Atualização de 01/01/2027 — quarta ponte de QR.** `jzu5f3iaq/index.html` é um endereço fixo de QR. Mesmo padrão das pontes de dezembro: noindex, só redireciona ao portal do projeto (Worker `ifc`), que pede senha; excluída das varreduras pela lista `qrBridges`.
+
 > **Atualização de 28/12/2026 — calculadora: "Ainda não sei" a área monta a obra pelos ambientes (ordem de Marcos).** Nota dirigida; o Cartographer não foi executado.
 > - **Fluxo:** nas perguntas de área de Construir (obra nova, ampliação e reforma) e em "Já sei o serviço", o botão grava `{unknown, montar:true}`. Depois do tipo de empreendimento, `journey.mjs` abre os nós `CA_COMODOS`, `CA_COM_HOJE`, `CA_COM_NOVO` ou `CA_COM_REFORMA`, e a soma responde a pergunta de área (`origem:'comodos'`), o padrão e os pavimentos. "Outro" segue sem a área. Área digitada desfaz os ambientes.
 > - **`orcamento-src/src/comodos.mjs` (novo):** tabela de medidas, conta, textos e passos do celular, sem DOM. Cada medida tem `fonte`: `casa`, `norma` ou `sugestao`. Sugestão não tem fonte e espera revisão do responsável técnico.
