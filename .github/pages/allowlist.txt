@@ -314,6 +314,7 @@ assets/css/institucional-gvl.css
 43wqh2nk7/index.html
 omlqvozf4/index.html
 24hnan6jf/index.html
+jzu5f3iaq/index.html
 
 # 23/12/2026 — Onda 2: camada /guias/ (hub + 5 guias técnicos de Terraplanagem SM01–SM05).
 assets/css/guias-v01.css
